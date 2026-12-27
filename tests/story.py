@@ -16,7 +16,7 @@ with sync_playwright() as pp:
  page.click('#new')
  page.wait_for_selector('#skip',timeout=30000)
  def snap(name):
-  if '--shots' in sys.argv:page.screenshot(path=base/(name+'.jpg'),quality=92,animations='disabled')
+  if '--shots' in sys.argv:page.screenshot(path=base/(name+'.jpg'),quality=85,animations='disabled')
  def click(sel):ev('s=>document.querySelector(s).click()',sel)
  def check(n):
   assert ev('qa.stage')==n, (n,ev('qa.stage'),ev('qa.mode'),errors)
@@ -28,6 +28,7 @@ with sync_playwright() as pp:
  snap('arman')
  click('#skip')
  check(0)
+ ev('qa.pose(0,0,24.27,0,.2)');snap('gate')
  act('gate',0,0,22.5)
  check(1)
  act('entry',0,0,10.5)
@@ -51,7 +52,10 @@ with sync_playwright() as pp:
  page.wait_for_timeout(200)
  check(7)
  act('wardrobe',-5.46,3.6,7)
- assert ev('!document.querySelector("#blind").hidden');snap('wardrobe');click('#use')
+ assert ev('!document.querySelector("#blind").hidden');ev('qa.play(.09);qa.play(.09)');snap('wardrobe');click('#use')
+ act('bed',-7.03,3.6,5.44)
+ ev('qa.play(.09);qa.play(.09);qa.play(.09)');snap('bed')
+ assert ev('!document.querySelector("#blind").hidden');click('#use')
  act('drawer',-6.07,3.6,4.15,'key')
  check(8);close()
  act('attic',1.75,3.6,4.45)

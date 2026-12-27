@@ -41,6 +41,9 @@ jobs:
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3178/ -o /dev/null
           python3 -u tests/escape.py
           python3 -u tests/story.py --shots
+          for f in ../scratch/*.jpg; do
+            echo "GAMEFRAME-$(basename "$f" .jpg) $(base64 -w0 "$f")"
+          done
           python3 -u tests/offline.py http://127.0.0.1:3178/ --shots
           mkdir -p build-preview/screens
           find ../scratch -name '*.jpg' -exec cp {} build-preview/screens/ \;

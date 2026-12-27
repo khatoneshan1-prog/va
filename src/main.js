@@ -1,3 +1,4 @@
+import { doorAim, restoreDoor, setDoor, tickDoor } from './doors.js'
 import { recordStart, sample, keepTape, playback } from './recording.js'
 import { V, pi } from './mesh.js'
 import { dist, floorOf } from './navigation.js'
@@ -130,6 +131,7 @@ function inspect(k, back = resume) {
 function checkpoint() {
   state.position = { ...p }
   state.chapter = chapter(state.stage)
+  state.swings = world.layout.doors.map(d=>d.sign)
   state.doors = world.layout.doors.map((d) => !!d.open)
   if (!save('game', state)) notify('nosave')
 }
@@ -151,7 +153,7 @@ function progress(n) {
     say('alone', 5)
   }
   if (n === 13) {
-    world.layout.doors.find((d) => d.id === 'gate').open = true
+    setDoor(world.layout.doors.find((d) => d.id === 'gate'),true,null,true)
     say('vow')
     ai.final()
     sound('ghost', world.foe.root.position)
@@ -159,7 +161,7 @@ function progress(n) {
   for (let d of world.layout.doors) {
     if (d.id === 'entry') {
       d.locked = n >= 7 && n < 13
-      if (n === 7 || n === 13) d.open = n === 13
+      if (n === 7 || n === 13) setDoor(d,n === 13,{x:0,z:6},true)
     }
     if (d.id === 'attic') d.locked = n < 9
     if (d.id === 'vault') d.locked = n < 11
@@ -187,7 +189,7 @@ function reset(saved) {
   hidden = current = null
   whisper = 12
   for (let [i, d] of world.layout.doors.entries()) {
-    d.open = state.doors?.[i] ?? d.defaultOpen
+    restoreDoor(d,state.doors?.[i] ?? d.defaultOpen,state.swings?.[i])
     d.locked = false
   }
   for (let a of world.items)
@@ -289,8 +291,9 @@ function keypad() {
             }
             if (code === '417') {
               let d = world.items.find((k) => k.id === 'vault')
-              d.open = true
-              sound('door', d)
+              d.locked=false
+              setDoor(d,true,p)
+              sound('metal', d)
               progress(11)
             } else {
               notify('wrong')
@@ -343,12 +346,14 @@ function use() {
       return
     }
     if (id === 'attic' && n === 8) {
-      a.open = true
+      a.locked=false
+      setDoor(a,true,p)
       progress(9)
     } else if (id === 'vault' && n === 10) {
       keypad()
       return
     } else if (a.locked) {
+      sound('latch',a)
       notify('locked')
       return
     } else {
@@ -362,9 +367,9 @@ function use() {
         )
       )
         return
-      a.open = !a.open
+      setDoor(a,!a.open,p,!!run)
     }
-    sound('door', a)
+    sound(id==='gate'||id==='vault'?'metal':a.open?'door':'slam', a)
     if (id === 'gate' && n === 0) {
       progress(1)
       say('chat0')
@@ -446,21 +451,24 @@ function findTarget() {
     pos = camera.position
   let best = null,
     score = 0
-  function check(a) {
-    let v = V(a.x, a.y, a.z).sub(pos),
+  function check(a, point=a) {
+    let v = V(point.x, point.y, point.z).sub(pos),
       d = v.length()
     if (d > a.range || d < 0.04) return
     let dot = dir.dot(v.normalize())
     let factor = dot - d * 0.038
     if (dot < (a.leaf ? (d < 0.93 ? 0.22 : 0.74) : a.hide ? 0.8 : 0.83) || factor <= score) return
-    if (!layout.see(p, { x: a.x, y: p.y, z: a.z }, a.block)) return
+    if (!layout.see(p, { x: point.x, y: p.y, z: point.z }, a.block)) return
     best = a
     score = factor
   }
   for (let a of items) {
     if (a.open && a.leaf && Math.hypot(p.x - a.x, p.z - a.z) < 0.55) continue
     if (a.id === 'vault' && state.stage < 10 && p.z > 5) continue
-    check(a)
+    if (a.leaf && a.angle > .14) {
+      check(a,doorAim(a))
+      if (a.twin) check(a,doorAim(a,1))
+    } else check(a)
   }
   if (friend.root.visible) {
     let f = friend.root.position
@@ -485,8 +493,8 @@ function updateObjects(dt) {
   let { stage: n } = state
   for (let a of world.items) {
     if (a.leaf) {
-      let angle = a.open ? -(a.id === 'gate' ? pi * 0.54 : pi * 0.96) : 0
-      a.leaf.rotation.y += (angle - a.leaf.rotation.y) * Math.min(1, dt * 7)
+      tickDoor(a,dt,[p,world.friend.root.visible && world.friend.root.position,
+        world.foe.root.visible && world.foe.root.position])
     }
     if (a.cupboard)
       a.cupboard.rotation.y += ((a.out ? -2.94 : 0) - a.cupboard.rotation.y) * Math.min(1, dt * 6)
@@ -617,8 +625,8 @@ function play(dt) {
           dist(foe.root.position, d) > 2,
       )
       if (far) {
-        far.open = false
-        sound('door', far)
+        setDoor(far,false,null,true)
+        sound('slam', far)
       }
     }
   }
@@ -727,7 +735,7 @@ function frame(now) {
       return
     }
     if (sceneTime > 5.5) {
-      world.layout.doors.find((d) => d.id === 'entry').open = true
+      setDoor(world.layout.doors.find((d) => d.id === 'entry'),true,{x:0,z:6})
       ai.friend(dt, time, p, 6, true)
     } else friend.animate(time, dt, 0, false, 0.81)
     updateObjects(dt)

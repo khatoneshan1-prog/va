@@ -1,3 +1,4 @@
+import { doorHit } from './doors.js'
 export const H = 3.6
 export const flights = [
   { x: 1.75, l: -1 },
@@ -31,9 +32,13 @@ export class Layout {
   hit(x, z, y, r = 0.235, ai = false, vision = false) {
     if (Math.abs(x) > 14.7 || z > 28 || z < -11) return true
     let list = this.buckets.get(Math.round(y / H) * 10000 + (Math.floor(x) + 40) * 100 + Math.floor(z))
+    for (const d of this.doors) {
+      if (Math.abs(y+1.35-d.y)>1.79 || (ai && !d.locked && d.angle<1.53)) continue
+      if (doorHit(d,x,z,r)) return d.block
+    }
     if (!list) return false
     for (let b of list) {
-      if ((b.door && (b.door.open || (ai && !b.door.locked))) || (vision && b.kind === 'low')) continue
+      if (b.door || (vision && b.kind === 'low')) continue
       if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return b
     }
     return false
@@ -89,7 +94,7 @@ export class Layout {
       if (!f) return points
       let end = { x: f.x, z: up ? 3.6 : -3.6, y: l * H }
       let part = this.flat(start, end, l)
-      if (!part.length) return points
+      if (!part.length && dist(start,end)>.54) return points
       points.push(...part, end)
       l += up ? 1 : -1
       start = { x: f.x, z: -end.z, y: l * H }

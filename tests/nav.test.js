@@ -1,3 +1,5 @@
+import { setDoor, doorHit, tickDoor, doorAim } from '../src/doors.js'
+import { restoreDoor } from '../src/doors.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
@@ -30,7 +32,7 @@ test('Closed gate, walls, locked door and furniture stop movement', () => {
 test('Interactable route from the gate to both bases, through all floors and back to the car', () => {
   let p = at(0, 0, 24.27)
   for (let d of nav.doors) {
-    d.open = true
+    restoreDoor(d, true)
     d.locked = false
   }
   let route = [
@@ -57,7 +59,7 @@ import { Group } from 'three'
 import { dict, chapter } from '../src/text.js'
 function cast() {
   for (let d of nav.doors) {
-    d.open = true
+    restoreDoor(d, true)
     d.locked = false
   }
   for (let name of ['friend', 'foe']) w[name] = { root: new Group(), animate() {} }
@@ -113,4 +115,61 @@ test('An unseen player can escape by hiding. The final chase crosses the front d
   for (let n = 0; n < 380 && !attacks; n++)
     h.tick(0.035, n * 0.035, p, false, true, false, 13, () => attacks++)
   assert.equal(attacks, 1, JSON.stringify(w.foe.root.position))
+})
+
+test('The two gate leaves turn away from the visitor and keep their own colliders', () => {
+  const d=nav.doors.find(d=>d.id==='gate')
+  restoreDoor(d,false)
+  setDoor(d,true,at(0,0,23))
+  tickDoor(d,.4,[])
+  assert.ok(d.angle>0 && d.angle<Math.PI/2)
+  assert.equal(d.leaf.rotation.y,-d.twin.rotation.y)
+  for(const side of [-1,1]){
+    const target=doorAim(d,side)
+    assert.ok(doorHit(d,target.x,target.z,.05))
+  }
+  tickDoor(d,2,[])
+  assert.ok(!doorHit(d,0,21,.24))
+  assert.ok(doorHit(d,-2,20,.24))
+  assert.ok(doorHit(d,2,20,.24))
+})
+
+test('Closing reverses when blocked. An obstruction on another floor has no effect',()=>{
+  const d=nav.doors.find(d=>d.id==='entry')
+  restoreDoor(d,true)
+  setDoor(d,false,null,true)
+  tickDoor(d,.4,[at(0,0,9)])
+  assert.ok(d.angle>0 && d.open)
+  tickDoor(d,1,[])
+  setDoor(d,false)
+  tickDoor(d,1,[at(0,3.6,9)])
+  assert.equal(d.angle,0)
+  assert.ok(!nav.see(at(0,0,8),at(0,0,10)))
+  setDoor(d,true,at(0,0,7))
+  tickDoor(d,1,[])
+  assert.ok(nav.see(at(0,0,8),at(0,0,10)))
+  assert.ok(doorHit(d,-1,10,.1))
+})
+
+test('Locks, obstructions and restored swings respect the actual panel',()=>{
+  const d=nav.doors.find(d=>d.id==='attic')
+  restoreDoor(d,false)
+  d.locked=true
+  assert.equal(setDoor(d,true),false)
+  assert.ok(!d.open)
+  d.locked=false
+  setDoor(d,true)
+  tickDoor(d,1,[at(1.75,3.6,2.1)])
+  assert.ok(d.angle<Math.PI/2)
+  tickDoor(d,1,[])
+  assert.equal(d.angle,Math.PI/2)
+  restoreDoor(d,true,-1)
+  assert.equal(d.leaf.rotation.y,-Math.PI/2)
+  restoreDoor(d,true)
+})
+
+test('Pathfinding can start at the stair landing itself in both directions',()=>{
+  const low=at(-1.75,0,3.6),high=at(-1.75,3.6,-3.6)
+  follow(low,high)
+  follow(high,at(-1.75,0,3.6))
 })

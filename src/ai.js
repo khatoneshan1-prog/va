@@ -1,3 +1,4 @@
+import { setDoor } from './doors.js'
 import { dist, floorOf } from './navigation.js'
 import { sound } from './audio.js'
 const at = (x, y, z) => ({ x, y, z })
@@ -14,7 +15,6 @@ function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
   let root = m.root,
     p = root.position
   m.replan -= dt
-  m.step -= dt
   if (dest && dist(p, dest) > stop) {
     if (m.replan <= 0) {
       m.path = world.layout.path(p, dest)
@@ -29,13 +29,18 @@ function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
       let s = Math.min(Math.hypot(target.x - p.x, target.z - p.z), speed * dt)
       for (let d of world.layout.doors)
         if (!d.open && !d.locked && Math.hypot(p.x - d.x, p.z - d.z, p.y + 1.35 - d.y) < 1.17) {
-          d.open = true
-          sound('door', d)
+          setDoor(d,true,p,speed>3)
+          sound(d.id==='gate'?'metal':'door', d)
         }
+      const x=p.x,z=p.z
       world.layout.move(p, s * Math.sin(a), s * Math.cos(a))
+      const moved=Math.hypot(p.x-x,p.z-z)
+      if(moved<.0005){m.animate(t,dt,0,false,fear);return}
+      speed=moved/Math.max(.001,dt)
+      m.step-=moved
       if (m.step <= 0) {
-        m.step = 1.34 / speed
-        if (m === world.foe || speed > 3) sound(m === world.foe ? 'heavy' : 'step', p)
+        m.step = speed>3 ? 1.14 : .86
+        sound(m === world.foe ? 'heavy' : 'step', p)
       }
     } else speed = 0
   } else {

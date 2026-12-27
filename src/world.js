@@ -1,3 +1,4 @@
+import { restoreDoor } from './doors.js'
 import {
   group,
   box as b,
@@ -56,14 +57,21 @@ export function villa(scene) {
     block.door = item
     layout.doors.push(item)
     if (id === 'gate') {
-      for (let j = 0; j <= 16; j++) {
-        let X = (j / 16 - 0.5) * w,
-          H = 2.3 + Math.sin((j / 16) * pi) * 0.61
-        c(p, X, H / 2, 0, 0.022, H, iron)
-        c(p, X, H + 0.083, 0, 0.001, 0.21, iron, 0.062)
+      item.twin = group(mount, w / 2)
+      for (let side of [-1,1]) {
+        const half=side<0 ? leaf : item.twin
+        for(let i=0;i<=8;i++){
+          const x=-side*i*w/16, height=2.3+.61*Math.sin(i*pi/16)
+          c(half,x,height/2,0,.022,height,iron)
+          c(half,x,height+.083,0,.001,.21,iron,.062)
+          c(half,x,height-.17,0,.039,.065,gold)
+        }
+        for(const y of [.26,.63,2.1]) b(half,-side*w/4,y,0,w/2,.063,.071,iron)
+        ring(half,-side*w/4,1.39,.06,.52,.034,iron)
+        ring(half,-side*w/4,1.39,.06,.39,.016,gold)
+        b(half,-side*(w/2-.085),1.23,.04,.132,.24,.084,iron)
       }
-      for (let Y of [0.26, 0.63, 2.1]) b(p, 0, Y, 0, w, 0.063, 0.071, iron)
-      ring(p, 0, 1.39, 0.06, 0.52, 0.034, iron)
+      freeze(item.twin)
     } else {
       for (let j of [-1, 1]) {
         b(frame, j * (w / 2 + 0.065), h / 2, 0, 0.16, h, 0.34, oak)
@@ -81,6 +89,7 @@ export function villa(scene) {
       }
       if (item.locked) b(p, 0, 1.4, id === 'vault' ? -0.11 : 0.11, 0.24, 0.31, 0.095, gold)
     }
+    restoreDoor(item, opened)
     freeze(leaf)
     return item
   }

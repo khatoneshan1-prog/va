@@ -1,0 +1,6 @@
+node_modules/
+*.apk
+*.jks
+*.p12
+android/out/
+android/out.*/

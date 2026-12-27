@@ -1,0 +1,363 @@
+import {
+  group,
+  box as b,
+  orb as o,
+  rod,
+  tube as c,
+  ring,
+  freeze,
+  rand,
+  pi,
+  wood,
+  oak,
+  iron,
+  black,
+  lit,
+  red,
+  cream,
+  white,
+  gold,
+  glass,
+} from './mesh.js'
+import { Layout, H, flights } from './navigation.js'
+import { lamp, furnish } from './furniture.js'
+export function villa(scene) {
+  let geo = group(scene),
+    layout = new Layout(),
+    items = [],
+    lights = group(scene)
+  function add(id, x, y, z, extra = {}) {
+    let item = { id, x, y, z, range: 2.55, ...extra }
+    items.push(item)
+    return item
+  }
+  let world = { scene, geo, layout, add, items, lights }
+  function door(l, x, z, w, a = 0, id = 'door', opened = false) {
+    let y = l * H,
+      vert = !!a,
+      h = id === 'gate' ? 2.84 : 2.57
+    let frame = group(geo, x, y, z)
+    frame.rotation.y = a
+    let mount = group(scene, x, y, z)
+    mount.rotation.y = a
+    let leaf = group(mount, -w / 2),
+      p = group(leaf, w / 2)
+    let block = layout.add(l, x, z, vert ? 0.15 : w, vert ? w : 0.15)
+    let item = add(id, x, y + 1.35, z, {
+      leaf,
+      block,
+      open: opened,
+      angle: 0,
+      w,
+      locked: id === 'vault' || id === 'attic',
+      a,
+      range: 2.72,
+    })
+    block.door = item
+    layout.doors.push(item)
+    if (id === 'gate') {
+      for (let j = 0; j <= 16; j++) {
+        let X = (j / 16 - 0.5) * w,
+          H = 2.3 + Math.sin((j / 16) * pi) * 0.61
+        c(p, X, H / 2, 0, 0.022, H, iron)
+        c(p, X, H + 0.083, 0, 0.001, 0.21, iron, 0.062)
+      }
+      for (let Y of [0.26, 0.63, 2.1]) b(p, 0, Y, 0, w, 0.063, 0.071, iron)
+      ring(p, 0, 1.39, 0.06, 0.52, 0.034, iron)
+    } else {
+      for (let j of [-1, 1]) {
+        b(frame, j * (w / 2 + 0.065), h / 2, 0, 0.16, h, 0.34, oak)
+        b(frame, j * (w / 2 + 0.063), h / 2, 0, 0.062, h, 0.38, wood)
+      }
+      b(frame, 0, h + 0.075, 0, w + 0.44, 0.18, 0.39, wood)
+      b(frame, 0, h + 0.19, 0, w + 0.54, 0.077, 0.45, oak)
+      b(p, 0, h / 2, 0, w, h, 0.103, id === 'vault' ? iron : wood)
+      for (let Y of [0.625, 1.89])
+        for (let i of [-1, 1]) {
+          b(p, i * w * 0.228, Y, 0, w * 0.392, 1.06, 0.124, oak)
+          b(p, i * w * 0.228, Y, 0, w * 0.339, 0.972, 0.139, wood)
+        }
+      for (let j of [-1, 1]) {
+        let X = w / 2 - 0.157
+        b(p, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
+        o(p, X, 1.19, j * 0.138, 0.065, 0.065, 0.063, gold)
+        o(p, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
+      }
+      if (item.locked) b(p, 0, 1.4, id === 'vault' ? -0.11 : 0.11, 0.24, 0.31, 0.095, gold)
+    }
+    freeze(leaf)
+    return item
+  }
+  function wall(l, x, z, w, d, m, trim = true, base = 0, h = H) {
+    let y = l * H + base
+    b(geo, x, y + h / 2, z, w, h, d, m, 0, 3.55)
+    if (base === 0) layout.add(l, x, z, w, d)
+    if (trim)
+      for (let [e, t] of [
+        [0.135, 0.24],
+        [1.04, 0.057],
+        [3.43, 0.16],
+        [3.54, 0.085],
+      ]) {
+        b(geo, x, l * H + e, z, w + 0.077, t, d + 0.073, e === 3.43 ? wood : oak, 0, 2.44)
+      }
+    if (trim) b(geo, x, l * H + 0.596, z, w + 0.035, 0.813, d + 0.036, wood, 0, 1.4)
+  }
+  function slab(l, x1, x2, z1, z2, m) {
+    b(geo, (x1 + x2) / 2, l * H - 0.089, (z1 + z2) / 2, x2 - x1, 0.178, z2 - z1, m, 0, 3.7)
+  }
+  for (let l = -1; l <= 2; l++) {
+    let M = l === -1 ? [0xdddddf, 5] : l === 2 ? wood : [0xc3b5a2, l === 0 ? 1 : 0],
+      F = l === -1 ? [0xaaaaaa, 5] : [0xc4b49f, 3]
+    let hole = flights.find((k) => k.l === l - 1)
+    if (!hole) slab(l, -11.4, 11.4, -9, 9, F)
+    else {
+      let x = hole.x
+      slab(l, -11.4, x - 0.96, -9, 9, F)
+      slab(l, x + 0.96, 11.4, -9, 9, F)
+      slab(l, x - 0.96, x + 0.96, -9, -2.8, F)
+      slab(l, x - 0.96, x + 0.96, 2.8, 9, F)
+    }
+    for (let i of [-1, 1]) wall(l, i * 11.4, 0, 0.25, 18.3, M, l === 0 || l === 1)
+    wall(l, 0, -9, 22.8, 0.22, M, l >= 0 && l < 2)
+    if (l === 0) {
+      for (let i of [-1, 1]) wall(l, i * 6.2, 9, 10.4, 0.28, [0xbbc5c6, 0])
+      wall(l, 0, 9, 2, 0.28, cream, false, 2.57, 1.03)
+      door(l, 0, 9, 2, 0, 'entry')
+    } else wall(l, 0, 9, 22.8, 0.25, M, false)
+    if (l === 0 || l === 1) {
+      for (let i of [-1, 1]) {
+        let last = -9
+        for (let Z of [-6, -0.5, 5.5]) {
+          let start = Z - 0.81
+          wall(l, i * 3.4, (last + start) / 2, 0.19, start - last, M)
+          wall(l, i * 3.4, Z, 0.19, 1.62, M, false, 2.57, 1.03)
+          door(l, i * 3.4, Z, 1.62, pi / 2, 'door', Z === 5.5 && l === 0)
+          last = Z + 0.81
+        }
+        wall(l, i * 3.4, (last + 9) / 2, 0.19, 9 - last, M)
+        for (let Z of [-3, 2]) {
+          if (i === 1 && l === 0) {
+            wall(l, 5.92, Z, 5.04, 0.19, M)
+            wall(l, 10.75, Z, 1.3, 0.19, M)
+            wall(l, 9.27, Z, 1.66, 0.19, M, false, 2.57, 1.03)
+            door(l, 9.27, Z, 1.66, 0, 'door', true)
+          } else wall(l, 7.4 * i, Z, 8, 0.19, M)
+        }
+        b(geo, i * 7.42, l * H + 0.012, -0.5, 7.73, 0.02, 4.76, [0xdbcab9, 4], 0, 3.2)
+      }
+    }
+    for (let X of l === -1 ? [0] : [-7.4, 0, 7.4])
+      for (let Z of [-6, -0.5, 5.5]) {
+        if (l === -1 && Z > 0) continue
+        lamp(geo, X, l * H + 2.61, Z)
+        o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
+      }
+  }
+  slab(3, -11.65, 11.65, -9.25, 9.25, oak)
+  for (let { l, x } of flights) {
+    for (let i = 0; i < 18; i++)
+      b(
+        geo,
+        x,
+        l * H + i * 0.2 + 0.091,
+        2.8 - ((i + 0.5) * 5.6) / 18,
+        1.91,
+        0.222,
+        0.33,
+        l === -1 ? [0xb3aea7, 5] : wood,
+      )
+    for (let i of [-1, 1]) {
+      let X = x + 0.956 * i
+      for (let L of [l, l + 1]) layout.add(L, X, 0, 0.102, 5.74)
+      rod(geo, [X, l * H + 1, 2.87], [X, (l + 1) * H + 1, -2.8], 0.066, oak)
+      for (let j = 0; j <= 14; j++) {
+        let Y = l * H + (j * H) / 14,
+          Z = 2.8 - j * 0.4
+        c(geo, X, Y + 0.51, Z, 0.032, 1, wood)
+        c(geo, X, Y + 0.57, Z, 0.057, 0.27, gold)
+      }
+      b(geo, X, (l + 1) * H + 1, 0, 0.092, 0.104, 5.6, wood)
+      for (let j = -7; j <= 7; j++) c(geo, X, (l + 1) * H + 0.5, j * 0.4, 0.031, 1, iron)
+    }
+    layout.add(l, x, -2.85, 1.89, 0.1)
+    layout.add(l + 1, x, 2.85, 1.89, 0.1)
+    b(geo, x, l * H + 1.72, -2.814, 1.84, 3.42, 0.09, l === -1 ? iron : oak)
+    b(geo, x, (l + 1) * H + 0.56, 2.814, 1.86, 1.12, 0.09, oak)
+    if (l === 0) {
+      b(geo, x, 1.73, -2.889, 1.69, 1.88, 0.124, gold)
+      b(geo, x, 1.73, -2.96, 1.52, 1.72, 0.04, [0xf1dfd3, 9])
+      add('portrait', x, 1.71, -3.02)
+    }
+    if (l === 1) {
+      door(1, x, 3.02, 1.79, 0, 'attic')
+      for (let j of [-1, 1]) b(geo, x + j * 0.9, 5.25, 0.04, 0.055, 3.32, 5.48, oak, 0, 2)
+    }
+  }
+  for (let i of [-1, 1]) wall(-1, i * 6.22, 5.18, 10.36, 0.3, [0xaaaaaa, 5], false)
+  door(-1, 0, 5.18, 2.08, 0, 'vault')
+  for (let i = -1; i <= 1; i++)
+    rod(geo, [-10 + i * 0.4, -0.54, -8.84], [-10 + i * 0.4, -0.54, 8.85], 0.13, iron)
+  for (let j = -4; j <= 4; j++) {
+    b(geo, 0, 10.39, 2 * j, 22.68, 0.37, 0.31, oak, 0, 2)
+    for (let i of [-1, 1]) rod(geo, [i * 11, 8.02, j * 2], [i * 8.46, 10.36, j * 2], 0.131, oak)
+  }
+  function windowAt(x, y, z, a, out, warm) {
+    let p = group(geo, x, y, z)
+    p.rotation.y = a
+    b(p, 0, 0, 0, 1.63, 2.03, 0.095, oak)
+    b(
+      p,
+      0,
+      0,
+      0.053,
+      1.48,
+      1.88,
+      0.041,
+      warm ? [0xf49951, 5, 1.8] : out ? [0x485660, 8] : [0x91bad0, 8, 0.66],
+    )
+    for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
+    for (let Y of [-0.87, -0.25, 0.43, 0.92]) b(p, 0, Y, 0.1, 1.54, 0.045, 0.07, wood)
+    b(p, 0, -1.035, 0.13, 1.92, 0.1, 0.31, cream)
+    if (out)
+      for (let i of [-1, 1]) {
+        let q = group(p, i * 1.14, 0, 0.059)
+        q.rotation.z = (rand() - 0.5) * 0.18
+        b(q, 0, 0, 0, 0.61, 2, 0.064, oak)
+        for (let j = -5; j <= 5; j++)
+          if (rand() > 0.15) b(q, 0, j * 0.157, 0.064, 0.56, 0.11, 0.053, wood).rotation.x = 0.29
+      }
+    else {
+      b(p, 0, 1.27, 0.14, 2.81, 0.036, 0.055, gold)
+      for (let i of [-1, 1])
+        for (let j = 0; j < 5; j++)
+          c(
+            p,
+            i * (0.73 + j * 0.115),
+            -0.15,
+            0.201 + (j % 2) * 0.063,
+            0.093,
+            2.77,
+            [0x704744, 1],
+            0.137,
+            6,
+          )
+    }
+  }
+  for (let i of [-1, 1])
+    for (let l = 0; l <= 1; l++) {
+      let y = l * H + 1.86
+      for (let X of [5.4, 9.34]) {
+        windowAt(X * i, y, 9.21, 0, true, l && i === 1 && X < 7)
+        windowAt(X * i, y, 8.78, pi, false)
+      }
+      windowAt(i * 7.3, y, -8.78, 0, false)
+      windowAt(i * 11.17, y, -0.55, (-i * pi) / 2, false)
+    }
+  windowAt(0, 5.38, 9.21, 0, true)
+  windowAt(0, 5.38, 8.78, pi, false)
+  for (let j of [-1, 1]) {
+    for (let Y of [3.58, 7.18, 10.69]) b(geo, 0, Y, 9.128, 23.33, 0.18, 0.57, [0xbabab2, 5], 0, 2)
+    for (let X of [2.78, 11.29]) {
+      c(geo, j * X, 3.6, 9.25, 0.189, 7.2, cream, 0.273)
+      c(geo, j * X, 7.1, 9.25, 0.419, 0.23, cream)
+    }
+    b(geo, j * 6.12, 12.19, 0, 13.43, 0.37, 19.5, iron, 0, 3.3).rotation.z = -j * 0.261
+    for (let k = 0; k < 2; k++) {
+      let x = j * (2.5 + k * 0.47)
+      c(geo, x, 1.78, 11.31, 0.153, 3.56, [0xa1a3a4, 0], 0.219)
+      layout.add(0, x, 11.31, 0.41, 0.41)
+      for (let Y of [0.24, 3.43]) c(geo, x, Y, 11.31, 0.269, 0.35, cream)
+    }
+    b(geo, j * 1.55, 4.31, 10.42, 3.87, 0.18, 3.49, iron).rotation.z = -j * 0.396
+    lamp(geo, j * 1.59, 2.71, 9.55)
+  }
+  b(geo, 0, 3.64, 10.54, 6.65, 0.24, 3.12, cream)
+  for (let i = 0; i < 29; i++) b(geo, 0, 10.86 + i * 0.114, 9, 23.78 - i * 0.802, 0.121, 0.46, oak, 0, 2)
+  for (let x of [-7, 6, 0]) {
+    let q = group(geo, x, 0, 9.77),
+      Y = x ? 7.19 : 3.71
+    for (let i = 0; i < 19; i++)
+      b(q, 0, Y + i * 0.168, 0, 6.58 - i * 0.34, 0.17, 1.38, [0xaab4bc, 0], 0, 2)
+    for (let i of [-1, 1]) b(q, i * 1.72, Y + 1.68, 0, 5.12, 0.23, 2.02, iron).rotation.z = -i * 0.786
+    ring(q, 0, Y + 1.3, 0.73, 0.604, 0.095, wood)
+    c(q, 0, Y + 1.3, 0.715, 0.56, 0.08, glass, 0.56, 22).rotation.x = pi / 2
+  }
+  for (let i of [-1, 1]) {
+    b(geo, i * 9, -0.08, 14, 15, 0.14, 20, [0x49543a, 7], 0, 2)
+    wall(0, i * 14, 15, 0.51, 12, [0x8c948c, 5], false, 0, 2.8)
+    wall(0, i * 8, 21, 12, 0.54, [0x96948a, 5], false, 0, 2.33)
+    b(geo, i * 2.35, 1.69, 21, 0.78, 3.38, 0.86, [0xc5c5b7, 5], 0, 2)
+    b(geo, i * 2.35, 3.45, 21, 1, 0.19, 1, cream)
+    o(geo, i * 2.35, 3.73, 21, 0.231, 0.269, 0.23, iron)
+    for (let k = 0; k < 10; k++) {
+      let x = i * (4 + rand() * 9),
+        z = 10 + rand() * 10
+      tree(geo, x, z, 1 + rand() * 0.45)
+      layout.add(0, x, z, 0.59, 0.59)
+      for (let j = 0; j < 8; j++) {
+        let dx = x + rand() * 2 - 1,
+          dz = z + rand() * 2 - 1
+        rod(
+          geo,
+          [dx, 0, dz],
+          [dx + rand() - 0.5, 0.3 + rand() * 0.65, dz + rand() - 0.5],
+          0.097,
+          [0x53613e, 5],
+          0,
+          4,
+        )
+      }
+    }
+  }
+  b(geo, 0, -0.071, 15.77, 4.27, 0.14, 13.67, [0xb1b5b4, 7], 0, 2.5)
+  door(0, 0, 21, 4, 0, 'gate')
+  b(geo, 0, -0.08, 76, 45, 0.13, 109, [0x595c5f, 5], 0, 3.1)
+  for (let j = 0; j < 21; j++) b(geo, 0, 0.001, 31 + j * 4, 0.09, 0.014, 2.1, cream)
+  for (let x of [-4, 4]) b(geo, x, 0, 79, 0.14, 0.012, 97, white)
+  for (let i of [-1, 1])
+    for (let j = 0; j < 12; j++) {
+      let z = 28 + j * 8.5
+      if (j === 4 || j === 8) {
+        b(geo, i * 15, -0.019, z, 22, 0.03, 7, [0x696963, 5])
+        continue
+      }
+      let x = i * (10 + rand() * 2),
+        h = 5 + rand() * 6
+      b(geo, x, h * 0.5, z, 7, h, 8, [0x9a958e, 0], 0, 4)
+      b(geo, x, h, z, 7.5, 0.27, 8.35, iron)
+      for (let y = 1.6; y < h - 1; y += 2.9)
+        for (let dx of [-2, 1.8])
+          b(geo, x - i * 3.51, y, z + dx, 0.076, 1.37, 1.63, rand() > 0.69 ? lit : glass)
+      if (j % 2) {
+        c(geo, 4.9 * i, 2.7, z, 0.067, 5.4, iron)
+        rod(geo, [4.9 * i, 5.36, z], [i * 3.65, 5.6, z], 0.05, iron)
+        b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
+      } else tree(geo, i * 5.2, z, 0.86)
+    }
+  furnish(world)
+  freeze(geo, 6)
+  freeze(lights)
+  return world
+}
+function tree(g, x, z, s) {
+  let p = group(g, x, 0, z),
+    bark = [0x554341, 2]
+  rod(p, [0, 0, 0], [0.17, 4 * s, 0], 0.32 * s, bark, 0.114)
+  for (let i = 0; i < 6; i++) {
+    let X = Math.sin(i * 2.4) * s,
+      Z = Math.cos(i * 2.4) * s,
+      Y = s * (2 + rand() * 2)
+    rod(p, [0.1, Y, 0], [X, Y + 1, Z], 0.091, bark, 0.063, 5)
+    for (let j of [-1, 1])
+      rod(
+        p,
+        [X, Y + 1, Z],
+        [X * 1.85 + j * 0.53, Y + 1.43 + rand() * 1.6, Z * 1.9],
+        0.056,
+        bark,
+        0.007,
+        4,
+      )
+  }
+}

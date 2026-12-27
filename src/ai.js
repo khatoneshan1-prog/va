@@ -1,0 +1,187 @@
+import { dist, floorOf } from './navigation.js'
+import { sound } from './audio.js'
+const at = (x, y, z) => ({ x, y, z })
+const copy = (p) => at(p.x, p.y, p.z)
+export function position(model, x, y, z, yaw = 0) {
+  model.root.position.set(x, y, z)
+  model.root.rotation.set(0, yaw, 0)
+  model.root.visible = true
+  model.path = []
+  model.replan = 0
+  model.step = 0
+}
+function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
+  let root = m.root,
+    p = root.position
+  m.replan -= dt
+  m.step -= dt
+  if (dest && dist(p, dest) > stop) {
+    if (m.replan <= 0) {
+      m.path = world.layout.path(p, dest)
+      m.replan = 0.56
+    }
+    while (m.path.length && dist(p, m.path[0]) < 0.17) m.path.shift()
+    let target = m.path[0]
+    if (target) {
+      let a = Math.atan2(target.x - p.x, target.z - p.z)
+      let diff = a - root.rotation.y
+      root.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 9)
+      let s = Math.min(Math.hypot(target.x - p.x, target.z - p.z), speed * dt)
+      for (let d of world.layout.doors)
+        if (!d.open && !d.locked && Math.hypot(p.x - d.x, p.z - d.z, p.y + 1.35 - d.y) < 1.17) {
+          d.open = true
+          sound('door', d)
+        }
+      world.layout.move(p, s * Math.sin(a), s * Math.cos(a))
+      if (m.step <= 0) {
+        m.step = 1.34 / speed
+        if (m === world.foe || speed > 3) sound(m === world.foe ? 'heavy' : 'step', p)
+      }
+    } else speed = 0
+  } else {
+    speed = 0
+    if (dest) {
+      let a = Math.atan2(dest.x - p.x, dest.z - p.z) - root.rotation.y
+      root.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 5)
+    }
+  }
+  m.animate(t, dt, speed, false, fear)
+}
+const patrol = [
+  [0, 0, 6],
+  [-6, 0, -5],
+  [6, 0, 6],
+  [1.5, 0, -6],
+  [-5, 3.6, 5],
+  [0, 3.6, -6],
+  [5, 3.6, -6],
+  [0, -3.6, -6],
+  [0, -3.6, 3],
+  [0, 7.2, -4],
+]
+export function hunter(world) {
+  let { layout, foe, friend } = world,
+    m = foe.root.position
+  let state = 'dormant',
+    target,
+    timer = 0,
+    unseen = 0,
+    witness = false,
+    cooldown = 0,
+    noise,
+    grace = 0
+  function enter(s, goal, duration = 0) {
+    if (s === 'chasing' && state !== s) sound('ghost', m)
+    state = s
+    target = goal && copy(goal)
+    timer = duration
+    foe.replan = 0
+  }
+  function patrolPoint() {
+    let v = patrol.filter((k) => Math.abs(k[1] - m.y) < 0.2 || Math.random() < 0.14)
+    return at(...v[Math.floor(Math.random() * v.length)])
+  }
+  function sees(p, duck, light) {
+    let d = dist(m, p),
+      a = Math.atan2(p.x - m.x, p.z - m.z) - foe.root.rotation.y
+    return (
+      d < (duck ? 3.9 : light ? 11.8 : 7.4) &&
+      (d < 1.6 || Math.cos(a) > (state === 'chasing' ? -0.45 : 0.14)) &&
+      layout.see(m, p)
+    )
+  }
+  return {
+    get state() {
+      return state
+    },
+    reset(stage) {
+      noise = null
+      witness = false
+      cooldown = 0
+      grace = 4
+      position(foe, -0.05, 3.6, -6)
+      enter(stage >= 7 ? 'observing' : 'dormant', null, 4)
+      foe.root.visible = stage >= 7
+      if (stage === 13) this.final()
+    },
+    final() {
+      position(foe, 0, 0, -4)
+      enter('chasing', at(0, 0, 6))
+      unseen = 0
+      grace = 1.7
+    },
+    hide(p, duck, light) {
+      witness = state !== 'dormant' && sees(p, duck, light)
+      if (witness) enter('chasing', p)
+    },
+    hear(p, radius) {
+      if (state !== 'dormant' && dist(m, p) < radius) noise = copy(p)
+    },
+    friend(dt, t, p, stage, leaving) {
+      let dest = leaving ? at(0, 0, 25) : stage === 6 ? at(1.48, 0, 7.7) : p
+      let d = dist(friend.root.position, dest)
+      walk(
+        world,
+        friend,
+        dest,
+        leaving || stage === 6 || d > 6 ? 4.3 : 2.33,
+        t,
+        dt,
+        leaving || stage === 6 ? 0.44 : 2.13,
+        stage >= 5 ? 0.88 : 0.06,
+      )
+    },
+    tick(dt, t, p, duck, light, hidden, stage, attack) {
+      if (stage < 7) return
+      if (state === 'dormant') this.reset(stage)
+      grace -= dt
+      cooldown -= dt
+      timer -= dt
+      let d = dist(m, p),
+        sight = (!hidden || witness) && sees(p, duck, light) && grace <= 0
+      if (!hidden) witness = false
+      if ((sight || witness) && d < 1.06 && grace <= 0 && layout.see(m, p)) {
+        enter('attacking', p)
+        attack()
+        return
+      }
+      if (sight || witness || stage === 13) {
+        if (state !== 'chasing' && state !== 'stalking' && d > 5 && stage !== 13)
+          enter('stalking', p, 1.9)
+        else if (state !== 'stalking' || timer <= 0 || d < 4) {
+          if (state !== 'chasing') enter('chasing', p)
+        }
+        target = copy(p)
+        unseen = 0
+      } else if (state === 'chasing' || state === 'stalking') {
+        unseen += dt
+        if (unseen > 2 || dist(m, target) < 0.54) enter('lost', target, 1.21)
+      } else if (noise && cooldown <= 0) {
+        enter('investigating', noise, 9)
+        cooldown = 1.1
+      } else if (
+        (state === 'lost' && timer <= 0) ||
+        (state === 'investigating' && (timer <= 0 || dist(m, target) < 0.68))
+      ) {
+        enter('searching', null, 3.4)
+        sound('hiss', m)
+      } else if (state === 'searching' && timer <= 0) enter('returning', patrolPoint(), 8)
+      else if (state === 'patrolling' || state === 'returning' || state === 'observing') {
+        if (timer <= 0 || (target && dist(m, target) < 0.55)) enter('patrolling', patrolPoint(), 14)
+      }
+      noise = null
+      if (state === 'searching' || state === 'observing') foe.root.rotation.y += dt * 1.35
+      let speed =
+        state === 'chasing'
+          ? stage === 13
+            ? 3.89
+            : 3.37
+          : state === 'stalking'
+            ? 1.87
+            : state === 'investigating'
+              ? 2.29
+              : 1.26
+      walk(world, foe, target, speed, t, dt, 0.24, state === 'chasing' ? 0.96 : 0.32)
+    },
+  }
+}

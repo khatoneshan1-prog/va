@@ -1,0 +1,415 @@
+import {
+  box as b,
+  orb as o,
+  group,
+  rod,
+  ring,
+  tube as c,
+  freeze,
+  rand,
+  wood,
+  oak,
+  cream,
+  white,
+  iron,
+  gold,
+  glass,
+  black,
+  cloth,
+  lit,
+  red,
+  pi,
+} from './mesh.js'
+export function lamp(p, x, y, z, stand = false) {
+  if (stand) {
+    c(p, x, y + 0.31, z, 0.025, 0.59, gold)
+    c(p, x, y + 0.035, z, 0.15, 0.07, iron)
+  } else {
+    c(p, x, y + 0.48, z, 0.012, 0.7, iron)
+    c(p, x, y + 0.81, z, 0.14, 0.05, oak)
+  }
+  c(p, x, y + (stand ? 0.62 : 0), z, 0.145, 0.27, [0xeabb82, 0, 0.62], 0.26, 16)
+  o(p, x, y + (stand ? 0.55 : -0.09), z, 0.102, 0.127, 0.102, lit)
+}
+function legs(p, w, h, d) {
+  for (let i of [-1, 1])
+    for (let j of [-1, 1]) {
+      let x = i * (w / 2 - 0.095),
+        z = j * (d / 2 - 0.095)
+      c(p, x, h / 2, z, 0.046, h, oak, 0.025)
+      c(p, x, h * 0.77, z, 0.064, 0.125, wood)
+      c(p, x, 0.05, z, 0.037, 0.08, gold)
+    }
+}
+export function table(p, w, d, h = 0.8) {
+  legs(p, w, h, d)
+  b(p, 0, h - 0.11, 0, w - 0.12, 0.17, d - 0.12, oak)
+  b(p, 0, h, 0, w, 0.088, d, wood, 0.025)
+}
+function chair(p, x, z, a) {
+  let q = group(p, x, 0, z)
+  q.rotation.y = a
+  legs(q, 0.54, 0.48, 0.54)
+  b(q, 0, 0.48, 0, 0.53, 0.098, 0.56, cloth, 0.04)
+  for (let i of [-1, 1]) c(q, i * 0.22, 0.8, -0.23, 0.03, 0.69, wood)
+  for (let i = 0; i < 3; i++) b(q, 0, 0.77 + i * 0.14, -0.23, 0.43, 0.089, 0.04, wood)
+}
+function cabinet(p, w, h, d, metal = false) {
+  let m = metal ? iron : wood
+  b(p, 0, h / 2, 0, w, h, d, metal ? iron : oak)
+  for (let y of [0.09, h - 0.05, h]) b(p, 0, y, 0, w + 0.08, 0.075, d + 0.08, m)
+  for (let i of [-1, 1]) {
+    b(p, i * w * 0.248, h / 2, d * 0.5, w * 0.475, h - 0.23, 0.07, m, 0.018)
+    b(p, i * w * 0.248, h / 2, d * 0.5 + 0.039, w * 0.36, h - 0.41, 0.023, metal ? black : oak)
+    b(p, i * w * 0.248, h / 2, d * 0.5 + 0.053, w * 0.317, h - 0.49, 0.024, m)
+    c(p, i * 0.08, h * 0.49, d * 0.5 + 0.1, 0.017, 0.19, gold)
+  }
+}
+function book(p, x, y, z, a = 0) {
+  let q = group(p, x, y, z)
+  q.rotation.y = a
+  b(q, 0, 0.03, 0, 0.2, 0.042, 0.28, white)
+  for (let j of [0, 0.055]) b(q, 0, j, 0, 0.21, 0.012, 0.29, oak)
+}
+function vase(p, x, y, z) {
+  c(p, x, y + 0.14, z, 0.09, 0.28, cream, 0.055)
+  c(p, x, y + 0.31, z, 0.04, 0.09, white, 0.09)
+  c(p, x, y + 0.38, z, 0.048, 0.075, gold)
+  for (let j = 0; j < 6; j++)
+    rod(
+      p,
+      [x, y + 0.39, z],
+      [x + rand() * 0.32 - 0.16, y + 0.5 + rand() * 0.35, z + rand() * 0.25 - 0.12],
+      0.007,
+      oak,
+    )
+}
+function faucet(p, x, y, z) {
+  rod(p, [x, y, z], [x, y + 0.21, z], 0.022, iron)
+  rod(p, [x, y + 0.21, z], [x, y + 0.21, z + 0.18], 0.021, iron)
+  for (let i of [-1, 1]) c(p, x + i * 0.14, y + 0.05, z, 0.043, 0.1, gold)
+}
+export function cameraModel(p, x, y, z) {
+  let q = group(p, x, y, z)
+  b(q, 0, 0, 0, 0.22, 0.14, 0.095, black, 0.022)
+  b(q, 0.012, 0.07, 0, 0.082, 0.054, 0.07, iron, 0.008)
+  c(q, 0, 0, 0.087, 0.06, 0.12, iron).rotation.x = pi / 2
+  c(q, 0, 0, 0.151, 0.049, 0.008, glass).rotation.x = pi / 2
+  o(q, 0.085, 0.043, 0.05, 0.009, 0.009, 0.008, red)
+  return q
+}
+export function furnish(world) {
+  const { geo, scene, layout, add } = world
+  let l = 0
+  function place(x, z, w, d, a = 0, low = true) {
+    let p = group(geo, x, l * 3.6, z)
+    p.rotation.y = a
+    let flip = Math.abs(Math.sin(a)) > 0.5
+    p.userData.collider = layout.add(l, x, z, flip ? d : w, flip ? w : d, low ? 'low' : 'tall')
+    return p
+  }
+  function action(p, id, x, y, z, extra = {}) {
+    let a = p.rotation.y,
+      s = Math.sin(a),
+      q = Math.cos(a)
+    return add(id, p.position.x + x * q + z * s, p.position.y + y, p.position.z + z * q - x * s, {
+      block: p.userData.collider,
+      ...extra,
+    })
+  }
+  function rug(x, z, w, d) {
+    b(geo, x, l * 3.6 + 0.012, z, w, 0.017, d, [0xd2c3ad, 6])
+  }
+  function wardrobe(x, z, a) {
+    let p = place(x, z, 1.9, 0.85, a, false)
+    cabinet(p, 1.9, 2.38, 0.83)
+    for (let j of [-1, 1]) o(p, 0.7 * j, 2.43, 0, 0.075, 0.105, 0.075, gold)
+    action(p, 'wardrobe', 0, 1.34, 0.53, { hide: 'wardrobe', yaw: pi - a })
+  }
+  function sofa(x, z, a, w = 2.6, m = [0x86867a, 1]) {
+    let p = place(x, z, w, 1.03, a)
+    legs(p, w, 0.28, 1)
+    b(p, 0, 0.325, 0, w, 0.29, 0.94, m, 0.12)
+    b(p, 0, 0.79, -0.355, w, 1.04, 0.36, m, 0.15).rotation.x = -0.14
+    for (let j of [-1, 1]) {
+      b(p, j * (w * 0.5 - 0.135), 0.57, 0, 0.3, 0.64, 1, m, 0.135)
+      b(p, j * (w - 0.47) * 0.246, 0.53, 0.113, (w - 0.49) * 0.489, 0.23, 0.77, m, 0.085)
+    }
+    for (let i = 0; i < 9; i++) o(p, ((i - 4) * (w - 0.51)) / 9, 0.95, -0.158, 0.02, 0.02, 0.02, oak)
+    b(p, 0.22 * w, 0.88, -0.025, 0.5, 0.5, 0.22, cloth, 0.1).rotation.set(-0.27, 0, 0.32)
+  }
+  function shelf(x, z, a, books = true) {
+    let p = place(x, z, 2.1, 0.55, a, false)
+    b(p, 0, 1.2, -0.25, 2.1, 2.4, 0.05, oak)
+    for (let i of [-1, 1]) b(p, i * 1.015, 1.2, 0, 0.08, 2.4, 0.55, wood)
+    for (let i = 0; i < 6; i++) {
+      let h = 0.1 + i * 0.46
+      b(p, 0, h, 0, 2.08, 0.054, 0.54, wood)
+      if (i === 5) continue
+      if (books)
+        for (let k = 0; k < 16; k++) {
+          let w = 0.063 + rand() * 0.052,
+            H = 0.22 + rand() * 0.18,
+            X = -0.91 + k * 0.12
+          if (rand() < 0.18) continue
+          b(p, X, h + 0.03 + H / 2, 0, w, H, 0.33, [[0xa17a5b, 0x96605b, 0x738371, 0x50516a][k % 4], 5])
+          b(p, X, h + 0.09, 0.169, w, 0.02, 0.01, gold)
+        }
+      else
+        for (let j of [-0.67, 0.02, 0.67])
+          if (rand() > 0.24) {
+            b(p, j, h + 0.19, 0, 0.55, 0.31, 0.43, [0xdcbb8a, 5])
+            b(p, j, h + 0.27, 0.22, 0.18, 0.07, 0.01, cream)
+          }
+    }
+  }
+  function bed(x, z, a, w) {
+    let p = place(x, z, w, 2.55, a)
+    legs(p, w, 0.5, 2.5)
+    b(p, 0, 0.48, 0, w, 0.16, 2.52, oak, 0.045)
+    b(p, 0, 0.686, 0, w - 0.04, 0.28, 2.45, cream, 0.105)
+    b(p, 0, 0.95, -1.23, w, 0.97, 0.12, wood, 0.06)
+    for (let i of [-1, 1]) {
+      c(p, i * (w * 0.5 - 0.05), 0.78, -1.22, 0.052, 1.55, oak)
+      o(p, i * (w * 0.5 - 0.05), 1.58, -1.22, 0.08, 0.08, 0.08, gold)
+      b(p, i * w * 0.22, 0.87, -0.84, w * 0.43, 0.21, 0.53, cream, 0.1).rotation.z = i * 0.07
+    }
+    b(p, 0, 0.819, 0.35, w + 0.03, 0.17, 1.68, [0x804d4b, 1], 0.08)
+    b(p, 0, 0.897, -0.39, w, 0.103, 0.25, cloth, 0.05)
+    action(p, 'bed', 0, 0.58, 1.29, { hide: 'bed', yaw: pi - a, range: 2.9 })
+    for (let i of [-1, 1])
+      action(p, 'bed', i * w * 0.51, 0.6, 0, { hide: 'bed', yaw: (i * pi) / 2 - a, range: 2.5 })
+  }
+  function drawers(x, z, a, item) {
+    let p = place(x, z, 1.68, 0.78, a)
+    table(p, 1.68, 0.78, 1.02)
+    b(p, 0, 0.61, 0, 1.58, 0.69, 0.69, oak)
+    let pivot = group(scene, x, l * 3.6, z)
+    pivot.rotation.y = a
+    let slide = group(pivot)
+    for (let i = 0; i < 3; i++) {
+      let q = i === 2 ? slide : p
+      b(q, 0, 0.4 + 0.23 * i, 0.367, 1.49, 0.213, 0.07, wood, 0.014)
+      for (let j of [-1, 1]) o(q, j * 0.43, 0.4 + 0.23 * i, 0.43, 0.047, 0.034, 0.044, gold)
+    }
+    b(slide, 0, 0.755, 0, 1.48, 0.04, 0.65, oak)
+    for (let j of [-1, 1]) b(slide, j * 0.72, 0.835, 0, 0.046, 0.16, 0.66, wood)
+    if (item === 'fuse') c(slide, 0, 0.818, 0.18, 0.038, 0.24, lit).rotation.z = pi / 2
+    if (item === 'key') {
+      ring(slide, 0.05, 0.79, 0.19, 0.06, 0.015, gold).rotation.x = pi / 2
+      b(slide, -0.068, 0.79, 0.19, 0.16, 0.026, 0.034, gold)
+    }
+    freeze(slide)
+    action(p, 'drawer', 0, 0.86, 0.46, { item, slide })
+    lamp(p, -0.57, 1.066, 0, true)
+    book(p, 0.23, 1.072, 0.05, 0.3)
+    return p
+  }
+  function bathroom() {
+    rug(-7.3, -0.55, 1.24, 2.3)
+    let p = place(-10.2, -0.54, 2.62, 1.25, pi / 2)
+    legs(p, 2.45, 0.29, 1.02)
+    b(p, 0, 0.43, 0, 2.51, 0.59, 1.13, cream, 0.24)
+    b(p, 0, 0.729, 0, 2.24, 0.037, 0.91, iron, 0.018)
+    for (let j of [-1, 1]) {
+      b(p, 0, 0.77, 0.505 * j, 2.41, 0.1, 0.132, white, 0.047)
+      b(p, 1.142 * j, 0.77, 0, 0.14, 0.1, 1, white, 0.047)
+    }
+    faucet(p, 0.76, 0.76, -0.49)
+    p = place(-5.28, -2.36, 0.62, 0.94, 0)
+    b(p, 0, 0.83, -0.31, 0.59, 0.56, 0.27, cream, 0.06)
+    c(p, 0, 0.238, 0, 0.21, 0.45, white, 0.18)
+    o(p, 0, 0.43, 0.086, 0.33, 0.2, 0.415, cream)
+    o(p, 0, 0.58, 0.1, 0.232, 0.053, 0.29, black)
+    ring(p, 0, 0.59, 0.1, 0.28, 0.045, white).rotation.x = pi / 2
+    p = place(-7.72, -2.51, 1.16, 0.71)
+    c(p, 0, 0.48, 0, 0.15, 0.94, white, 0.21)
+    o(p, 0, 0.93, 0, 0.61, 0.163, 0.363, cream)
+    faucet(p, 0, 1.01, -0.29)
+    o(p, 0, 1.88, -0.31, 0.54, 0.68, 0.046, gold)
+    o(p, 0, 1.88, -0.26, 0.48, 0.61, 0.032, glass)
+  }
+  function base(x, z, id) {
+    let p = place(x, z, 1.7, 0.89, 0)
+    table(p, 1.7, 0.89)
+    let rig = group(scene, x, 0.85, z)
+    cameraModel(rig, 0, 0.38, 0)
+    for (let j of [-1, 1]) rod(rig, [0, 0.36, 0], [0.17 * j, 0, 0.14], 0.019, iron)
+    rod(rig, [0, 0.36, 0], [0, 0, -0.17], 0.019, iron)
+    freeze(rig)
+    b(p, 0, 0.887, 0, 1.1, 0.066, 0.58, [0x243237, 8], 0.032)
+    for (let j of [-1, 1]) b(p, 0.38 * j, 0.874, 0.29, 0.113, 0.096, 0.033, gold)
+    action(p, id, 0, 1, 0.28, { rig })
+  }
+  rug(0, 5.83, 3.8, 4.7)
+  rug(0, -6, 3.65, 4.2)
+  rug(-7.5, 5.39, 4.88, 4.5)
+  sofa(-10.43, 5.48, pi / 2)
+  sofa(-8, 8.05, pi, 1.34, cloth)
+  base(-7.83, 5.5, 'salon')
+  let p = place(-4.65, 3.03, 1.74, 0.81)
+  table(p, 1.74, 0.81, 0.62)
+  b(p, 0, 1.18, 0, 1.35, 1.05, 0.72, wood, 0.088)
+  b(p, -0.097, 1.19, 0.364, 1.03, 0.82, 0.16, black, 0.078)
+  b(p, -0.097, 1.19, 0.403, 0.944, 0.733, 0.119, glass, 0.059)
+  for (let j of [-1, 1]) {
+    c(p, 0.536, 1.2 + j * 0.24, 0.398, 0.077, 0.085, iron).rotation.x = pi / 2
+    rod(p, [0, 1.71, 0], [j * 0.49, 2.34, 0], 0.011, iron)
+  }
+  let screen = group(scene, -4.747, 1.19, 3.558)
+  b(screen, 0, 0, 0, 0.92, 0.72, 0.01, [0x708c91, 5, 1.45])
+  for (let i = 0; i < 16; i++)
+    b(screen, 0, 0.04 * i - 0.31, 0.01, 0.895, 0.014, 0.01, i % 3 ? glass : lit)
+  world.screen = freeze(screen)
+  screen.visible = false
+  action(p, 'tv', 0, 1.3, 0.51)
+  shelf(-8.15, 2.49, 0)
+  wardrobe(-4.06, 7.53, -pi / 2)
+  bathroom()
+  shelf(-10.83, -5, pi / 2)
+  shelf(-10.83, -7.41, pi / 2)
+  p = place(-7.61, -6.8, 2.36, 1.04)
+  table(p, 2.36, 1.04)
+  lamp(p, -0.9, 0.85, 0, true)
+  book(p, 0.76, 0.86, 0.25)
+  b(p, 0.03, 0.86, 0.21, 0.32, 0.009, 0.41, white).rotation.y = -0.09
+  action(p, 'press', 0, 0.93, 0.22)
+  chair(p, 0, -1.03, 0)
+  layout.add(0, -7.61, -7.83, 0.56, 0.56, 'low')
+  sofa(-6, -3.86, pi, 1.4)
+  rug(7.46, 5.56, 4.54, 4.02)
+  p = place(7.84, 5.31, 2.36, 2.6)
+  table(p, 1.46, 2.58)
+  vase(p, 0, 0.84, 0)
+  for (let i of [-1, 1])
+    for (let j of [-1, 1]) {
+      chair(p, i * 1.04, j * 0.69, (-i * pi) / 2)
+      c(p, 0.47 * i, 0.854, j * 0.69, 0.21, 0.032, cream, 0.16, 16)
+      c(p, i * 0.42, 0.927, j * 0.41, 0.05, 0.154, glass)
+    }
+  base(5.05, 3.12, 'dining')
+  cabinet(place(10.73, 5.3, 2.94, 0.76, -pi / 2, false), 2.94, 1.89, 0.76)
+  // The shallow pantry cabinet contains the photographer's instructions.
+  p = place(7.51, 1.52, 1.32, 0.68, pi, false)
+  b(p, 0, 1.13, -0.32, 1.32, 2.26, 0.072, oak)
+  for (let i of [-1, 1]) b(p, 0.634 * i, 1.13, 0, 0.061, 2.26, 0.68, wood)
+  for (let y of [0.08, 0.66, 1.1, 1.63, 2.21]) b(p, 0, y, 0, 1.32, 0.064, 0.68, wood)
+  for (let x of [-0.42, -0.19, 0.34]) c(p, x, 0.835, 0.03, 0.067, 0.31, glass, 0.098)
+  book(p, 0.21, 1.16, 0.098, 0.25)
+  b(p, -0.24, 1.155, 0.096, 0.264, 0.018, 0.35, cream)
+  vase(p, 0.117, 1.664, 0)
+  let hinge = group(scene, 8.13, 0, 1.16),
+    door = group(hinge)
+  b(door, -0.631, 1.13, 0, 1.26, 2.19, 0.064, wood, 0.022)
+  b(door, -0.631, 1.13, -0.043, 1.03, 1.91, 0.039, oak)
+  b(door, -0.631, 1.13, -0.07, 0.95, 1.83, 0.019, wood)
+  c(door, -1.107, 1.18, -0.116, 0.022, 0.253, gold)
+  freeze(door)
+  action(p, 'cabinet', 0, 1.33, 0.43, { cupboard: door })
+  shelf(10.89, -0.75, -pi / 2, false)
+  shelf(6.08, -2.51, 0, false)
+  wardrobe(5.66, 1.48, pi)
+  p = place(8, -8.32, 5.75, 1.01)
+  for (let i of [-1, 0, 1]) {
+    let q = group(p, i * 1.9)
+    cabinet(q, 1.9, 0.96, 1)
+    if (i !== 0) {
+      let s = group(q, 0, 1.66, -0.16)
+      cabinet(s, 1.82, 0.94, 0.52)
+    }
+  }
+  b(p, 0, 0.99, 0, 5.85, 0.1, 1.11, [0xbbbbbb, 5])
+  b(p, 0, 1.04, 0.01, 1.47, 0.05, 0.71, iron, 0.025)
+  faucet(p, 0, 1.065, -0.39)
+  for (let i of [-1, 1])
+    for (let j of [-1, 1])
+      ring(p, 1.85 + i * 0.34, 1.059, 0.24 * j, 0.145, 0.024, black).rotation.x = pi / 2
+  p = place(10.54, -4.58, 1.24, 1.08, -pi / 2, false)
+  b(p, 0, 1.17, 0, 1.24, 2.34, 1.03, [0xcbcec0, 5], 0.09)
+  for (let h of [0.84, 1.981]) {
+    b(p, 0, h, 0.53, 1.23, h < 1 ? 1.52 : 0.69, 0.14, cream, 0.05)
+    c(p, -0.48, h, 0.65, 0.028, 0.44, iron)
+  }
+  drawers(7.45, -4.56, 0, 'fuse')
+  l = 1
+  rug(0, -6, 4, 3.75)
+  rug(0, 6, 3.9, 4)
+  bed(-9.45, 5.44, pi / 2, 2.44)
+  rug(-7.34, 5.41, 3, 4.1)
+  wardrobe(-5.46, 8.22, pi)
+  drawers(-6.07, 2.64, 0, 'key')
+  bathroom()
+  bed(-7.86, -7.42, 0, 1.55)
+  shelf(-10.78, -5.7, pi / 2)
+  drawers(-5.1, -3.67, pi)
+  bed(6.26, 7.37, pi, 1.42)
+  bed(9.32, 7.37, pi, 1.42)
+  wardrobe(9.3, 2.62, 0)
+  shelf(10.9, 0.19, -pi / 2, false)
+  wardrobe(6.2, -2.38, 0)
+  sofa(10.5, -5.31, -pi / 2)
+  rug(7, -6, 3, 4)
+  shelf(6.78, -8.5, 0)
+  p = drawers(7.93, -3.68, pi)
+  vase(p, 0.58, 1.069, -0.08)
+  l = 2
+  for (let i = 0; i < 4; i++) {
+    shelf(-10.77, -7 + i * 4, pi / 2, false)
+    shelf(10.82, -7 + i * 4, -pi / 2, false)
+  }
+  sofa(-6, 4, 0.0)
+  wardrobe(7, -6, pi)
+  rug(0, -6.2, 3.35, 3.24)
+  p = place(0, -7.79, 2, 0.81)
+  table(p, 2, 0.81)
+  b(p, 0, 1.57, -0.19, 1.81, 1.41, 0.115, wood)
+  b(p, 0, 1.57, -0.123, 1.63, 1.26, 0.045, black)
+  action(p, 'plate', 0, 1.58, 0)
+  for (let i of [-1, 1]) lamp(p, 0.85 * i, 0.853, 0.25, true)
+  let marks = group(scene, 0, 8.76, -7.86)
+  for (let [i, num] of [
+    [-1, 4],
+    [0, 1],
+    [1, 7],
+  ])
+    for (let k = 0; k < num; k++)
+      b(marks, 0.54 * i + (k - (num - 1) / 2) * 0.052, 0, 0, 0.023, 0.32, 0.021, lit).rotation.z = -0.117
+  world.marks = freeze(marks)
+  for (let i of [-1, 1])
+    for (let j of [-1, 1])
+      for (let k = 0; k < 5; k++) {
+        let q = place(i * (4.9 + k * 0.87), j * 7, 0.82, 0.82)
+        b(q, 0, 0.4, 0, 0.8, 0.8, 0.8, [0xe8c999, 5])
+        b(q, 0, 0.41, 0, 0.112, 0.835, 0.83, oak)
+      }
+  l = -1
+  for (let z of [-6, -2, 2, 6]) shelf(-10.81, z, pi / 2, false)
+  for (let z of [-6, -2, 2]) shelf(10.81, z, -pi / 2, false)
+  for (let i of [-1, 1])
+    for (let j of [-1, 1]) {
+      p = place(i * 6.28, j * 3.41, 1.66, 1.66, 0, false)
+      c(p, 0, 1.33, 0, 0.78, 2.66, iron, 0.78, 16)
+      for (let h of [0.15, 1.49, 2.56]) c(p, 0, h, 0, 0.82, 0.081, oak, 0.82, 16)
+      ring(p, 0, 1.31, 0.85, 0.25, 0.033, [0x9b3b27, 8])
+    }
+  p = place(2.5, -8.58, 1.7, 0.51, 0, false)
+  world.switch = group(scene, 2.5, -2.36, -8.25)
+  b(world.switch, 0, 0, 0.064, 0.18, 0.114, 0.29, red)
+  freeze(world.switch)
+  b(p, 0, 1.55, 0, 1.64, 1.63, 0.37, iron)
+  b(p, 0, 1.55, 0.19, 1.51, 1.48, 0.05, black)
+  for (let i = -2; i <= 2; i++) {
+    c(p, i * 0.262, 1.84, 0.22, 0.051, 0.411, i === 0 ? red : cream)
+    b(p, i * 0.262, 1.26, 0.25, 0.17, 0.22, 0.22, iron)
+  }
+  action(p, 'breaker', 0, 1.54, 0.35)
+  p = place(0, 8.3, 2.6, 0.95, pi)
+  table(p, 2.6, 0.95)
+  b(p, 0, 1.172, 0, 1.04, 0.63, 0.61, iron, 0.03)
+  for (let i of [-1, 1]) {
+    c(p, i * 0.32, 1.62, 0.322, 0.265, 0.083, black).rotation.x = pi / 2
+    ring(p, i * 0.32, 1.62, 0.37, 0.186, 0.035, gold)
+  }
+  c(p, 0, 1.16, 0.41, 0.13, 0.24, lit).rotation.x = pi / 2
+  action(p, 'reel', 0, 1.4, 0.48)
+}

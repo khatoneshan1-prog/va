@@ -26,6 +26,7 @@ volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
 subtitles|Subtitles|زیرنویس
+gentle|Reduce flashes and camera motion|کاهش چشمک و لرزش دوربین
 bag|Field journal|دفتر یادداشت
 sprint|Sprint|دویدن
 crouch|Crouch|نشستن
@@ -50,7 +51,7 @@ tipPC|WASD to move  ·  Drag to look  ·  E to interact|حرکت WASD · کشی�
 credit|A game by 2007 Studio|ساختهٔ استودیو ۲۰۰۷
 with|Built with Three.js · Sound and art created with OpenAI tools|ساخته‌شده با Three.js · صدا و تصویر با ابزارهای OpenAI
 end|The promise is broken|قول شکسته شد
-after|The stream ended at 00∶03. A new viewer has joined.|پخش زنده ساعت ۰۰∶۰۳ تمام شد. یک بینندهٔ تازه وارد شد.
+after|The stream ended at 00∶03. A new recording has started in the back seat.|پخش زنده ساعت ۰۰∶۰۳ تمام شد. ضبط تازه‌ای از صندلی عقب شروع شده است.
 ch1|I    Arrival|۱    ورود
 ch2|II    Something is wrong|۲    یک جای کار می‌لنگد
 ch3|III    Alone|۳    تنها
@@ -59,17 +60,17 @@ ch5|V    Midnight|۵    نیمه‌شب
 obj0|Open the iron gate and enter the courtyard.|در آهنی را باز کن و وارد حیاط شو.
 obj1|Open the villa’s front door.|در ورودی ویلا را باز کن.
 obj2|Find a spare fuse in the kitchen drawer, back right.|فیوز یدکی را از کشوی آشپزخانه در انتهای سمت راست بردار.
-obj3|Go down the right stairwell from the back hall. Repair the basement breaker by the rear wall.|از انتهای راهرو و راه‌پلهٔ راست پایین برو. جعبه‌فیوز روی دیوار پشتی زیرزمین را تعمیر کن.
+obj3|Take the right stairs from the back hall to the basement breaker.|از انتهای راهرو، پله‌های راست را پایین برو و برق را وصل کن.
 obj4|Set up at the equipment case in the front lounge or dining room.|کیف تجهیزات را در پذیرایی یا ناهارخوری جلوی ویلا باز کن.
 obj5|Record the portrait behind the main staircase in the back hall.|از عکس پشت راه‌پلهٔ اصلی در انتهای راهرو فیلم بگیر.
 obj6|Meet Arman by the front door.|کنار در ورودی به آرمان برس.
 obj7|Search the master bedroom drawer. Upstairs, front left.|کشوی اتاق‌خواب اصلی در سمت چپِ جلوی طبقهٔ بالا را بگرد.
 obj8|Unlock the attic stairs on the right, upstairs.|قفل راه‌پلهٔ زیرشیروانی در سمت راست طبقهٔ بالا را باز کن.
-obj9|Film the black plate at the back of the attic. Count each group from left to right.|از صفحهٔ سیاه انتهای زیرشیروانی فیلم بگیر. تعداد خط‌های هر دسته را از چپ به راست بشمار.
+obj9|Film the attic plate. Count each group from left to right.|از صفحهٔ زیرشیروانی فیلم بگیر. خط‌ها را از چپ به راست بشمار.
 obj10|Use the three counts on the basement vault, opposite the breaker.|سه عدد را روی قفل اتاق مخفی زیرزمین، روبه‌روی جعبه‌فیوز، وارد کن.
 obj11|Inspect the projector in the hidden screening room.|دستگاه نمایش را در اتاق مخفی بررسی کن.
-obj12|Thread the reel through your camera at the equipment case.|حلقهٔ فیلم را کنار کیف تجهیزات به دوربین وصل کن.
-obj13|Run through the front door and reach the car beyond the gate!|از در اصلی فرار کن و به ماشین پشت در حیاط برس!
+obj12|Load the reel at your camera case.|حلقه را در دوربین خودت بگذار.
+obj13|Run through the front door and gate to the car!|از در اصلی و حیاط رد شو و به ماشین برس!
 salon|Lounge|پذیرایی
 dining|Dining room|ناهارخوری
 open|Open|باز کردن
@@ -113,30 +114,30 @@ letterText|Father called her the Witness. She lives in promises made before a le
 plate|Glass negative|نگاتیو شیشه‌ای
 plateText|Still frame from the attic. Count the scratches in each group, from left to right.|یک قاب از فیلم زیرشیروانی. خط‌های هر دسته را از چپ به راست بشمار.
 reel|The last reel|آخرین حلقهٔ فیلم
-reelText|Mina’s final frame. “She keeps whoever keeps their word. Feed this reel into the camera that witnessed your promise. Look straight into the lens and take it back. When the doors open, run. Don’t wait for the credits.”|آخرین قاب مینا. «هرکه سر قولش بماند، پیش او می‌ماند. این حلقه را به دوربینی وصل کن که شاهد قولت بوده. به لنز نگاه کن و قولت را پس بگیر. وقتی درها باز شدند فرار کن. منتظر تیتراژ نمان.»
+reelText|Mina’s voice, barely audible. “I threaded his last reel through the camera. Father looked into the lens and took back his promise. The door opened. He was halfway to the car when I remembered the promise he made me.”|صدای مینا به‌سختی شنیده می‌شود. «آخرین حلقه را توی دوربین گذاشتم. پدر توی لنز نگاه کرد و قولش را پس گرفت. در باز شد. نصف راه ماشین را رفته بود که یاد قولی افتادم که به من داده بود.»
 wrong|The latch did not move.|زبانه تکان نخورد.
 dial|Enter three digits|سه رقم وارد کن
 ghost|The Witness|شاهد
-intro0|Me — We’re live. Two streets to go. Tonight I’m spending 24 hours inside the abandoned villa.|من — پخش زنده شروع شد. دو تا خیابون مونده. امشب قراره ۲۴ ساعت توی ویلای متروکه بمونم.
-intro1|Arman — You’re serious? People here won’t even walk past that gate.|آرمان — جدی می‌گی؟ مردم اینجا حتی از جلوی اون در هم رد نمی‌شن.
-intro2|Me — That’s the point. One good scare and this channel takes off.|من — خب برای همینه دیگه. یه ترس درست‌وحسابی و کانالم می‌ترکونه.
-intro3|Arman — I’m driving and filming. I never said I’d stay the night.|آرمان — من فقط رانندگی و فیلم‌برداری می‌کنم. نگفتم شب می‌مونم.
-intro4|Me — You heard me, guys. No leaving until tomorrow night. I promise.|من — شنیدین بچه‌ها؟ تا فردا شب بیرون نمیام. قول می‌دم.
-intro5|Arman — There it is. Who turned that light on?|آرمان — رسیدیم. اون چراغ رو کی روشن کرده؟
-chat0|Arman — Take the gate. I’ve got the gear.|آرمان — تو در رو باز کن. وسایل با من.
-chat1|Arman — If the wiring’s still good, there should be a fuse in the kitchen.|آرمان — اگه سیم‌کشی سالم باشه، باید توی آشپزخونه فیوز پیدا کنیم.
-chat2|Arman — That knocking is coming from upstairs. It’s keeping time with us.|آرمان — صدای ضربه از بالاست. داره با قدم‌های ما جلو میاد.
-chat3|Arman — Look behind the stairs. The camera’s picking up a face.|آرمان — پشت پله‌ها رو نگاه کن. دوربین یه صورت تشخیص داده.
-panic|Arman — She turned her head. I’m getting out. Meet me at the door!|آرمان — سرش رو چرخوند. من می‌رم بیرون. دم در بیا!
-go0|Arman — That thing whispered my name. Please, come with me.|آرمان — اون چیزه اسمم رو زمزمه کرد. خواهش می‌کنم باهام بیا.
-go1|Me — I promised them, Arman. I can’t quit in front of everyone.|من — آرمان، بهشون قول دادم. نمی‌تونم جلوی همه جا بزنم.
-go2|Arman — I’ll be in the car. A promise isn’t worth dying for.|آرمان — توی ماشین منتظرم. یه قول ارزش مردن نداره.
-alone|Me — The door just sealed itself. Someone’s up in the front bedroom.|من — در خودش قفل شد. یکی تو اتاق جلویی طبقهٔ بالاست.
-vow|Me — Forget the views. I’m breaking my promise. I’m leaving now.|من — بازدید به درک. قولم رو پس می‌گیرم. همین الان می‌رم.
-out0|Me — Drive! Don’t look at the house.|من — گاز بده! به خونه نگاه نکن.
-out1|Arman — You stopped recording, right?|آرمان — ضبط رو قطع کردی، مگه نه؟
-out2|Me — I did. Why is the viewer count going up?|من — آره. پس چرا تعداد بیننده‌ها داره می‌ره بالا؟
-out3|The Witness — You promised.|شاهد — قول دادی.
+intro0|Me — We’re live. Twenty-four hours in the Nouri villa. Just me and this camera.|من — لایو شروع شد. بیست‌وچهار ساعت توی ویلای نوری. فقط من و این دوربین.
+intro1|Arman — Hey. Look at me for a second. If I say run, you run. Promise?|آرمان — هی، یه لحظه منو نگاه کن. اگه گفتم بدو، می‌دوی. قول می‌دی؟
+intro2|Me — I promise. Now say hi. They think I came alone.|من — قول می‌دم. حالا یه سلامی بکن. فکر می‌کنن تنها اومدم.
+intro3|Arman — You told them you’d stay till tomorrow? You didn’t tell me.|آرمان — به اینا گفتی تا فردا می‌مونی؟ به من که نگفته بودی.
+intro4|Me — You heard me, chat. Whatever happens, I’m staying. I give you my word.|من — شنیدین بچه‌ها؟ هر اتفاقی بیفته می‌مونم. قول می‌دم.
+intro5|Arman — That’s two promises. Which one are you going to break?|آرمان — شد دو تا قول. کدومشو می‌خوای بشکنی؟
+chat0|Arman — The chain’s already off. I checked it this morning. It was padlocked.|آرمان — زنجیرش بازه. صبح خودم دیدم قفل داشت.
+chat1|Arman — Try the kitchen drawer for a fuse. I’ll bring the cases in.|آرمان — کشوی آشپزخونه رو بگرد، شاید فیوز پیدا کنی. من کیف‌ها رو میارم.
+chat2|Arman — Stop walking a second. Hear that? One more step after yours.|آرمان — یه لحظه وایسا. شنیدی؟ بعد از قدم تو یکی دیگه هم اومد.
+chat3|Arman — Behind the stairs. The camera found three faces. I only see two.|آرمان — پشت پله‌ها رو ببین. دوربین سه تا صورت پیدا کرده. من دوتا می‌بینم.
+panic|Arman — She’s looking straight at me. Meet me at the front door. Now.|آرمان — زل زده به من. بیا دم در ورودی. همین الان.
+go0|Arman — Remember the car? I’m saying it now. Run.|آرمان — حرف توی ماشین یادت هست؟ الان دارم می‌گم. بدو!
+go1|Me — There are four thousand people watching. I promised them.|من — چهار هزار نفر دارن می‌بینن. بهشون قول دادم.
+go2|Arman — You promised me first. I’ll keep the engine running.|آرمان — اول به من قول دادی. ماشینو روشن نگه می‌دارم.
+alone|Me — Arman? The handle’s gone cold. Someone’s in the bedroom upstairs.|من — آرمان؟ دستگیره یخ زده. یکی توی اتاق‌خواب بالاست.
+vow|Me — I take it back. I’m leaving. Arman, I’m coming!|من — قولمو پس می‌گیرم. دارم می‌رم. آرمان، اومدم!
+out0|Me — Drive. Please, just drive.|من — راه بیفت. تو رو خدا فقط برو.
+out1|Arman — You kept your promise.|آرمان — سر قولت موندی.
+out2|Me — I broke it. I told them I was leaving.|من — نه، شکستمش. بهشون گفتم دارم می‌رم.
+out3|The Witness — You kept the first one.|شاهد — به قول اولت وفا کردی.
 `
 export const dict = Object.fromEntries(
   lines

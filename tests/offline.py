@@ -52,6 +52,11 @@ with sync_playwright() as pw:
  click('#bag')
  click('#panel button')
  p.wait_for_selector('#replay')
+ click('#panel button:last-of-type')
+ assert ev("document.querySelector('#panel button:last-of-type').textContent")=='پخش'
+ ev("const s=document.querySelector('#panel input');s.value=s.max;s.dispatchEvent(new Event('input'))")
+ assert ev("document.querySelector('#replay img').src === JSON.parse(localStorage['villa5.tape']).at(-1)")
+ click('#panel button:last-of-type')
  click('#panel button')
  click('#panel button:last-of-type')
  click('#pause')
@@ -60,5 +65,12 @@ with sync_playwright() as pw:
  click('#continue')
  p.wait_for_selector('#hud',timeout=30000)
  assert ev("JSON.parse(localStorage['villa5.game']).stage")==1
+ assert not errors,errors
+ ev("localStorage.setItem('villa5.game','{broken')")
+ p.reload()
+ p.wait_for_selector('#continue:enabled')
+ click('#continue')
+ p.wait_for_selector('#hud',timeout=45000)
+ assert ev("JSON.parse(localStorage['villa5.game']).stage===0")
  assert not errors,errors
  print('passed offline restart, Persian, settings, multitouch, recording, and resume')

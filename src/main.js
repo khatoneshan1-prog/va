@@ -36,6 +36,7 @@ let line = '',
   step = 0,
   spook = 0,
   whisper = 0
+let cover=0, shelter=null, beamPower=1
 let loading = false,
   started = false
 const playing = () => mode === 'play'
@@ -74,7 +75,15 @@ function say(k, duration = 4.2) {
 }
 function subtitle(k) {
   show('sub', !!k && prefs.subtitles)
-  if (k && $('sub').textContent !== tr(k)) $('sub').textContent = tr(k)
+  if (k && $('sub').textContent !== tr(k)) {
+    const label=tr(k), boundary=label.indexOf(' — ')
+    if(boundary<1) $('sub').textContent=label
+    else {
+      const by=document.createElement('strong')
+      by.textContent=label.slice(0,boundary)
+      $('sub').replaceChildren(by,label.slice(boundary))
+    }
+  }
 }
 function menu() {
   change('menu')
@@ -190,7 +199,9 @@ function reset(saved) {
   stamina = 1
   capture = elapsed = walking = step = spook = 0
   message = line = ''
-  hidden = current = null
+  hidden = current = shelter = null
+  cover=0
+  beamPower=1
   whisper = 12
   for (let [i, d] of world.layout.doors.entries()) {
     restoreDoor(d,state.doors?.[i] ?? d.defaultOpen,state.swings?.[i])
@@ -324,7 +335,7 @@ function use() {
   if (a.hide) {
     if (film) keepTape()
     ai.hide(p, duck, torch)
-    hidden = a
+    hidden = shelter = a
     film = run = false
     $('blind').className = a.hide
     p.yaw = a.yaw
@@ -593,11 +604,12 @@ function play(dt) {
     }
   }
   eye += ((hidden?.hide === 'bed' ? 0.25 : duck ? 0.97 : 1.605) - eye) * Math.min(1, dt * 11)
-  camera.position.set(p.x, p.y + eye + Math.sin(walking * 5) * 0.021, p.z)
-  camera.rotation.set(p.pitch, -p.yaw, Math.sin(walking * 2.5) * 0.006, 'YXZ')
-  if (hidden) {
-    camera.position.x = hidden.x + Math.sin(hidden.yaw) * 0.075
-    camera.position.z = hidden.z - Math.cos(hidden.yaw) * 0.075
+  camera.position.set(p.x, p.y + eye + Math.sin(walking * 5) * (prefs.gentle?0:0.021), p.z)
+  camera.rotation.set(p.pitch, -p.yaw, prefs.gentle ? 0 : Math.sin(walking * 2.5) * 0.006, 'YXZ')
+  cover+=((hidden?1:0)-cover)*(prefs.gentle?1:1-Math.exp(-14*dt))
+  if (shelter && cover>.001) {
+    camera.position.x += (shelter.x + Math.sin(shelter.yaw) * .075 - p.x)*cover
+    camera.position.z += (shelter.z - Math.cos(shelter.yaw) * .075 - p.z)*cover
   }
   if (n === 13 && p.z > 23.54) {
     change('ending')
@@ -608,10 +620,7 @@ function play(dt) {
   if (n === 5) {
     let active = film && Math.hypot(p.x + 1.75, p.z + 3) < 4
     foe.root.visible = false
-    if (active) {
-      position(foe, -1.75, 0, -3.11, pi)
-      foe.animate(time, dt, 0)
-    }
+    if (active && capture === 0 && current?.id==='portrait') sound('hiss',current)
     if (spook === 0 && p.z < 4) {
       spook = 1
       sound('knock', { x: 0, y: 3.6, z: -5 })
@@ -651,7 +660,7 @@ function play(dt) {
     ((foe.root.visible && dist(p, foe.root.position) < 6) || (world.marks.visible && floorOf(p) === 2))
   $('view').style.filter = film
     ? 'saturate(.25) contrast(1.27) brightness(' +
-      (interference ? 1.3 + Math.sin(time * 41) * 0.32 : 1.25) +
+      (interference && !prefs.gentle ? 1.3 + Math.sin(time * 41) * 0.32 : 1.25) +
       ')'
     : ''
   $('vignette').style.background = threat
@@ -660,14 +669,15 @@ function play(dt) {
   let power =
     n < 4
       ? 0
-      : n >= 5 && Math.sin(time * 1.58) > 0.84
+      : !prefs.gentle && n >= 5 && Math.sin(time * 1.58) > 0.84
         ? Math.sin(time * 31) > 0.06
           ? 0.6
           : 0
         : n >= 7
           ? 0.26
           : 0.81
-  world.draw(time, dt, hidden ? 0 : torch ? 1 : film ? 0.61 : 0, film, power, false)
+  beamPower+=((hidden?0:torch?1:film?.61:0)-beamPower)*(1-Math.exp(-18*dt))
+  world.draw(time, dt, beamPower, film, power, false)
   if (film) sample(dt)
   mix(dt, mode, p, speed, threat, n > 6, !!hidden)
 }
@@ -772,7 +782,7 @@ function frame(now) {
     const offset=V(0,.012,Math.max(.246,.93-sceneTime*1.49)).applyQuaternion(q)
     camera.position.copy(face).add(offset)
     camera.lookAt(face)
-    camera.rotateZ(Math.sin(time * 47) * 0.06)
+    if(!prefs.gentle) camera.rotateZ(Math.sin(time * 27) * 0.038)
     world.draw(time, dt, 0.26, false, 0, false)
   }
 }

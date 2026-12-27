@@ -1,49 +1,84 @@
 import { $, read, save, tr, dialog } from './ui.js'
-const image = document.createElement('canvas'),
-  ctx = image.getContext('2d', { alpha: false })
+import { recording, clipFrames, fps } from './clip.js'
+
+const image = document.createElement('canvas')
 image.width = 320
 image.height = 180
-let frames = [],
-  delay = 0,
-  playing = 0
+const ctx = image.getContext('2d', { alpha: false })
+const clip = recording()
+let playing
+
 export function recordStart() {
-  frames = []
-  delay = 0
+  clip.reset()
 }
-export function sample(dt) {
-  delay -= dt
-  if (delay > 0) return
-  delay = 0.33
-  let screen = $('view')
-  let aspect = screen.width / screen.height
-  let h = Math.min(screen.height, (screen.width * 9) / 16),
-    w = Math.min(screen.width, (h * 16) / 9)
+
+function capture() {
+  const screen = $('view')
+  if (!ctx || !screen.width || !screen.height) return
+  const h = Math.min(screen.height, (screen.width * 9) / 16)
+  const w = h * 16 / 9
   ctx.drawImage(screen, (screen.width - w) / 2, (screen.height - h) / 2, w, h, 0, 0, 320, 180)
-  frames.push(image.toDataURL('image/jpeg', 0.63))
-  if (frames.length > 45) frames.shift()
+  return image.toDataURL('image/jpeg', 0.63)
 }
+
+export function sample(dt) {
+  clip.sample(dt, capture)
+}
+
 export function keepTape() {
-  if (frames.length > 0) {
-    save('tape', frames)
-    frames = []
-  }
+  return clip.flush(frames => save('tape', frames))
 }
+
 export function playback(back) {
-  let tape = read('tape')
-  if (!tape?.length) return back()
+  clearInterval(playing)
+  const tape = clipFrames(read('tape'))
+  if (!tape.length) return back()
   let i = 0
   function exit() {
     clearInterval(playing)
     back()
   }
-  dialog('tape', '<figure id="replay"><img alt=""><time></time></figure>', [['back', exit]])
-  let img = $('replay').firstChild,
-    timer = $('replay').lastChild
-  function tick() {
+  dialog('tape',
+    '<figure id="replay"><img alt=""><time dir="ltr"></time></figure>' +
+    '<input type="range" min="0" max="' + (tape.length - 1) + '" value="0" dir="ltr" ' +
+    'style="display:block;width:min(99%,80dvh);margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
+    [['back', exit], ['pause', toggle]],
+  )
+  const img = $('replay').firstChild
+  const timer = $('replay').lastChild
+  const slider = $('panel').querySelector('input')
+  const pause = $('panel').querySelector('button:last-of-type')
+  img.alt = tr('tape')
+  slider.setAttribute('aria-label', tr('tape'))
+  function show() {
     img.src = tape[i]
-    timer.textContent = '▶  ' + (i / 3).toFixed(1) + ' s'
-    i = (i + 1) % tape.length
+    slider.value = String(i)
+    timer.textContent = (playing ? '▶  ' : 'Ⅱ  ') + (i / fps).toFixed(1) + ' / ' +
+      (tape.length / fps).toFixed(1) + ' s'
   }
-  tick()
-  playing = setInterval(tick, 333)
+  function stop() {
+    clearInterval(playing)
+    playing = null
+    pause.textContent = tr('resume')
+  }
+  function toggle() {
+    if (playing) stop()
+    else {
+      playing = setInterval(() => {
+        if (!img.isConnected) return stop()
+        if (document.hidden) return
+        i = (i + 1) % tape.length
+        show()
+      }, 1000 / fps)
+      pause.textContent = tr('pause')
+    }
+    show()
+  }
+  slider.oninput = () => {
+    stop()
+    i = Number(slider.value)
+    show()
+  }
+  playing = null
+  toggle()
 }

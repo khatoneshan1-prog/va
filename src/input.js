@@ -16,7 +16,7 @@ export function controls(actions, active, look) {
   for (let k of Object.keys(actions)) $(k).onclick = () => actions[k]()
   $('prompt').onclick = actions.use
   window.onkeydown = (e) => {
-    if (!active() || e.repeat) return
+    if (!active() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
     keys[e.code] = 1
     if (map[e.code]) {
       e.preventDefault()
@@ -27,7 +27,7 @@ export function controls(actions, active, look) {
   let canvas = $('view'),
     pad = $('joystick')
   canvas.onpointerdown = (e) => {
-    if (!active() || drag) return
+    if (!active() || drag || e.button > 0) return
     drag = [e.pointerId, e.clientX, e.clientY]
     canvas.setPointerCapture(e.pointerId)
   }
@@ -45,17 +45,22 @@ export function controls(actions, active, look) {
         if (e.pointerId === drag?.[0]) drag = null
       }
   function move(e) {
-    if (e.pointerId !== joy) return
-    let rect = pad.getBoundingClientRect(),
-      r = rect.width / 2
+    if (!active() || e.pointerId !== joy) return
+    let rect = pad.getBoundingClientRect()
+    if (!rect.width) return clear()
+    let r = rect.width / 2
     let x = e.clientX - rect.x - r,
       y = e.clientY - rect.y - r
-    let d = Math.max(r * 0.68, Math.hypot(x, y))
-    stick = [x / d, y / d]
+    // Smooth the transition out of the dead zone. Starting just off centre
+    // should not trigger a footstep or alert the hunter.
+    let length = Math.hypot(x, y)
+    let strength = Math.min(1, Math.max(0, (length / r - 0.13) / 0.55))
+    let scale = strength / (length || 1)
+    stick = [x * scale, y * scale]
     $('thumb').style.transform = 'translate(' + stick[0] * 80 + '%,' + stick[1] * 80 + '%)'
   }
   pad.onpointerdown = (e) => {
-    if (joy !== null) return
+    if (!active() || joy !== null || e.button > 0) return
     joy = e.pointerId
     pad.setPointerCapture(joy)
     move(e)

@@ -2,9 +2,10 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
+import os
 url=sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:3178/'
 with sync_playwright() as pw:
- browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
  context=browser.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True)
  p=context.new_page()
  errors=[]
@@ -17,7 +18,7 @@ with sync_playwright() as pw:
  ev=p.evaluate
  def click(css):ev('s=>document.querySelector(s).click()',css)
  def snap(name):
-  if '--shots' in sys.argv:p.screenshot(path='/workspace/scratch/'+name+'.jpg')
+  if '--shots' in sys.argv:p.screenshot(path=Path(__file__).resolve().parents[2]/'scratch'/(name+'.jpg'))
  click('#language');click('#panel button:nth-of-type(2)')
  assert ev('document.documentElement.lang')=='fa'
  snap('persian')

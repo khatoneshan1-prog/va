@@ -1,0 +1,49 @@
+name: Test Villa development builds
+on:
+  push:
+    branches:
+      - overhaul-6-qa
+permissions:
+  contents: read
+concurrency:
+  group: villa-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci && npm run build && npm test
+      - name: Assemble browser and single-file test builds
+        run: |
+          mkdir -p ../scratch/v6 build-preview/site
+          cp -r index.html game.js style.css sw.js game.webmanifest assets build-preview/site/
+          node standalone.mjs build-preview/Abandoned-Villa-Preview.html
+          node tests/playthrough.mjs
+      - name: Install Chromium and Playwright
+        run: |
+          python3 -m pip install playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+          echo "CHROMIUM=$(python3 -c 'from playwright.sync_api import sync_playwright; print(sync_playwright().start().chromium.executable_path)')" >> "$GITHUB_ENV"
+      - name: Check both escapes, camera, hiding, touch and offline resume
+        run: |
+          set -e
+          python3 -m http.server 3178 --bind 127.0.0.1 > ../scratch/server.log 2>&1 &
+          trap 'kill "$!"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3178/ -o /dev/null
+          python3 -u tests/escape.py
+          python3 -u tests/story.py --shots
+          python3 -u tests/offline.py http://127.0.0.1:3178/ --shots
+          mkdir -p build-preview/screens
+          find ../scratch -name '*.jpg' -exec cp {} build-preview/screens/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: villa-web-test-${{ github.sha }}
+          path: build-preview/
+          retention-days: 7

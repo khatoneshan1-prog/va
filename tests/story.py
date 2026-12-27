@@ -1,9 +1,10 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys
+import os
 base=Path(__file__).resolve().parents[2]/'scratch'
 with sync_playwright() as pp:
- browser=pp.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ browser=pp.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
  page=browser.new_page(viewport={'width':770,'height':408},service_workers='block',has_touch=True,is_mobile=True)
  errors=[]
  page.on('pageerror',lambda e: errors.append(str(e)))
@@ -15,7 +16,7 @@ with sync_playwright() as pp:
  page.click('#new')
  page.wait_for_selector('#skip',timeout=30000)
  def snap(name):
-  if '--shots' in sys.argv:page.screenshot(path=base/(name+'.jpg'),quality=92)
+  if '--shots' in sys.argv:page.screenshot(path=base/(name+'.jpg'),quality=92,animations='disabled')
  def click(sel):ev('s=>document.querySelector(s).click()',sel)
  def check(n):
   assert ev('qa.stage')==n, (n,ev('qa.stage'),ev('qa.mode'),errors)

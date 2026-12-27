@@ -73,5 +73,8 @@ with sync_playwright() as pp:
  ev('qa.simulate(12.1)');snap('ending')
  ev('qa.simulate(15)')
  assert ev('qa.mode')=='panel'
+ report=ev('qa.audioReport()')
+ print('audio',report)
+ assert sorted(report['decoded'])==['breath','ghost','house'] and report['calls']>5 and report['state']=='running'
  assert not errors,errors
  print('passed')

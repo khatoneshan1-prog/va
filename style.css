@@ -723,3 +723,10 @@ html[lang='fa'] nav button:before {
 #blind:not([hidden]) ~ #hud #prompt { background:#080706e8; }
 @keyframes shelter { from {opacity:0} to {opacity:1} }
 @media (prefers-reduced-motion: reduce) { #blind { animation:none } }
+
+#hud.capturing #prompt { top:70%; }
+#hud.capturing #notice { display:none; }
+#hud.capturing ~ #sub { bottom:7%; }
+#sub strong {color:#ebcbb6;font:600 .85em Cond,Fa;letter-spacing:.06em}
+#sub strong:lang(fa) {letter-spacing:normal}
+#hud.capturing #mission {top:8%; }

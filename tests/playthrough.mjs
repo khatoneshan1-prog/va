@@ -6,7 +6,9 @@ await build({
     contents:
       readFileSync('src/main.js', 'utf8') +
       `
+import { audioReport } from './audio.js'
 window.qa={
+ audioReport,
  get stage(){return state.stage},get mode(){return mode},
  simulate(d){sceneTime=d;frame(performance.now()+16)},
  aim(id,x,y,z,variant){

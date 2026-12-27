@@ -1,6 +1,6 @@
 import { setDoor } from './doors.js'
 import { dist, floorOf } from './navigation.js'
-import { sound } from './audio.js'
+import { sound, foot } from './audio.js'
 const at = (x, y, z) => ({ x, y, z })
 const copy = (p) => at(p.x, p.y, p.z)
 export function position(model, x, y, z, yaw = 0) {
@@ -40,7 +40,7 @@ function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
       m.step-=moved
       if (m.step <= 0) {
         m.step = speed>3 ? 1.14 : .86
-        sound(m === world.foe ? 'heavy' : 'step', p)
+        foot(p,m===world.foe?'hunter':'friend',speed>3)
       }
     } else speed = 0
   } else {

@@ -406,10 +406,33 @@ export function furnish(world) {
   p = place(0, 8.3, 2.6, 0.95, pi)
   table(p, 2.6, 0.95)
   b(p, 0, 1.172, 0, 1.04, 0.63, 0.61, iron, 0.03)
-  for (let i of [-1, 1]) {
-    c(p, i * 0.32, 1.62, 0.322, 0.265, 0.083, black).rotation.x = pi / 2
-    ring(p, i * 0.32, 1.62, 0.37, 0.186, 0.035, gold)
+  world.spools=[]
+  for(let side of [-1,1]){
+    const x=side*.336
+    const spool=group(scene,-x,-1.96,7.946)
+    spool.rotation.y=pi
+    c(spool,0,0,0,.261,.084,black,.261,32).rotation.x=pi/2
+    for(const rad of [.157,.201,.24,.254])ring(spool,0,0,.045,rad,.005,[0x948674,8])
+    ring(spool,0,0,.058,.248,.019,iron)
+    ring(spool,0,0,.071,.061,.009,gold)
+    c(spool,0,0,.063,.043,.039,iron).rotation.x=pi/2
+    for(let i=0;i<6;i++) {
+      const spoke=group(spool)
+      spoke.rotation.z=pi*i/3
+      b(spoke,0,.145,.06,.045,.18,.015,[0xb19c79,8],.005)
+      o(spoke,0,.206,.07,.009,.009,.005,black)
+    }
+    freeze(spool)
+    world.spools.push(spool)
+    b(p,x,1.127,.316,.257,.397,.036,oak,.016)
+    for(let i=0;i<7;i++) b(p,x,.997+.046*i,.339,.219,.014,.032,black,.004)
+    for(let y of [.96,1.374]) c(p,x*.61,y,.345,.034,.064,gold).rotation.x=pi/2
+    c(p,.83*side,.877,.02,.203,.09,iron,.203,32)
+    ring(p,.83*side,.926,.02,.164,.006,gold).rotation.x=pi/2
   }
-  c(p, 0, 1.16, 0.41, 0.13, 0.24, lit).rotation.x = pi / 2
+  for(const [z,r,m] of [[.36,.147,black],[.412,.134,iron],[.461,.118,black],[.482,.099,glass],[.487,.047,[0xffd48d,-1,.54]]])
+    c(p,0,1.16,z,r,.064,m,r,32).rotation.x=pi/2
+  ring(p,0,1.16,.52,.094,.008,gold)
+  o(p,.03,1.187,.525,.021,.021,.005,lit)
   action(p, 'reel', 0, 1.4, 0.48)
 }

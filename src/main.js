@@ -1,3 +1,4 @@
+import { stride } from './surfaces.js'
 import { doorAim, restoreDoor, setDoor, tickDoor } from './doors.js'
 import { recordStart, sample, keepTape, playback } from './recording.js'
 import { V, pi } from './mesh.js'
@@ -5,7 +6,7 @@ import { dist, floorOf } from './navigation.js'
 import { hunter, position } from './ai.js'
 import { renderWorld } from './render.js'
 import { prefs, read, save, tr, translate, home, dialog, note, page, rain, $, settings } from './ui.js'
-import { audioStart, audioSettings, mix, sound } from './audio.js'
+import { audioStart, audioSettings, mix, sound, foot, silence } from './audio.js'
 import { controls } from './input.js'
 import { chapter } from './text.js'
 let world,
@@ -54,6 +55,7 @@ function change(next) {
     $('vignette').style.background = ''
   }
   if (playing()) {
+    $('hud').classList.toggle('capturing',film)
     show('blind', !!hidden)
     updateHUD()
   }
@@ -136,6 +138,7 @@ function checkpoint() {
   if (!save('game', state)) notify('nosave')
 }
 function progress(n) {
+  if (state.stage!==n) { message=''; line='' }
   state.stage = n
   spook = 0
   capture = 0
@@ -145,6 +148,7 @@ function progress(n) {
   }
   if (n === 6) {
     world.foe.root.visible = false
+    silence(2.4)
     say('panic')
     sound('hiss', world.friend.root.position)
   }
@@ -393,8 +397,8 @@ function use() {
     a.out = !a.out
     if (a.item === 'fuse' && n === 2) {
       if (!state.items.includes('fuse')) state.items.push('fuse')
-      notify('fuse')
       progress(3)
+      notify('fuse')
     } else if (a.item === 'key' && n === 7) {
       state.items.push('key')
       state.notes.push('letter')
@@ -508,6 +512,7 @@ function updateObjects(dt) {
     world.screen.scale.y = 0.74 + Math.random() * 0.23
   }
   world.marks.visible = film && n >= 9
+  for(const spool of world.spools||[]) spool.rotation.z+=dt*(n>=11 && n<12?2.36:0)
 }
 let lastObjective = ''
 function updateHUD() {
@@ -530,6 +535,7 @@ function updateHUD() {
 }
 function record(dt) {
   show('finder', film)
+  $('hud').classList.toggle('capturing',film)
   if (!film) {
     capture = 0
     return
@@ -574,12 +580,15 @@ function play(dt) {
   let cy = Math.cos(p.yaw),
     sy = Math.sin(p.yaw)
   if (speed) {
+    const x=p.x,z=p.z
     layout.move(p, ((sy * f + cy * s) * dt * speed) / len, ((-cy * f + sy * s) * dt * speed) / len)
-    walking += speed * dt
-    step -= dt
-    if (step <= 0) {
-      step = sprint ? 0.275 : duck ? 0.63 : 0.42
-      sound(p.z > 9 || p.y < 0 ? 'stone' : 'step')
+    const distance=Math.hypot(p.x-x,p.z-z)
+    speed=distance/Math.max(.0001,dt)
+    walking += distance
+    step -= distance
+    if (distance>.0001 && step <= 0) {
+      step += stride(speed,duck)
+      foot(p,'player',sprint,duck)
       ai.hear(p, duck ? 1.6 : sprint ? 12 : 4.7)
     }
   }
@@ -598,7 +607,7 @@ function play(dt) {
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
     let active = film && Math.hypot(p.x + 1.75, p.z + 3) < 4
-    foe.root.visible = active
+    foe.root.visible = false
     if (active) {
       position(foe, -1.75, 0, -3.11, pi)
       foe.animate(time, dt, 0)
@@ -660,7 +669,7 @@ function play(dt) {
           : 0.81
   world.draw(time, dt, hidden ? 0 : torch ? 1 : film ? 0.61 : 0, film, power, false)
   if (film) sample(dt)
-  mix(dt, mode, p, speed, threat, n > 6)
+  mix(dt, mode, p, speed, threat, n > 6, !!hidden)
 }
 function drive(dt, ending) {
   let t = sceneTime,
@@ -757,12 +766,14 @@ function frame(now) {
     let m = foe.root.position
     foe.root.rotation.y = Math.atan2(p.x - m.x, p.z - m.z)
     foe.animate(time, dt, 0, false, 1)
-    let face = foe.head.getWorldPosition(V()),
-      d = camera.position.clone().sub(face).normalize()
-    camera.position.copy(face).addScaledVector(d, Math.max(0.39, 1 - sceneTime * 1.5))
+    // Move along the head's forward axis, even if the player was crouching or hiding.
+    const q=foe.head.getWorldQuaternion(world.camera.quaternion.clone())
+    const face=foe.head.localToWorld(V(0,.058,.103))
+    const offset=V(0,.012,Math.max(.246,.93-sceneTime*1.49)).applyQuaternion(q)
+    camera.position.copy(face).add(offset)
     camera.lookAt(face)
     camera.rotateZ(Math.sin(time * 47) * 0.06)
-    world.draw(time, dt, 0.73, false, 0, false)
+    world.draw(time, dt, 0.26, false, 0, false)
   }
 }
 let input = controls(

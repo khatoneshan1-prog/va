@@ -32,7 +32,7 @@ const skin = 0xbc8567,
 export function actor(scene, monster = false) {
   let root = group(scene),
     body = group(root, 0, 0.91, 0),
-    head = group(body, 0, 0.685, 0.015)
+    head = group(body, 0, 0.663, 0.028)
   let fabric = monster ? shroud : jacket,
     derm = monster ? bone : skin
   let arms = [],
@@ -43,7 +43,7 @@ export function actor(scene, monster = false) {
     [0.21,0.174,0.136], [0.29,0.188,0.14], [0.39,0.221,0.149], [0.46,0.242,0.134],
     [0.50,0.236,0.122], [0.536,0.171,0.111], [0.56,0.096,0.084], [0.55,0.045,0.054]
   ],fabric,0.021)
-  c(body, 0, 0.595, 0, 0.073, 0.207, derm, 0.084, 16)
+  c(body, 0, 0.595, 0, 0.067, 0.207, monster?[0x806254,13]:derm, 0.074, 16)
   if (monster) {
     tailor(body, [
       [-0.844,0.308,0.26,-0.072],[-0.65,0.296,0.238,-0.043],
@@ -81,7 +81,7 @@ export function actor(scene, monster = false) {
     o(head, 0, 0.102, -0.043, 0.101, 0.121, 0.092, hair, 18)
     o(head, 0, 0.177, 0.005, 0.107, 0.058, 0.116, hair, 22)
     for (let i of [-1, 1]) {
-      o(head, 0.096 * i, 0.034, -0.002, 0.016, 0.036, 0.023, skin)
+      o(head, 0.094 * i, 0.034, -0.002, 0.013, 0.031, 0.02, skin)
       o(head, 0.094 * i, 0.108, -0.002, 0.012, 0.048, 0.045, hair)
     }
     for(let i=0;i<59;i++){
@@ -148,9 +148,9 @@ export function actor(scene, monster = false) {
     body.rotation.y = stride * 0.097
     body.rotation.x = drive ? -0.058 : 0.066 * k + fear * (monster ? .22 : .092)
     body.scale.z = 1 + .021 * Math.sin(t * (fear > .6 ? 6.8 : 2.64))
-    head.rotation.y = drive ? -0.66 * Math.max(0, Math.sin(t * 0.73)) : 0.185 * Math.sin(t * 1.37)
+    head.rotation.y = drive ? -0.98 * Math.max(0, Math.sin((t - 3.32) * 0.88)) : 0.185 * Math.sin(t * 1.37)
     head.rotation.z = monster
-      ? 0.23 * Math.sin(t * 1.64) + (fear>.85?.055:.018) * Math.sin(t * 12)
+      ? 0.16 * Math.sin(t * 1.64) + (fear>.85?.055:.018) * Math.sin(t * 12)
       : 0.034 * Math.cos(t * 2)
     head.rotation.x = (monster ? 0.263 : 0.071) + 0.042 * Math.sin(t * 3.1)
     for (let [a, q, i] of arms) {

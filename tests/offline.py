@@ -66,6 +66,8 @@ with sync_playwright() as pw:
  p.wait_for_selector('#hud',timeout=30000)
  assert ev("JSON.parse(localStorage['villa5.game']).stage")==1
  assert not errors,errors
+ click('#pause')
+ assert ev("JSON.parse(localStorage['villa5.previous']).stage===0")
  ev("localStorage.setItem('villa5.game','{broken')")
  p.reload()
  p.wait_for_selector('#continue:enabled')

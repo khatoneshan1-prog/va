@@ -26,6 +26,10 @@ jobs:
           cp -r index.html game.js style.css sw.js game.webmanifest assets build-preview/site/
           node standalone.mjs build-preview/Abandoned-Villa-Preview.html
           node tests/playthrough.mjs
+      - name: Compile isolated Android preview and verify its embedded game
+        run: |
+          bash android/preview.sh
+          cp Abandoned-Villa-Preview.apk build-preview/
       - name: Install Chromium and Playwright
         run: |
           python3 -m venv "$RUNNER_TEMP/qa"
@@ -48,6 +52,7 @@ jobs:
           python3 -u tests/standalone.py
           mkdir -p build-preview/screens
           find ../scratch -name '*.jpg' -exec cp {} build-preview/screens/ \;
+          (cd build-preview && sha256sum Abandoned* > SHA256SUMS)
       - uses: actions/upload-artifact@v5
         with:
           name: villa-web-test-${{ github.sha }}

@@ -34,11 +34,15 @@ export function playback(back) {
   const tape = clipFrames(read('tape'))
   if (!tape.length) return back()
   let i = 0
+  const persian = document.documentElement.lang === 'fa'
+  const pauseLabel = persian ? 'مکث' : 'Pause'
+  const playLabel = persian ? 'پخش' : 'Play'
   function exit() {
     clearInterval(playing)
     back()
   }
-  dialog('tape',
+  dialog(
+    'tape',
     '<figure id="replay"><img alt=""><time dir="ltr"></time></figure>' +
     '<input type="range" min="0" max="' + (tape.length - 1) + '" value="0" dir="ltr" ' +
     'style="display:block;width:min(99%,80dvh);margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
@@ -54,12 +58,12 @@ export function playback(back) {
     img.src = tape[i]
     slider.value = String(i)
     timer.textContent = (playing ? '▶  ' : 'Ⅱ  ') + (i / fps).toFixed(1) + ' / ' +
-      (tape.length / fps).toFixed(1) + ' s'
+      (tape.length / fps).toFixed(1) + (persian ? ' ثانیه' : ' s')
   }
   function stop() {
     clearInterval(playing)
     playing = null
-    pause.textContent = tr('resume')
+    pause.textContent = playLabel
   }
   function toggle() {
     if (playing) stop()
@@ -70,8 +74,12 @@ export function playback(back) {
         i = (i + 1) % tape.length
         show()
       }, 1000 / fps)
-      pause.textContent = tr('pause')
+      pause.textContent = pauseLabel
     }
+    show()
+  }
+  slider.onpointerdown = () => {
+    stop()
     show()
   }
   slider.oninput = () => {

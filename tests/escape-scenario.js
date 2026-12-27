@@ -1,0 +1,133 @@
+// Append to main.js only in the test bundle. No production code imports this file.
+window.escapeTest = (base, hz) => {
+  const dining = base === 'dining'
+  const setup = dining ? ['dining', 5.05, 0, 4.27] : ['salon', -7.83, 0, 7]
+  const other = dining ? ['salon', -7.83, 0, 7] : ['dining', 5.05, 0, 4.27]
+  const path = dining
+    ? [[5.1, 5.48], [2.83, 5.47], [0, 6.91], [0, 24.3]]
+    : [[-5.62, 6.92], [-5.62, 5.52], [-2.83, 5.46], [0, 6.95], [0, 24.3]]
+  const stages = []
+  const dt = 1 / hz
+  function check(condition, message) {
+    if (!condition) throw Error(message + ' ' + JSON.stringify({
+      base, hz, mode, stage: state.stage, p, target: current?.id, hunter: ai.state,
+    }))
+  }
+  function stage(n) {
+    check(state.stage === n && read('game')?.stage === n, 'Expected checkpoint ' + n)
+    if (stages[stages.length - 1] !== n) stages.push(n)
+  }
+  function key(code, down) {
+    window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }))
+  }
+  function pressKey(code) {
+    key(code, true)
+    key(code, false)
+  }
+  function button(index = 1) {
+    check(mode === 'panel', 'Dialog missing')
+    const buttons = $('panel').querySelectorAll('button')
+    check(!!buttons[index - 1], 'Dialog option missing')
+    buttons[index - 1].click()
+  }
+  // Place the camera for an interaction, then let the game's aim and line-of-sight checks decide.
+  function aim(id, x, y, z, item) {
+    check(mode === 'play', 'Expected player control')
+    const candidates = world.items.filter(a => a.id === id && (!item || a.item === item))
+    const distance = a => Math.hypot(a.x - x, a.y - y - 1.6, a.z - z)
+    const a = candidates.sort((a, b) => distance(a) - distance(b))[0]
+    check(a && !world.layout.hit(x, z, y), 'Invalid approach to ' + id)
+    Object.assign(p, { x, y, z, yaw: Math.atan2(a.x - x, z - a.z),
+      pitch: Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z)) })
+    eye = 1.6
+    play(0.01)
+    check(current === a || (id === 'entry' && state.stage === 6 && current?.id === 'friend'),
+      'Cannot target ' + id)
+  }
+  function act(...args) {
+    aim(...args)
+    pressKey('KeyE')
+  }
+  function captureSubject(...args) {
+    aim(...args)
+    pressKey('KeyR')
+    check(film, 'Camera did not start')
+    for (let i = 0; i < 20 && film && mode === 'play'; i++) record(0.09)
+    button()
+  }
+  const draw = world.draw
+  let seconds = 0
+  try {
+    world.draw = () => {}
+    stage(0)
+    act('gate', 0, 0, 22.5)
+    stage(1)
+    act('entry', 0, 0, 10.5)
+    stage(2)
+    act('drawer', 7.45, 0, -3.69, 'fuse')
+    stage(3)
+    act('breaker', 2.5, -3.6, -7.2)
+    stage(4)
+    act('press', -7.61, 0, -5.35)
+    button()
+    act('cabinet', 7.51, 0, 0.2)
+    button()
+    check(['press', 'rule'].every(id => read('game').notes.includes(id)), 'Optional notes missing')
+    act(...setup)
+    stage(5)
+    check(read('game').base === base, 'Wrong filming location saved')
+    captureSubject('portrait', -1.75, 0, -4.45)
+    stage(6)
+    act('entry', 0, 0, 7.3)
+    check(mode === 'parting', 'Departure did not start')
+    $('skip').click()
+    stage(7)
+    act('drawer', -6.07, 3.6, 4.15, 'key')
+    button()
+    stage(8)
+    act('attic', 1.75, 3.6, 4.45)
+    stage(9)
+    captureSubject('plate', 0, 7.2, -6.27)
+    stage(10)
+    const vault = ['vault', 0, -3.6, 3.6]
+    act(...vault)
+    for (const i of [3, 3, 3]) button(i)
+    stage(10)
+    check(world.layout.doors.find(d => d.id === 'vault')?.locked, 'Wrong code unlocked vault')
+    act(...vault)
+    for (const i of [4, 1, 7]) button(i)
+    stage(11)
+    act('reel', 0, -3.6, 6.65)
+    button()
+    stage(12)
+    act(...other)
+    stage(12)
+    act(...setup)
+    stage(13)
+    check(read('game').base === base, 'Filming location changed')
+    // From here on only steering and keys control movement. The hunter, collisions,
+    // doors and stamina use the live play loop until the car sequence starts.
+    key('ShiftLeft', true)
+    key('KeyW', true)
+    for (const [x, z] of path) {
+      let stuck = 0
+      while (mode === 'play' && Math.hypot(p.x - x, p.z - z) > 0.15) {
+        const before = { ...p }
+        p.yaw = Math.atan2(x - p.x, p.z - z)
+        p.pitch = 0
+        time += dt
+        play(dt)
+        seconds += dt
+        stuck = Math.hypot(p.x - before.x, p.z - before.z) < 0.001 ? stuck + dt : 0
+        check(seconds < 12 && stuck < 1.8, 'Sprint stalled near waypoint ' + [x, z])
+      }
+    }
+    check(mode === 'ending' && p.z > 23.5, 'Failed to reach car')
+    check(stages.length === 14, 'Missing stage')
+    return { base, hz, stages, seconds: +seconds.toFixed(3), stamina: +stamina.toFixed(3) }
+  } finally {
+    key('KeyW', false)
+    key('ShiftLeft', false)
+    world.draw = draw
+  }
+}

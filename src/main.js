@@ -335,7 +335,8 @@ function use() {
   if (a.hide) {
     if (film) keepTape()
     ai.hide(p, duck, torch)
-    hidden = shelter = a
+    hidden = a
+    shelter = { x:a.x + Math.sin(a.yaw)*.075 - p.x, z:a.z - Math.cos(a.yaw)*.075 - p.z }
     film = run = false
     $('blind').className = a.hide
     p.yaw = a.yaw
@@ -608,8 +609,8 @@ function play(dt) {
   camera.rotation.set(p.pitch, -p.yaw, prefs.gentle ? 0 : Math.sin(walking * 2.5) * 0.006, 'YXZ')
   cover+=((hidden?1:0)-cover)*(prefs.gentle?1:1-Math.exp(-14*dt))
   if (shelter && cover>.001) {
-    camera.position.x += (shelter.x + Math.sin(shelter.yaw) * .075 - p.x)*cover
-    camera.position.z += (shelter.z - Math.cos(shelter.yaw) * .075 - p.z)*cover
+    camera.position.x += shelter.x*cover
+    camera.position.z += shelter.z*cover
   }
   if (n === 13 && p.z > 23.54) {
     change('ending')

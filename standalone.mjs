@@ -13,7 +13,7 @@ let licenses = []
 for (const path of readdirSync('assets', { recursive: true })) {
   let f = 'assets/' + path
   if (f.endsWith('.txt')) licenses.push(text(f))
-  if (/^(atlas|photo|face)\.|\.mp3$/.test(path)) content[f] = data(f)
+  if (/^(atlas|photo|face|legacy|sky)\.|\.mp3$/.test(path)) content[f] = data(f)
 }
 const bundle = await build({
   entryPoints: ['src/main.js'],
@@ -28,8 +28,8 @@ const bundle = await build({
         api.onLoad({ filter: /src\/(mesh|audio|ui)\.js$/ }, (args) => {
           const contents = text(args.path)
             .replace(
-              "loader.loadAsync('assets/' + name + '.webp')",
-              "loader.loadAsync(embedded['assets/' + name + '.webp'])",
+              "loader.loadAsync('assets/' + name + (['legacy', 'sky'].includes(name) ? '.png' : '.webp'))",
+              "loader.loadAsync(embedded['assets/' + name + (['legacy', 'sky'].includes(name) ? '.png' : '.webp')])",
             )
             .replace(
               "fetch('assets/sound/' + name + '.mp3')",
@@ -61,4 +61,7 @@ let page = text('index.html')
     () =>
       '<template id="licenses">' + licenses.join('\n').replaceAll('<', '&lt;') + '</template></body>',
   )
-writeFileSync(process.argv[2] || '../Abandoned-Villa.html', page)
+if (!page.includes('const embedded=') || !page.includes('data:image/png;base64,') ||
+    page.includes('src="game.js"') || !content['assets/legacy.png'] || !content['assets/sky.png'])
+  throw Error('Incomplete standalone build')
+writeFileSync(process.argv[2] || '../Abandoned-Villa-Preview.html', page)

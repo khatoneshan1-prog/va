@@ -707,3 +707,19 @@ html[lang='fa'] nav button:before {
 #panel:has(#replay) p {
   font-size: clamp(14px, 2.8dvh, 18px);
 }
+
+#blind { z-index: 1; pointer-events: none; animation: shelter .28s ease-out both; }
+#blind.wardrobe {
+  background: linear-gradient(90deg, #020304 1%, transparent 36% 64%,#020304 99%),
+    repeating-linear-gradient(178deg,#050402fa 0 6.1dvh,#251b13 6.3dvh,#0e0b08cc 6.45dvh,transparent 6.6dvh 9dvh);
+}
+#blind.bed { background: linear-gradient(#010101 0 28%,transparent 42% 70%,#050302 92%); }
+#hud { z-index:2; }
+#finder { z-index:3; }
+#sub, #skip { z-index:4; }
+#hud #task,#prompt { max-width: 39vw; }
+#hud #task:lang(fa),#sub:lang(fa),#panel:lang(fa),#prompt:lang(fa) { font-family:Fa,sans-serif; line-height:1.75; }
+#prompt { top:60%; }
+#blind:not([hidden]) ~ #hud #prompt { background:#080706e8; }
+@keyframes shelter { from {opacity:0} to {opacity:1} }
+@media (prefers-reduced-motion: reduce) { #blind { animation:none } }

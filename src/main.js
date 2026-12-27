@@ -678,7 +678,7 @@ function drive(dt, ending) {
   camera.position.set(p.x + 0.49 * sign, 1.48 + Math.sin(t * 8) * 0.005, z + 0.229 * sign)
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
-    : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 6)
+    : 0.12 + 1.18 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 6)
   camera.rotation.set(
     -0.164 + 0.036 * Math.cos(t * 0.591) + (ending ? 0 : 0.32 * Math.max(0, (t - 21) / 6)),
     yaw + left,
@@ -751,7 +751,7 @@ function frame(now) {
     foe.animate(time, dt, 0, false, 1)
     let face = foe.head.getWorldPosition(V()),
       d = camera.position.clone().sub(face).normalize()
-    camera.position.copy(face).addScaledVector(d, Math.max(0.32, 1 - sceneTime * 1.5))
+    camera.position.copy(face).addScaledVector(d, Math.max(0.39, 1 - sceneTime * 1.5))
     camera.lookAt(face)
     camera.rotateZ(Math.sin(time * 47) * 0.06)
     world.draw(time, dt, 0.73, false, 0, false)

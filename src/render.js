@@ -23,6 +23,15 @@ export async function renderWorld(progress) {
   await textures((n) => progress(0.1 + n * 0.34))
   let pause = () => new Promise(requestAnimationFrame)
   await pause()
+  const sky = new T.Mesh(new T.SphereGeometry(80,48,20),new T.MeshBasicMaterial({
+    map:u.sky.value, side:T.BackSide, depthWrite:false, color:0xb8c9dc
+  }))
+  sky.geometry.scale(-1,1,1)
+  sky.material.side = T.FrontSide
+  sky.rotation.y = 0.47
+  sky.material.map.colorSpace=T.SRGBColorSpace
+  sky.renderOrder=-2
+  scene.add(sky)
   let world = villa(scene)
   progress(0.63)
   await pause()
@@ -64,6 +73,11 @@ export async function renderWorld(progress) {
     total += Math.min(0.1, dt)
     let aspect = innerWidth / innerHeight
     let eye = camera.position
+    sky.position.copy(eye)
+    sky.visible = eye.z>8 || Math.abs(eye.x)>11
+    u.reveal.value += ((record && !drive && eye.z < -2 ? .98 : 0) - u.reveal.value)*Math.min(1,dt*4.8)
+    u.grimace.value = 0.78+0.22*Math.sin(t*5.45)
+    u.voice.value = (drive || !$('sub').hidden) ? Math.max(0,Math.sin(t*15)*Math.cos(t*7.7)) : 0
     let street = eye.z > 22,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     for (let m of chunks) {

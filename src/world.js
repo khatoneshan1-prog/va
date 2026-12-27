@@ -72,11 +72,7 @@ export function villa(scene) {
       b(frame, 0, h + 0.075, 0, w + 0.44, 0.18, 0.39, wood)
       b(frame, 0, h + 0.19, 0, w + 0.54, 0.077, 0.45, oak)
       b(p, 0, h / 2, 0, w, h, 0.103, id === 'vault' ? iron : wood)
-      for (let Y of [0.625, 1.89])
-        for (let i of [-1, 1]) {
-          b(p, i * w * 0.228, Y, 0, w * 0.392, 1.06, 0.124, oak)
-          b(p, i * w * 0.228, Y, 0, w * 0.339, 0.972, 0.139, wood)
-        }
+      if (id !== 'vault') b(p,0,h/2,0,w-.047,h-.046,.114,[0xfff8ec,12])
       for (let j of [-1, 1]) {
         let X = w / 2 - 0.157
         b(p, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
@@ -214,7 +210,7 @@ export function villa(scene) {
       1.48,
       1.88,
       0.041,
-      warm ? [0xf49951, 5, 1.8] : out ? [0x485660, 8] : [0x91bad0, 8, 0.66],
+      warm ? [0xffba70, 14, 1.8] : out ? [0xb2c6de, 14, 0.22] : [0xc6e5ff, 14, 0.66],
     )
     for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
     for (let Y of [-0.87, -0.25, 0.43, 0.92]) b(p, 0, Y, 0.1, 1.54, 0.045, 0.07, wood)

@@ -1,5 +1,6 @@
 import {
   armanFace,
+  tailor,
   box as b,
   orb as o,
   group,
@@ -24,9 +25,9 @@ import {
 import { cameraModel } from './furniture.js'
 const skin = 0xbc8567,
   hair = 0x251d1b,
-  jacket = [0x718189, 5],
+  jacket = [0x99a9b5, 13, 0.06],
   jeans = [0x414655, 5],
-  shroud = [0x383336, 1],
+  shroud = [0xdad7d0, 13, 0.05],
   bone = [0xeedbc9, 0]
 export function actor(scene, monster = false) {
   let root = group(scene),
@@ -37,76 +38,64 @@ export function actor(scene, monster = false) {
   let arms = [],
     legs = []
   // The body and each articulated segment have separate local origins.
-  o(body, 0, 0.07, 0, 0.176, 0.162, 0.126, fabric)
-  c(body, 0, 0.274, 0, 0.206, 0.36, fabric, 0.17, 14).scale.z = 0.705
-  o(body, 0, 0.461, 0, 0.253, 0.146, 0.15, fabric)
-  c(body, 0, 0.595, 0, 0.076, 0.187, derm)
-  if (monster) o(head, 0, 0.069, 0, 0.101, 0.136, 0.111, derm, 16)
+  tailor(body, [
+    [-0.035,0.164,0.133], [0.017,0.185,0.143], [0.085,0.178,0.142], [0.16,0.169,0.13],
+    [0.21,0.174,0.136], [0.29,0.188,0.14], [0.39,0.221,0.149], [0.46,0.242,0.134],
+    [0.50,0.236,0.122], [0.536,0.171,0.111], [0.56,0.096,0.084], [0.55,0.045,0.054]
+  ],fabric,0.021)
+  c(body, 0, 0.595, 0, 0.073, 0.207, derm, 0.084, 16)
   if (monster) {
-    c(body, 0, -0.238, 0, 0.159, 0.817, shroud, 0.294, 16)
-    for (let i = 0; i < 19; i++) {
-      let a = (i * 2 * pi) / 19
-      rod(
-        body,
-        [0.156 * Math.sin(a), 0.128, 0.118 * Math.cos(a)],
-        [0.32 * Math.sin(a), -0.611 - rand() * 0.297, 0.306 * Math.cos(a)],
-        0.064,
-        shroud,
-        0.014,
-      )
+    tailor(body, [
+      [-0.844,0.308,0.26,-0.072],[-0.65,0.296,0.238,-0.043],
+      [-0.41,0.244,0.198,-0.022],[-0.232,0.218,0.181],
+      [-0.081,0.201,0.149],[0.064,0.179,0.141],[0.12,0.164,0.131]
+    ],shroud,0.054,0.048)
+    armanFace(head, true)
+    o(head, 0, 0.061, -0.035, 0.096, 0.128, 0.104, hair, 20)
+    o(head, 0, 0.169, -0.01, 0.102, 0.056, 0.114, hair, 20)
+    for (let i=0;i<42;i++){
+      const a=0.81 + i*4.68/41
+      const x=Math.sin(a), z=Math.cos(a)
+      const length=0.28+rand()*0.43
+      let start=[x*0.06,0.202+rand()*.007,z*0.053]
+      for(let j=1;j<=6;j++){
+        const end=[x*(j===1?.101:.103+j*.009)+.014*Math.sin(j+i),
+          j===1?.152:.153-(j-1)*length/5,z*.122-.011*j+Math.sin(j*.55+i)*.023]
+        rod(head,start,end,.019-j*.0023,i%4?0x171113:0x30292b,j===6?.001:.017-j*.0021,5)
+        start=end
+      }
     }
-    for (let i = 0; i < 12; i++) {
-      let a = i * 0.44
-      rod(
-        head,
-        [0.085 * Math.sin(a), 0.14, 0.085 * Math.cos(a)],
-        [0.158 * Math.sin(a), -0.212 - rand() * 0.277, 0.145 * Math.cos(a) - 0.11],
-        0.036,
-        hair,
-        0.004,
-      )
+    for (let j of [-1,1]) {
+      rod(body,[j*.113,.545,.112],[0,.333,.167],.0037,gold)
+      for(let i=0;i<4;i++) {
+        const strip=ring(head,0,.159+i*.008,.012,.102,.008,[0xb19c85,13])
+        strip.rotation.x=pi/2
+        strip.rotation.y=j*.079
+      }
     }
-    for (let i = 0; i < 7; i++) {
-      let q = o(head, 0, 0.04 + i * 0.023, 0.016, 0.115, 0.029, 0.127, i % 2 ? bone : cream)
-      q.rotation.z = Math.sin(i * 1.7) * 0.23
-    }
-    o(head, 0, -0.045, 0.102, 0.056, 0.104, 0.047, 0x270808)
-    o(head, 0, -0.045, 0.12, 0.042, 0.084, 0.043, black)
-    for (let j of [-1, 1])
-      for (let i = -3; i < 4; i++)
-        c(
-          head,
-          i * 0.011,
-          -0.042 + j * (0.059 - 0.003 * Math.abs(i)),
-          0.152,
-          0.001,
-          0.031,
-          bone,
-          0.005,
-        ).rotation.z = j < 0 ? pi : 0
-    for (let j = -1; j < 2; j++) ring(body, 0, 0.311 + j * 0.094, 0.14, 0.088, 0.007, iron)
+    ring(body,0,.306,.17,.027,.005,gold)
+    o(body,0,.306,.17,.023,.027,.005,0x331113)
   } else {
     armanFace(head)
     o(head, 0, 0.054, -0.02, 0.094, 0.111, 0.088, skin, 16)
     o(head, 0, 0.102, -0.043, 0.101, 0.121, 0.092, hair, 18)
-    o(head, 0, 0.177, 0.005, 0.107, 0.058, 0.116, hair, 16)
+    o(head, 0, 0.177, 0.005, 0.107, 0.058, 0.116, hair, 22)
     for (let i of [-1, 1]) {
       o(head, 0.096 * i, 0.034, -0.002, 0.016, 0.036, 0.023, skin)
       o(head, 0.094 * i, 0.108, -0.002, 0.012, 0.048, 0.045, hair)
     }
-    for (let i = 0; i < 18; i++) {
-      let a = i * 2.39
-      o(
-        head,
-        0.077 * Math.cos(a),
-        0.18 + rand() * 0.019,
-        0.08 * Math.sin(a),
-        0.032,
-        0.034,
-        0.033,
-        hair,
-        8,
-      )
+    for(let i=0;i<59;i++){
+      let a=i*2.39,x=Math.cos(a),z=Math.sin(a)
+      const mid=[x*.081,.216+rand()*.021,z*.081]
+      const tint=i%5?hair:0x382823
+      rod(head,[x*.056-.03,.204,z*.054],mid,.016,tint,.018)
+      rod(head,mid,[.103*x+.012,.125+z*.043+rand()*.032,z*.122],.018,tint,.002)
+    }
+    for(let side of [-1,1]){
+      const ear=.098*side
+      o(head,ear,.035,.015,.009,.023,.009,0x86513d)
+      for(let j=0;j<3;j++)
+        b(body,side*.12,.32-j*.025,.122,.089,.009,.015,0x5c5b56,.003).rotation.z=side*.09
     }
     o(body, 0, 0.503, -0.103, 0.214, 0.142, 0.124, [0x494950, 5])
     ring(body, 0, 0.554, 0, 0.123, 0.043, jacket).rotation.x = pi / 2
@@ -124,19 +113,14 @@ export function actor(scene, monster = false) {
     o(fore, 0, -len * 0.41, 0, 0.063, len * 0.609, 0.069, monster ? derm : fabric)
     c(fore, 0, -len * 0.889, 0, 0.062, 0.057, monster ? iron : jeans, 0.047)
     o(fore, 0, -len - 0.043, 0, 0.041, 0.086, 0.049, derm)
-    for (let j = 0; j < 5; j++)
-      rod(
-        fore,
-        [0, -len - 0.067, (j - 2) * 0.018],
-        [
-          -i * 0.019,
-          -len - (monster ? 0.27 + rand() * 0.07 : 0.137),
-          (j - 2) * (monster ? 0.045 : 0.018),
-        ],
-        0.012,
-        derm,
-        monster ? 0.001 : 0.009,
-      )
+    for (let j=0;j<5;j++) {
+      const thumb = j===0, start=[0,-len-(thumb?.036:.094),(j-2.4)*.018]
+      const bend=[i*(thumb?-.035:-.005),start[1]-(thumb?.035:monster?.094:.037),start[2]*(monster?1.69:1.04)]
+      const end=[bend[0]-i*(monster?.048:.017),bend[1]-(monster?.116:.027)*(1-.11*Math.abs(j-2)),bend[2]*(monster?1.31:1)]
+      rod(fore,start,bend,.011,derm,.009)
+      rod(fore,bend,end,.009,derm,monster?.004:.008)
+      if(monster)rod(fore,end,[end[0]-i*.021,end[1]-.041,end[2]],.005,black,.0004)
+    }
     arms.push([arm, fore, i])
     let thigh = group(root, i * 0.106, 0.925, 0),
       shin = group(thigh, 0, -0.436, 0)
@@ -154,23 +138,24 @@ export function actor(scene, monster = false) {
   }
   freeze(head)
   freeze(body)
-  if (monster) root.scale.set(0.93, 1.27, 0.91)
+  if (monster) root.scale.set(0.93, 1.21, 0.91)
   let step = 0
   function animate(t, dt, speed, drive = false, fear = 0) {
-    step += dt * (speed > 3 ? 12 : 7.8)
+    step += dt * speed * pi / (speed > 3 ? 1.18 : 0.86)
     let k = Math.min(1, speed * 0.54),
       stride = Math.sin(step) * k
     body.position.y = 0.91 + Math.sin(t * 2.14) * 0.007 + Math.abs(stride) * 0.047
     body.rotation.y = stride * 0.097
-    body.rotation.x = 0.066 * k + fear * 0.14
+    body.rotation.x = drive ? -0.058 : 0.066 * k + fear * (monster ? .22 : .092)
+    body.scale.z = 1 + .021 * Math.sin(t * (fear > .6 ? 6.8 : 2.64))
     head.rotation.y = drive ? -0.66 * Math.max(0, Math.sin(t * 0.73)) : 0.185 * Math.sin(t * 1.37)
     head.rotation.z = monster
-      ? 0.35 * Math.sin(t * 1.64) + 0.151 * Math.sin(t * 12)
+      ? 0.23 * Math.sin(t * 1.64) + (fear>.85?.055:.018) * Math.sin(t * 12)
       : 0.034 * Math.cos(t * 2)
     head.rotation.x = (monster ? 0.263 : 0.071) + 0.042 * Math.sin(t * 3.1)
     for (let [a, q, i] of arms) {
       a.rotation.z = i * (drive ? 0.06 : 0.174 + 0.041 * Math.sin(t * 2.53))
-      a.rotation.x = drive ? -0.88 : stride * i * 0.6 - (monster ? 0.27 + fear * 0.74 : 0.14)
+      a.rotation.x = drive ? -0.88 : stride * i * 0.6 - (monster ? 0.27 + fear * 1.36 : 0.14)
       q.rotation.x = drive ? -0.965 : -(monster ? 0.27 : 0.4 + 0.53 * k)
     }
     for (let [a, q, i] of legs) {

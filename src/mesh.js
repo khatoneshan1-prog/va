@@ -23,6 +23,11 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
+  legacy: { value: null },
+  sky: { value: null },
+  grimace: { value: 0 },
+  reveal: { value: 0 },
+  voice: { value: 0 },
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
@@ -47,7 +52,8 @@ export const mat = new T.ShaderMaterial({
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
- uniform sampler2D atlas,face,photo,shadow;
+ uniform sampler2D atlas,face,photo,shadow,legacy;
+ uniform float grimace,reveal,voice;
  uniform float beam,power,shade,time,drive;
  varying vec3 P,N,C,S;varying vec2 U;varying vec4 L;
  float occ(vec2 p,float d){return step(d,texture2D(shadow,p).x);}
@@ -56,7 +62,27 @@ export const mat = new T.ShaderMaterial({
  vec3 base=C;
  float rough=.85;
  if(S.x>-.5){
- if(S.x>9.5)base*=texture2D(face,U).rgb;else if(S.x>8.5)base*=texture2D(photo,U).rgb;
+ if(S.x>10.5){
+   float cell = floor(S.x-10.5);
+   vec2 st = clamp(U,0.,1.);
+   if(cell<.5) {
+     float lips = exp(-48.*pow(abs(st.x-.5),2.));
+     st.y+=lips*(1.-grimace)*.115*sin(clamp((st.y-.04)*6.,0.,3.14159)*2.);
+   }
+   vec2 tile = vec2(mod(cell,2.),1.-floor(cell*.5));
+   base*=texture2D(legacy,(tile+.009+.982*st)*.5).rgb;
+ } else if(S.x>9.5){
+   vec2 uv=U;
+   uv.y+=voice*.025*exp(-52.*pow(abs(uv.x-.5),2.)-80.*pow(abs(uv.y-.245),2.));
+   float blink = smoothstep(.972,.999,cos(time*1.41))*exp(-300.*pow(abs(uv.y-.56),2.));
+   uv.y+=blink*.061;
+   base*=texture2D(face,uv).rgb;
+ } else if(S.x>8.5) {
+   vec3 portrait=texture2D(photo,U).rgb;
+   vec2 uv=(vec2(0.,1.)+.01+.98*clamp(U,0.,1.))*.5;
+   vec3 haunting=texture2D(legacy,uv).rgb;
+   base*=mix(portrait,haunting,reveal*smoothstep(0.,.16,min(min(U.x,1.-U.x),min(U.y,1.-U.y))));
+ }
  else{
  vec2 offset=vec2(mod(floor(S.x+.5),3.),2.-floor((S.x+.5)/3.));
  vec2 uv=(offset+.013+.974*fract(U))/3.;
@@ -105,14 +131,15 @@ export const mat = new T.ShaderMaterial({
  }`.replace('texture2DGradEXT', 'textureGrad'),
 })
 export async function textures(progress) {
+  const layers = ['atlas', 'photo', 'face', 'legacy', 'sky']
   let loader = new T.TextureLoader(),
     i = 0
   await Promise.all(
-    ['atlas', 'photo', 'face'].map(async (name) => {
-      let tex = await loader.loadAsync('assets/' + name + '.webp')
+    layers.map(async (name) => {
+      let tex = await loader.loadAsync('assets/' + name + (['legacy', 'sky'].includes(name) ? '.png' : '.webp'))
       tex.anisotropy = 2
       uniforms[name].value = tex
-      progress(++i / 3)
+      progress(++i / layers.length)
     }),
   )
 }
@@ -124,10 +151,10 @@ function geometry(key, fn, m, repeat) {
   let a = fn()
   if (a.index) a = a.toNonIndexed()
   let count = a.attributes.position.count
-  let c = new Float32Array(count * 3),
+  let c = new Uint8Array(count * 3),
     s = new Float32Array(count * 3),
     uv = a.attributes.uv
-  let rgb = [color >> 16, (color >> 8) & 255, color & 255].map((n) => n / 255)
+  let rgb = [color >> 16, (color >> 8) & 255, color & 255]
   for (let i = 0; i < count; i++) {
     c.set(rgb, i * 3)
     s.set([t, g, r], i * 3)
@@ -138,7 +165,7 @@ function geometry(key, fn, m, repeat) {
       uv.setXY(i, uv.getX(i) * W, uv.getY(i) * H)
     }
   }
-  a.setAttribute('pigment', new T.BufferAttribute(c, 3))
+  a.setAttribute('pigment', new T.BufferAttribute(c, 3, true))
   a.setAttribute('surface', new T.BufferAttribute(s, 3))
   if (cache.size < 1600) cache.set(id, a)
   return a
@@ -228,7 +255,7 @@ export function clearGeometryCache() {
 }
 
 // Cross sections describe the jaw, cheeks, brow and forehead in metres.
-export function armanFace(parent) {
+export function armanFace(parent, witness = false) {
   const profile = [
     [0, 0.019, 0.082, 0.022],
     [0.044, 0.049, 0.066, 0.049],
@@ -252,7 +279,7 @@ export function armanFace(parent) {
     for (let i = 0; i <= n; i++) {
       let a = (i / n - 0.5) * pi,
         u = Math.sin(a)
-      let nose = 0.032 * Math.exp(-u * u * 61 - Math.pow((v - 0.393) / 0.144, 2))
+      let nose = (witness ? 0.021 : 0.032) * Math.exp(-u * u * 61 - Math.pow((v - (witness ? 0.53 : 0.393)) / 0.144, 2))
       let cheeks = 0.013 * Math.exp(-Math.pow((Math.abs(u) - 0.56) * 4, 2) - Math.pow((v - 0.48) * 6, 2))
       pos.push(u * r, -0.083 + v * 0.266, z + d * Math.cos(a) + nose + cheeks)
       uv.push(0.5 + (u * 0.396 * r) / 0.098, v)
@@ -272,6 +299,31 @@ export function armanFace(parent) {
     0,
     0,
     0,
-    geometry('arman', () => g, [0xfff9f6, 10]),
+    geometry(witness ? 'witness' : 'arman', () => g, witness ? [0xfcefee, 11, 0.2] : [0xfff9f6, 10]),
   )
+}
+
+// Elliptic sections with a consistent seam along the spine.
+export function tailor(parent, sections, material, folds = 0, fray = 0) {
+  const count = 32
+  const p = [], uv = [], indices = []
+  sections.forEach(([height, radius, depth, offset = 0], j) => {
+    for (let i = 0; i <= count; i++) {
+      const u = i / count, a = (u - 0.5) * 2 * pi
+      const drape = 1 + folds * (Math.cos(a * 11 + height) + Math.sin(a * 6 - height))
+      const hem = j === 0 ? fray * (Math.cos(7*a) - Math.sin(12*a)) : 0
+      p.push(Math.sin(a)*radius*drape, height + hem, offset + depth*Math.cos(a)*drape)
+      uv.push(u,(height-sections[0][0])/(sections[sections.length-1][0]-sections[0][0]))
+      if (j && i) {
+        const k = j * (count + 1) + i
+        indices.push(k-count-2, k-count-1, k, k-count-2, k, k-1)
+      }
+    }
+  })
+  const g = new T.BufferGeometry()
+  g.setIndex(indices)
+  g.setAttribute('position', new T.Float32BufferAttribute(p,3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv,2))
+  g.computeVertexNormals()
+  return add(parent,0,0,0,geometry('tailor' + [sections,folds,fray],()=>g,material))
 }

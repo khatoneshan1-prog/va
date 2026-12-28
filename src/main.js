@@ -871,11 +871,14 @@ function drive(dt, ending) {
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  const sweep=vehicle.move(t, z, time)
+  const sweep = vehicle.move(t, z, time)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
-  friend.speaking = ending ? t > 3.5 && t < 7 : Math.floor(t / 4.5) % 2 === 1
-  friend.animate(t, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
+  subtitle(
+    (ending ? 'out' : 'intro') + (ending ? Math.min(3, Math.floor(t / 3.5)) : Math.floor(t / 4.5)),
+  )
+  friend.speaking = talk.talking && (ending ? t > 3.5 && t < 7 : Math.floor(t / 4.5) % 2 === 1)
+  friend.animate(time, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
   camera.position.set(p.x + 0.455 * sign, 1.35 + Math.sin(t * 8) * 0.005, z + 0.217 * sign)
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
@@ -903,12 +906,9 @@ function drive(dt, ending) {
   show('finder', !ending || t > 7)
   $('rec').textContent = '● ' + tr('recording')
   $('counter').textContent = new Date((ending ? 180000 : 0) + t * 1000).toISOString().slice(11, 19)
-  subtitle(
-    (ending ? 'out' : 'intro') + (ending ? Math.min(3, Math.floor(t / 3.5)) : Math.floor(t / 4.5)),
-  )
   $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
   world.draw(time, dt, 0.09, false, 0, true)
-  mix(dt, mode, p, 0, false, false,{sweep})
+  mix(dt, mode, p, 0, false, false, { sweep })
 }
 function frame(now) {
   fitScreen()
@@ -928,8 +928,8 @@ function frame(now) {
   }
   let { camera, friend, foe } = world
   if (mode === 'parting') {
-    friend.speaking = sceneTime < 3.4 || sceneTime > 6.8
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
+    friend.speaking = talk.talking && (sceneTime < 3.4 || sceneTime > 6.8)
     if (sceneTime >= 10.2) {
       depart()
       return

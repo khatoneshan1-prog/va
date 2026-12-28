@@ -21,7 +21,8 @@ with sync_playwright() as pw:
   for j in range(6):
    before=p.inner_text('#speech')
    print(locale,j,before,flush=True)
-   p.wait_for_function("getComputedStyle(document.getElementById('speech')).clipPath==='none'")
+   p.wait_for_function("document.getElementById('speech').dataset.ready==='true'")
+   assert p.eval_on_selector('#speech',"(el)=>el.children.length>1&&[...el.children].every(w=>w.style.opacity==='1')")
    p.tap('#sub')
    p.wait_for_function("text=>document.getElementById('speech').textContent!==text||!document.getElementById('hud').hidden",arg=before)
   p.wait_for_selector('#hud')

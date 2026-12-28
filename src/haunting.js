@@ -178,11 +178,11 @@ export function haunting(world) {
       !hidden &&
       !(remaining > 0 && kind === 'silence')
     ) {
-      if (projector===null || (projector-=dt)<=0) {
-        sound(projector===null?'startProjector':'projector', world.spools[0].position)
+      if (projector === null || (projector -= dt) <= 0) {
+        sound(projector === null ? 'startProjector' : 'projector', world.spools[0].position)
         projector = 2.26
       }
-    } else projector=null
+    } else projector = null
     const portrait = film && n === 5 && world.foe.root.visible
     if (portrait || (hidden && (echo.root.visible || kind === 'negative'))) remaining = 0
     if (chase || !indoors || n === 13) {

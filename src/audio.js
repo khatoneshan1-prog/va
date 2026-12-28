@@ -263,9 +263,9 @@ export function footstep(pos, who = 'player', speed = 2.7) {
     rate,
   )
   impact(to, who === 'foe' ? 78 : rand(106, 141), level * (who === 'foe' ? 0.44 : 0.077), 0.146)
-  if (who === 'foe' && speed>0 ){
-    const drag=[.19,1.58,2.52,3.98][i%4]
-    clip('shroud',to,level*(speed>3?.23:.49),drag,.93,rand(.71,1.02),.08)
+  if (who === 'foe' && speed > 0) {
+    const drag = [0.19, 1.58, 2.52, 3.98][i % 4]
+    clip('shroud', to, level * (speed > 3 ? 0.23 : 0.49), drag, 0.93, rand(0.71, 1.02), 0.08)
   }
   if (k === 'wood' && Math.random() < 0.54)
     clip('timber', to, 0.48, Math.random() < 0.55 ? 0.74 : 6.62, 1.08, rand(0.61, 1.03), 0.048)
@@ -298,17 +298,17 @@ export function chime(pos, note) {
 }
 export function sound(k, pos) {
   if (!ctx) return
-  let to = k==='sweep'?exterior:spatial(pos),
+  let to = k === 'sweep' ? exterior : spatial(pos),
     r = rand(0.82, 1.13)
   switch (k) {
     case 'startProjector':
-      clip('projector7',to,.75,.66,2.58)
+      clip('projector7', to, 0.75, 0.66, 2.58)
       break
     case 'projector':
-      clip('projector7',to,.75,3.35,2.58)
+      clip('projector7', to, 0.75, 3.35, 2.58)
       break
     case 'sweep':
-      clip('wiper',to,.25,pos?.backward?1.06:.06,.87,1.04)
+      clip('wiper', to, 0.25, pos?.backward ? 1.06 : 0.06, 0.87, 1.04)
       break
     case 'hiss':
       clip('whisper', to, 0.76, Math.random() < 0.5 ? 0.24 : 6.79, 2.8, r)
@@ -377,7 +377,7 @@ export function mix(
   speed,
   threat,
   enemy,
-  { hidden = false, hush = false, stress = 0, sweep=-1 } = {},
+  { hidden = false, hush = false, stress = 0, sweep = -1 } = {},
 ) {
   if (!ctx) return
   let on = ['intro', 'ending', 'play', 'parting', 'attack'].includes(mode),
@@ -400,15 +400,22 @@ export function mix(
   fade(hunt, active && threat ? 0.23 : 0, 0.38)
   fade(chase, active && threat ? 0.48 : 0, 0.51)
   fade(scoreBus, active && !threat ? 0.39 : 0, 0.24)
-  if(drive && active && sweep>=0 && sweep!==lastSweep) sound('sweep',{backward:sweep%2})
-  lastSweep=drive?sweep:-1
+  if (drive && active && sweep >= 0 && sweep !== lastSweep) sound('sweep', { backward: sweep % 2 })
+  lastSweep = drive ? sweep : -1
   if (!active) return
   score -= dt
   heart -= dt
   if ((threat || hidden || stress > 0.63) && heart <= 0) {
     heart = threat ? 0.49 : hidden ? 0.92 : 0.73
-    const beat=[.94,2.43,3.56,4.12,5.19,6.31]
-    clip('pulse7',fx,threat?.61:.38,beat[Math.floor(Math.random()*beat.length)],.48,threat?1.1:hidden?.78:.93)
+    const beat = [0.94, 2.43, 3.56, 4.12, 5.19, 6.31]
+    clip(
+      'pulse7',
+      fx,
+      threat ? 0.61 : 0.38,
+      beat[Math.floor(Math.random() * beat.length)],
+      0.48,
+      threat ? 1.1 : hidden ? 0.78 : 0.93,
+    )
   }
   if (!threat && score <= 0) {
     let rate = drive ? 1 : rand(0.79, 1.13)

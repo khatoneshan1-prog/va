@@ -1,8 +1,8 @@
 import { $, prefs, tr } from './ui.js'
 import { murmur } from './audio.js'
 
-// Keep the layout of the complete sentence while revealing it. Clipping the
-// rendered text preserves Arabic joining forms, punctuation and line breaks.
+// Fade whole words in logical reading order. Keeping every word in the line
+// from the start preserves Persian joining forms and the final line breaks.
 export function subtitles(onNext, skipExchange) {
   const label = $('sub'),
     speaker = $('speaker'),
@@ -12,19 +12,22 @@ export function subtitles(onNext, skipExchange) {
     since = 0,
     duration = 0,
     stop,
-    done = false
+    done = false,
+    elapsed = 0,
+    spans = []
   function hintText() {
     if (prefs.autoTalk) return ''
     return tr(!done ? 'reveal' : $('hud').hidden ? 'nextLine' : 'nextExchange')
   }
   function reveal(value) {
     done = value >= 1
-    const gap = (1 - value) * 100 + '%'
-    words.style.clipPath = done
-      ? 'none'
-      : prefs.lang
-        ? 'inset(0 0 0 ' + gap + ')'
-        : 'inset(0 ' + gap + ' 0 0)'
+    for (const { node, start, end } of spans) {
+      // Short overlapping attacks give consonants and long words time to land.
+      const progress = Math.max(0, Math.min(1, (value - start) / (end - start)))
+      const opacity = String(progress * progress * (3 - 2 * progress))
+      if (node.style.opacity !== opacity) node.style.opacity = opacity
+    }
+    words.dataset.ready = String(done)
     hint.textContent = hintText()
   }
   function advance() {
@@ -67,6 +70,9 @@ export function subtitles(onNext, skipExchange) {
     true,
   )
   return {
+    get talking() {
+      return !!line && !label.hidden && elapsed < (duration || 1.15) + 0.36
+    },
     clear() {
       clearTimeout(held)
       stop?.()
@@ -86,12 +92,30 @@ export function subtitles(onNext, skipExchange) {
         since = clock
         const [name, phrase] = tr(k).split(' — ')
         speaker.textContent = phrase ? name : ''
-        words.textContent = phrase || name
+        const text = phrase || name
+        words.replaceChildren()
+        spans = []
+        for (const part of text.matchAll(/\s+|\S+/gu)) {
+          const word = part[0]
+          if (!word.trim()) {
+            words.append(word)
+            continue
+          }
+          const node = document.createElement('span')
+          node.textContent = word
+          words.append(node)
+          spans.push({
+            node,
+            start: part.index / text.length,
+            end: (part.index + word.length) / text.length,
+          })
+        }
         label.setAttribute('aria-label', tr(k) + ' · ' + tr('nextLine'))
         duration = prefs.gentle ? 0 : Math.min(1.6, words.textContent.length * 0.023)
         stop = murmur(k, name)
         done = false
       }
+      elapsed = clock - since
       label.hidden = false
       if (!done) reveal(duration ? Math.min(1, (clock - since) / duration) : 1)
       else hint.textContent = hintText()

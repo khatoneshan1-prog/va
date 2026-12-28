@@ -12,21 +12,35 @@ export function recordStart() {
   clip.reset()
 }
 
+export const latestFrame = () => clip.latest
+
 export function hasTape() {
   return clipFrames(read('tape')).length > 0
 }
 
-function capture() {
+function capture(interference) {
   const screen = $('view')
   if (!ctx || !screen.width || !screen.height) return
   const h = Math.min(screen.height, (screen.width * 9) / 16)
   const w = (h * 16) / 9
+  // CSS viewfinder effects are not part of the WebGL drawing buffer.
+  if ('filter' in ctx) ctx.filter = 'saturate(.32) contrast(1.12) brightness(1.08)'
   ctx.drawImage(screen, (screen.width - w) / 2, (screen.height - h) / 2, w, h, 0, 0, 320, 180)
-  return image.toDataURL('image/jpeg', 0.63)
+  if ('filter' in ctx) ctx.filter = 'none'
+  if (interference) {
+    // A tracking tear along the margins leaves the centre of each clue readable.
+    const y = 158 + Math.floor(Math.random() * 15)
+    ctx.drawImage(image, 0, y, 315, 3, 5, y, 315, 3)
+    ctx.fillStyle = '#d9e3d864'
+    ctx.fillRect(0, y + 3, 320, 1)
+    ctx.fillStyle = '#07060450'
+    ctx.fillRect(0, 7, 320, 1)
+  }
+  return image.toDataURL('image/jpeg', 0.72)
 }
 
-export function sample(dt) {
-  clip.sample(dt, capture)
+export function sample(dt, interference) {
+  clip.sample(dt, () => capture(interference))
 }
 
 export function keepTape() {

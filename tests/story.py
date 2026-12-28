@@ -73,7 +73,17 @@ with sync_playwright() as pp:
  assert not ev('qa.cue')
  aim('portrait',-1.35,0,-4.86)
  click('#record');ev('qa.play(.016)');snap('portrait')
- ev('qa.film()');check(6);close()
+ def clue(key):
+  frame=ev("key=>JSON.parse(localStorage.getItem('villa5.game')).stills[key]",key)
+  assert frame.startswith('data:image/jpeg;base64,/9j/')
+  assert ev("document.querySelector('#panel img.still').src")==frame
+  assert ev("JSON.parse(localStorage.getItem('villa5.tape')).at(-1)")==frame
+  assert ev("document.querySelector('#panel img.still').decode().then(()=>document.querySelector('#panel img.still').naturalWidth)") == 320
+  snap('journal-'+key)
+  return frame
+ ev('qa.film()');check(6)
+ portrait=clue('portrait')
+ close()
  act('entry',0,0,7.3)
  assert ev('qa.mode')=='parting'
  ev('qa.simulate(2.07)');snap('arman')
@@ -143,7 +153,19 @@ with sync_playwright() as pp:
  ev('qa.pose(1.35,7.2,-3.01,-.47,.049);qa.settle()');snap('rafters')
  aim('plate',0,7.2,-6.27)
  click('#record');ev('qa.play(.016)');snap('attic')
- ev('qa.film()');check(10);close()
+ ev('qa.film()');check(10)
+ plate=clue('plate')
+ assert portrait != plate
+ click('#panel summary')
+ assert ev("document.querySelector('#panel details').open")
+ close()
+ click('#bag')
+ ev("""Array.from(document.querySelectorAll('#panel button')).find(b=>b.textContent==='Family portrait').click()""")
+ assert ev("document.querySelector('#panel img.still').src")==portrait
+ close()
+ click('#panel button:last-of-type')
+ assert ev('qa.mode')=='play'
+ print('Journal retained both captures across pursuit, retry, and replacement tape')
  act('vault',0,-3.6,3.6)
  for i in [4,1,7]:click('#panel button:nth-of-type('+str(i)+')')
  check(11)

@@ -1,3 +1,4 @@
+import { isFrame } from './clip.js'
 import { validCheckpoint as validSave } from './checkpoint.js'
 export { validSave }
 import { dict, chapter } from './text.js'
@@ -200,12 +201,24 @@ export function settings(back, onlyLang, change) {
   })
 }
 export const note = (k) => '<p>' + tr(k) + '</p>'
-export const page = (k) =>
-  (k === 'portrait'
-    ? '<img src="assets/photo.webp" alt="">'
-    : k === 'plate'
-      ? '<h2 dir="ltr">⁄⁄⁄⁄　 ⁄　 ⁄⁄⁄⁄⁄⁄⁄</h2>'
-      : '') + note(k + 'Text')
+export function page(k, frame) {
+  const print = '<img class="print" src="assets/photo.webp" alt="">'
+  const tally = '<span class="tally" dir="ltr">⁄⁄⁄⁄　 ⁄　 ⁄⁄⁄⁄⁄⁄⁄</span>'
+  const text = note(k + 'Text')
+  if (k !== 'portrait' && k !== 'plate') return text
+  if (!isFrame(frame)) return (k === 'portrait' ? print : tally) + text
+  const still = '<img class="still" src="' + frame + '" alt="' + tr(k) + '">'
+  if (k === 'portrait') return '<div class="prints">' + print + still + '</div>' + text
+  return (
+    still +
+    text +
+    '<details class="marks"><summary>' +
+    tr('transcribe') +
+    '</summary>' +
+    tally +
+    '</details>'
+  )
+}
 export function rain() {
   let canvas = $('rain'),
     ctx = canvas.getContext('2d'),

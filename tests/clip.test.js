@@ -64,3 +64,30 @@ test('Read only a bounded array of embedded JPEGs from the journal', () => {
   assert.deepEqual(clipFrames([{}, valid]), [valid])
   assert.equal(clipFrames(Array(70).fill(valid)).length, 45)
 })
+
+test('Preserve a clue before flushing without leaking it into a new recording', () => {
+  const clip = recording()
+  const still = 'data:image/jpeg;base64,/9j/2Q=='
+  clip.sample(0.016, () => still)
+  const note = clip.latest
+  assert.equal(note, still)
+  assert.equal(
+    clip.flush(() => true),
+    1,
+  )
+  assert.equal(clip.latest, undefined)
+  clip.sample(0.016, () => 'another camera')
+  clip.reset()
+  assert.equal(clip.latest, undefined)
+  assert.deepEqual(
+    clipFrames([
+      note,
+      still + '" onerror="x',
+      still + '<',
+      still + ' ',
+      still + '\n',
+      'data:image/jpeg;base64,nope',
+    ]),
+    [still],
+  )
+})

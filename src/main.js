@@ -12,7 +12,7 @@ let haunt,
   torchLevel = 1,
   subtitleQueue = [],
   grip = { phase: 0 }
-import { recordStart, sample, keepTape, playback, hasTape } from './recording.js'
+import { recordStart, sample, keepTape, latestFrame, playback, hasTape } from './recording.js'
 import { V, pi } from './mesh.js'
 import { dist, floorOf, elevation } from './navigation.js'
 import { hunter, position } from './ai.js'
@@ -183,7 +183,7 @@ function journal() {
 }
 function inspect(k, back = resume) {
   change('panel')
-  dialog(k, page(k), [['close', back]])
+  dialog(k, page(k, state.stills?.[k]), [['close', back]])
 }
 function checkpoint() {
   state.position = { ...p }
@@ -192,7 +192,9 @@ function checkpoint() {
   state.doors = world.layout.doors.map((d) => !!d.open)
   const previous = read('game')
   if (previous && previous.stage !== state.stage) save('backup', previous)
-  if (!save('game', state)) notify('nosave')
+  // When storage is scarce, prefer a resumable checkpoint to a photograph.
+  if (!save('game', state) && !(state.stills && save('game', { ...state, stills: undefined })))
+    notify('nosave')
 }
 function progress(n) {
   if (!manual()) clearExchange()
@@ -769,6 +771,8 @@ function record(dt) {
     $('prompt').textContent = ''
     if (capture > 1.56) {
       state.notes.push(id)
+      const frame = latestFrame()
+      if (frame) state.stills = { ...state.stills, [id]: frame }
       progress(state.stage + 1)
       keepTape()
       film = false
@@ -906,7 +910,7 @@ function play(dt) {
   let power = (n < 4 ? 0 : n >= 7 ? 0.29 : 0.81) * dread.lamps
   torchLevel += ((hidden ? 0 : torch ? 1 : film ? 0.55 : 0) - torchLevel) * Math.min(1, dt * 16)
   world.draw(time, dt, torchLevel * dread.beam, film, power, false)
-  if (film) sample(dt)
+  if (film) sample(dt, interference && !prefs.gentle)
   mix(dt, mode, p, speed, threat, n > 6, { ...dread, hidden: !!hidden })
 }
 function drive(dt, ending) {

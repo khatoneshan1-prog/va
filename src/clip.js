@@ -6,6 +6,9 @@ export function recording() {
   let frames = []
   let delay = null
   return {
+    get latest() {
+      return frames.at(-1)
+    },
     reset() {
       frames = []
       delay = null
@@ -38,15 +41,14 @@ export function recording() {
   }
 }
 
+export function isFrame(frame) {
+  return (
+    typeof frame === 'string' &&
+    frame.length < 512 * 1024 &&
+    /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(frame)
+  )
+}
+
 export function clipFrames(tape) {
-  if (!Array.isArray(tape)) return []
-  return tape
-    .slice(-capacity)
-    .filter(
-      (frame) =>
-        typeof frame === 'string' &&
-        frame.startsWith('data:image/jpeg;base64,') &&
-        frame.length > 23 &&
-        frame.length < 512 * 1024,
-    )
+  return Array.isArray(tape) ? tape.slice(-capacity).filter(isFrame) : []
 }

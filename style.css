@@ -989,3 +989,46 @@ html.portrait #hud:not([hidden]) ~ #sub {
   max-width: 82vw;
   bottom: 24%;
 }
+.prints {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  direction: ltr;
+}
+.prints .print {
+  max-width: 27%;
+  transform: rotate(-3deg);
+}
+article img.still {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(var(--vh) * 37);
+  border: 4px solid #282b2c;
+  filter: none;
+}
+.prints .still {
+  max-width: 68%;
+  height: auto;
+}
+.marks summary {
+  cursor: pointer;
+  color: #e1b08e;
+  padding: 6px;
+  font: 16px Georgia, Fa;
+}
+.tally {
+  display: block;
+  font: 28px/1.4 Georgia, serif;
+}
+@media (max-height: 430px) {
+  article:has(.still) {
+    padding: 8px 4%;
+  }
+  article:has(.still) p {
+    margin: 5px auto;
+  }
+  article img.still {
+    max-height: calc(var(--vh) * 31);
+  }
+}

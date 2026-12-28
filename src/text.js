@@ -133,6 +133,7 @@ key|Attic key|کلید زیرشیروانی
 letter|Mina’s letter|نامهٔ مینا
 letterText|Father called her the Witness. Make a promise on camera and she’ll hold you to it. I hid his last reel in the basement. This key opens the attic. Film the black glass there. Count each group of scratches from the left to get the screening room code. — Mina|پدر اسمش را گذاشته بود «شاهد». اگر جلوی دوربین قولی بدهی، نمی‌گذارد زیرش بزنی. آخرین فیلم پدر را در زیرزمین پنهان کردم. این کلیدِ زیرشیروانی است. از شیشهٔ سیاه آنجا فیلم بگیر. خط‌های هر دسته را از چپ به راست بشمار تا رمز اتاق نمایش را پیدا کنی. — مینا
 plate|Glass negative|نگاتیو شیشه‌ای
+transcribe|Trace the scratches|رونویسی خط‌ها
 plateText|Still frame from the attic. Count the scratches in each group, from left to right.|یک قاب از فیلم زیرشیروانی. خط‌های هر دسته را از چپ به راست بشمار.
 reel|The last reel|آخرین حلقهٔ فیلم
 reelText|Mina, in the last frame. “Father kept his word. So she kept him. Run this film through the camera you made your promise to. Look into the lens and take it back. The moment the door opens, run.”|مینا، در آخرین قاب. «پدر سر قولش ماند. شاهد هم او را پیش خودش نگه داشت. این فیلم را با همان دوربینی پخش کن که جلویش قول دادی. توی لنز نگاه کن و قولت را پس بگیر. تا در باز شد، فرار کن.»

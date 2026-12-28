@@ -23,14 +23,39 @@ jobs:
       - run: npm ci && npm run build && git diff --exit-code --stat -- game.js sw.js && npm test
       - name: Assemble browser and single-file test builds
         run: |
-          mkdir -p ../scratch/v6 build-preview/site
+          mkdir -p ../scratch build-preview/site
           cp -r index.html game.js style.css sw.js game.webmanifest assets build-preview/site/
           node standalone.mjs build-preview/Abandoned-Villa-Preview.html
-          node tests/playthrough.mjs
       - name: Compile isolated Android preview and verify its embedded game
         run: |
           bash android/preview.sh
           cp Abandoned-Villa-Preview.apk build-preview/
+          (cd build-preview && sha256sum Abandoned* > SHA256SUMS)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: villa-web-test-${{ github.sha }}
+          path: build-preview/
+          retention-days: 7
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [story, escape, dialogue, offline, standalone, touch]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          npm ci
+          npm run build
+          mkdir -p ../scratch build-preview
+          node tests/playthrough.mjs
+          node standalone.mjs build-preview/Abandoned-Villa-Preview.html
       - name: Install Chromium and Playwright
         run: |
           python3 -m venv "$RUNNER_TEMP/qa"
@@ -38,25 +63,27 @@ jobs:
           echo "$RUNNER_TEMP/qa/bin" >> "$GITHUB_PATH"
           echo "CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
           google-chrome --version
-      - name: Check both escapes, camera, hiding, touch and offline resume
+      - name: Run ${{ matrix.suite }} in Chrome
         run: |
           set -e
           python3 -m http.server 3178 --bind 127.0.0.1 > ../scratch/server.log 2>&1 &
           trap 'kill "$!"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3178/ -o /dev/null
-          python3 -u tests/escape.py
-          python3 -u tests/dialogue.py
-          python3 -u tests/story.py --high --shots
-          python3 -u tests/offline.py http://127.0.0.1:3178/ --shots
-          python3 -u tests/standalone.py
-          VILLA_BROWSER=chromium python3 -u tests/webkit.py
-          mkdir -p build-preview/screens
-          find ../scratch -name '*.jpg' -exec cp {} build-preview/screens/ \;
-          (cd build-preview && sha256sum Abandoned* > SHA256SUMS)
-      - uses: actions/upload-artifact@v5
+          case "${{ matrix.suite }}" in
+            story) python3 -u tests/story.py --high --shots ;;
+            escape) python3 -u tests/escape.py ;;
+            dialogue) python3 -u tests/dialogue.py ;;
+            offline) python3 -u tests/offline.py http://127.0.0.1:3178/ --shots ;;
+            standalone) python3 -u tests/standalone.py ;;
+            touch) VILLA_BROWSER=chromium python3 -u tests/webkit.py ;;
+            *) exit 2 ;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@v5
         with:
-          name: villa-web-test-${{ github.sha }}
-          path: build-preview/
+          name: villa-${{ matrix.suite }}-frames-${{ github.sha }}
+          path: ../scratch/**/*.jpg
+          if-no-files-found: ignore
           retention-days: 7
   webkit:
     runs-on: ubuntu-24.04

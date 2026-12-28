@@ -6,7 +6,8 @@ export function surfaceAt({ x, y, z }) {
     if (Math.abs(x) > 2.12) return Math.abs(x) < 3.3 ? 'soil' : 'grass'
     return (z > 13.4 && z < 14.9) || (z > 18.6 && z < 19.7) ? 'wet' : 'stone'
   }
-  if (Math.abs(x) > 3.4 && z > -3 && z < 2 && y < 6.9) return z < -0.6 && x < 0 ? 'wet' : 'stone'
+  if (Math.abs(x) > 3.4 && z > -3 && z < 2 && y < 6.9) return z < -0.6 && x < 0 ? 'wet' : 'tiles'
+  if (x > 3.4 && z <= -3 && Math.abs(y) < 0.1) return 'tiles'
   return 'wood'
 }
 export function stride(speed) {

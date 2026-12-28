@@ -1,0 +1,87 @@
+import { $, prefs, tr } from './ui.js'
+import { murmur } from './audio.js'
+
+// Keep the layout of the complete sentence while revealing it. Clipping the
+// rendered text preserves Arabic joining forms, punctuation and line breaks.
+export function subtitles(onNext) {
+  const label = $('sub'),
+    speaker = $('speaker'),
+    words = $('speech'),
+    hint = $('nextLine')
+  let line = '',
+    since = 0,
+    duration = 0,
+    stop,
+    done = false
+  function reveal(value) {
+    done = value >= 1
+    const gap = (1 - value) * 100 + '%'
+    words.style.clipPath = done
+      ? 'none'
+      : prefs.lang
+        ? 'inset(0 0 0 ' + gap + ')'
+        : 'inset(0 ' + gap + ' 0 0)'
+    hint.textContent = prefs.autoTalk ? '' : tr(done ? 'nextLine' : 'reveal')
+  }
+  function advance() {
+    if (label.hidden || !line) return
+    if (!done) {
+      reveal(1)
+      return
+    }
+    stop?.()
+    onNext()
+  }
+  label.onclick = advance
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (label.hidden || !['Enter', 'Space'].includes(e.code)) return
+      if (e.target?.closest?.('input,select')) return
+      e.stopImmediatePropagation()
+      e.preventDefault()
+      if (!e.repeat) advance()
+    },
+    true,
+  )
+  return {
+    clear() {
+      stop?.()
+      stop = null
+      line = ''
+      label.hidden = true
+    },
+    show(k, clock) {
+      if (!k || !prefs.subtitles) {
+        if (line) this.clear()
+        return
+      }
+      const id = k + ':' + prefs.lang
+      if (id !== line) {
+        stop?.()
+        line = id
+        since = clock
+        const [name, phrase] = tr(k).split(' — ')
+        speaker.textContent = phrase ? name : ''
+        words.textContent = phrase || name
+        label.setAttribute('aria-label', tr(k) + ' · ' + tr('nextLine'))
+        duration = prefs.gentle ? 0 : Math.min(1.6, words.textContent.length * 0.023)
+        stop = murmur(k, name)
+        done = false
+      }
+      label.hidden = false
+      if (!done) reveal(duration ? Math.min(1, (clock - since) / duration) : 1)
+      else hint.textContent = prefs.autoTalk ? '' : tr('nextLine')
+    },
+  }
+}
+export const scenes = { intro: [6, 4.5], ending: [4, 3.5], parting: [3, 3.4] }
+export function sceneStep(mode, t, dt, allowed, manual) {
+  if (!manual || !scenes[mode]) return t + dt
+  const [count, length] = scenes[mode]
+  const boundary = (allowed + 1) * length
+  if (allowed >= count) return Math.min(t + dt * 6, length * count + 0.01)
+  if (t < allowed * length) return Math.min(allowed * length, t + dt * 6)
+  // Hold before the exit fade so the last subtitle is always readable.
+  return Math.min(t + dt, boundary - (allowed === count - 1 ? 0.89 : 0.02))
+}

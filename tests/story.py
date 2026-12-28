@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys, os
 base=Path(__file__).resolve().parents[2]/'scratch'
-shots=base/'v6'
+shots=base/'v7'/'story'
 shots.mkdir(exist_ok=True,parents=True)
 high='--high' in sys.argv
 with sync_playwright() as pp:
@@ -13,7 +13,7 @@ with sync_playwright() as pp:
  page.on('console',lambda msg:errors.append(msg.text[:600]) if msg.type=='error' else None)
  page.route('**/game.js',lambda route:route.fulfill(path=base/'qa.js',content_type='application/javascript'))
  ev=page.evaluate
- page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:QUALITY}));'.replace('QUALITY','2' if high else '0'))
+ page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:QUALITY,autoTalk:true}));'.replace('QUALITY','2' if high else '0'))
  page.goto('http://127.0.0.1:3178')
  if '--shots' in sys.argv: page.screenshot(path=shots/'menu.jpg',quality=95,animations='disabled')
  page.click('#new')
@@ -35,7 +35,7 @@ with sync_playwright() as pp:
  ev('qa.simulate(23)')
  assert not ev('qa.pane')
  print(ev('qa.audio'))
- assert len(ev('qa.audio.decoded'))==16 and ev('qa.audio.state')=='running'
+ assert len(ev('qa.audio.decoded'))==len(list(Path('assets/sound').glob('*.mp3')))+1 and ev('qa.audio.state')=='running'
  click('#skip')
  check(0)
  ev('qa.pose(0,0,24.27,0,.19)');snap('gate')

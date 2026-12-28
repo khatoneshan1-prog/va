@@ -862,3 +862,153 @@ html.portrait #version {
   letter-spacing: 0.025em;
   font-size: 9px;
 }
+
+/* The small in-app landscape viewport can be under 300 CSS pixels tall.
+   Keep the same optical scale for Vazirmatn and the Latin condensed face. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+#hud #mission {
+  max-width: min(38vw, 365px);
+  width: fit-content;
+  left: max(2.2vw, env(safe-area-inset-left));
+  top: max(3vh, env(safe-area-inset-top));
+  padding: 3px 9px 5px;
+  pointer-events: none;
+  line-height: 1.26;
+  font-size: clamp(13px, min(3.55vh, 1.9vw), 19px);
+  background: linear-gradient(95deg, #06090acf, #06090a75 85%, transparent);
+}
+#hud #mission:lang(fa) {
+  font-size: clamp(11.5px, min(3.22vh, 1.67vw), 16px);
+  line-height: 1.55;
+  background: linear-gradient(-95deg, #06090ad9, #06090a88 85%, transparent);
+}
+#mission #chapter {
+  display: block;
+  font-size: 0.74em;
+  font-weight: 500;
+  line-height: 1.32;
+}
+#mission #task {
+  margin-top: 1px;
+}
+#hud #prompt {
+  font-size: clamp(13px, 3.4vh, 18px);
+  padding: 3px 9px;
+  max-width: 42vw;
+  border: 0;
+  border-bottom: 1px solid #d5b38cb0;
+  background: #040606ba;
+}
+#hud #prompt:lang(fa) {
+  font-size: clamp(11.5px, 3.1vh, 16px);
+}
+#hud #joystick {
+  width: clamp(82px, min(23vh, 13.2vw), 128px);
+  bottom: max(7%, env(safe-area-inset-bottom));
+  box-shadow:
+    inset 0 0 0 3px #0001,
+    inset 0 0 0 4px #fff2;
+}
+#hud #controls {
+  --b: clamp(40px, min(10.2vh, 5.9vw), 61px);
+  gap: clamp(6px, 1vw, 12px);
+  bottom: max(6%, env(safe-area-inset-bottom));
+  right: max(3.6%, calc(env(safe-area-inset-right) + 10px));
+}
+#hud #controls button {
+  border-color: #e4dcc94a;
+  background-color: #080c104d;
+  color: #eeeae2d4;
+}
+#hud #controls button.on {
+  outline: 0;
+  box-shadow: inset 0 0 0 1px #e6ba8299;
+  background: #833f3087;
+}
+#hud #top {
+  gap: 7px;
+  top: max(3vh, env(safe-area-inset-top));
+}
+#hud #top button {
+  width: clamp(36px, 8.7vh, 46px);
+}
+#hud #cross {
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+}
+#sub,
+#sub:lang(fa) {
+  pointer-events: auto;
+  color: #f1ede4;
+  white-space: normal;
+  font:
+    clamp(16px, min(3.85vh, 2.4vw), 23px)/1.31 Cond,
+    Fa;
+  line-height: 1.37;
+  text-align: start;
+  width: max-content;
+  max-width: min(71vw, 680px);
+  bottom: max(6vh, env(safe-area-inset-bottom));
+  padding: 6px 14px 7px;
+  border: 0;
+  border-inline-start: 2px solid #c39364;
+  background: linear-gradient(105deg, #06090cf5, #070908cc);
+  text-transform: none;
+  letter-spacing: normal;
+}
+#sub:lang(fa) {
+  font: clamp(13px, min(3.25vh, 1.85vw), 18px)/1.62 Fa;
+}
+#sub #speaker,
+#sub #nextLine {
+  font:
+    500 0.69em Mono,
+    Fa;
+  color: #e3b481;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+#sub #nextLine {
+  float: inline-end;
+  margin-inline-start: 10px;
+  margin-top: 3px;
+  color: #d9cdb6;
+}
+#sub #speech {
+  display: block;
+}
+#sub:lang(fa) #speaker,
+#sub:lang(fa) #nextLine {
+  font: 500 0.81em Fa;
+  letter-spacing: normal;
+}
+#hud:not([hidden]) ~ #sub {
+  left: 47%;
+  bottom: max(2.2vh, env(safe-area-inset-bottom));
+  max-width: min(43%, 500px);
+  font-size: clamp(13px, 3.3vh, 17px);
+}
+#hud:not([hidden]) ~ #sub:lang(fa) {
+  font-size: clamp(11.5px, 3vh, 15px);
+}
+#hud:not([hidden]) ~ #sub #speaker {
+  display: inline;
+}
+#hud:not([hidden]) ~ #sub #speech {
+  display: inline;
+}
+#hud:not([hidden]) ~ #sub #nextLine {
+  display: block;
+}
+html.portrait #hud #mission {
+  max-width: 59vw;
+}
+html.portrait #hud:not([hidden]) ~ #sub {
+  left: 50%;
+  max-width: 82vw;
+  bottom: 24%;
+}

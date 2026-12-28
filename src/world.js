@@ -170,6 +170,7 @@ export function villa(scene) {
       door(l, 0, 9, 2, 0, 'entry')
     } else wall(l, 0, 9, 22.8, 0.25, M, false)
     if (l === 0 || l === 1) {
+      if (l === 0) b(geo, 7.4, 0.011, -6, 7.78, 0.022, 5.85, [0xadaba3, 4], 0, 3.2)
       for (let i of [-1, 1]) {
         let last = -9
         for (let Z of [-6, -0.5, 5.5]) {

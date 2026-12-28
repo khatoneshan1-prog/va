@@ -2,6 +2,7 @@ import { prefs } from './ui.js'
 import { surfaceAt } from './surfaces.js'
 // Start offsets in seconds. Clips are cut slightly before the heel transient.
 const feet = {
+  tiles: [0.61, 1.67, 2.77, 3.8, 4.87, 5.84],
   wood: [0.986, 2.695, 4.963],
   stone: [0.154, 2.127, 3.151, 4.32],
   soil: [0.21, 0.927, 1.7, 2.59, 3.52, 4.39, 5.37],
@@ -20,6 +21,15 @@ export const library = [
   'pulse',
   'membrane',
   'rattle',
+  'fear',
+  'rift',
+  'motor7',
+  'lockjaw',
+  'current',
+  'knuckles',
+  'latch',
+  'whisper',
+  'timber',
 ]
 let ctx,
   master,
@@ -34,6 +44,7 @@ let ctx,
   rain,
   breath,
   hunt,
+  chase,
   scoreBus,
   ready
 let score = 0,
@@ -105,6 +116,7 @@ export function audioStart() {
     rain = gain(exterior)
     breath = gain(fx)
     hunt = gain(music)
+    chase = gain(music)
     scoreBus = gain(music, 1)
     wind = gain(exterior)
     motor = gain(exterior)
@@ -116,13 +128,6 @@ export function audioStart() {
     low.frequency.value = 860
     low.connect(wind)
     loop('noise', low)
-    for (let hz of [41, 82.4, 124.1, 164]) {
-      let osc = ctx.createOscillator()
-      osc.frequency.value = hz
-      osc.type = 'triangle'
-      osc.connect(gain(motor, 40 / hz))
-      osc.start()
-    }
     ready = Promise.all(
       library.map(async (name) => {
         try {
@@ -130,7 +135,7 @@ export function audioStart() {
           if (!response.ok) throw Error('Missing audio')
           let b = (buffers[name] = await ctx.decodeAudioData(await response.arrayBuffer()))
           // Avoid clicks at the loop point even when the stream is decoded with padding.
-          if (['house', 'breath', 'night', 'pulse'].includes(name)) {
+          if (['house', 'breath', 'night', 'pulse', 'lockjaw', 'motor7'].includes(name)) {
             for (let c = 0; c < b.numberOfChannels; c++) {
               let d = b.getChannelData(c),
                 len = Math.floor(0.11 * b.sampleRate)
@@ -139,7 +144,12 @@ export function audioStart() {
                 d[d.length - 1 - i] *= i / len
               }
             }
-            loop(name, { house: ambient, night: rain, breath, pulse: hunt }[name])
+            loop(
+              name,
+              { house: ambient, night: rain, breath, pulse: hunt, lockjaw: chase, motor7: motor }[
+                name
+              ],
+            )
           }
         } catch (e) {
           console.warn('Audio unavailable', name, e)
@@ -151,6 +161,26 @@ export function audioStart() {
     console.warn('Web Audio unavailable', e)
   }
 }
+let listener, plan
+export function audioLayout(layout) {
+  plan = layout
+}
+export function murmur(k, voice) {
+  if (!ctx) return
+  const fear = /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film/.test(k)
+  const eerie = voice === 'The Witness' || voice === 'شاهد'
+  const arman = voice === 'Arman' || voice === 'آرمان'
+  let channel = gain(fx, 1)
+  let shade = ctx.createBiquadFilter()
+  shade.type = 'lowpass'
+  shade.frequency.value = eerie ? 2800 : fear ? 1700 : 870
+  shade.connect(channel)
+  let speed = (arman ? 0.79 : 1.04) * rand(0.91, 1.08)
+  if (eerie) clip('whisper', shade, 0.57, 6.8, 2.27, 0.83)
+  else if (fear) clip('fear', shade, 0.36, arman ? 1.87 : 0.93, 1.29, speed)
+  else clip('breath', shade, 0.14, rand(0.3, 4), 1.24, speed)
+  return () => fade(channel, 0, 0.03)
+}
 function spatial(pos) {
   if (!pos || !ctx.createPanner) return exterior
   let p = ctx.createPanner()
@@ -158,7 +188,18 @@ function spatial(pos) {
   p.refDistance = 1.65
   p.rolloffFactor = 0.88
   p.setPosition(pos.x, pos.y + (pos.ear || 0), pos.z)
-  p.connect(exterior)
+  const same = listener && Math.abs(listener.y - pos.y) < 2.9
+  if (
+    listener &&
+    plan &&
+    Math.hypot(listener.x - pos.x, listener.z - pos.z) > 2.05 &&
+    (!same || !plan.see(listener, { x: pos.x, y: listener.y, z: pos.z }, pos.block))
+  ) {
+    let wall = ctx.createBiquadFilter()
+    wall.frequency.value = same ? 970 : 540
+    p.connect(wall)
+    wall.connect(gain(exterior, same ? 0.56 : 0.35))
+  } else p.connect(exterior)
   return p
 }
 function clip(name, to, volume, start = 0, len = 99, rate = 1, delay = 0) {
@@ -211,13 +252,14 @@ export function footstep(pos, who = 'player', speed = 2.7) {
   clip(
     k,
     to,
-    level * { wood: 0.48, grass: 2.1, stone: 2.6, gravel: 0.73, wet: 1, soil: 6.3 }[k],
+    level * { tiles: 0.78, wood: 0.48, grass: 2.1, stone: 2.6, gravel: 0.73, wet: 1, soil: 6.3 }[k],
     offset[i],
     k === 'wood' ? 0.96 : 0.56,
     rate,
   )
   impact(to, who === 'foe' ? 78 : rand(106, 141), level * (who === 'foe' ? 0.44 : 0.077), 0.146)
-  if (k === 'wood' && Math.random() < 0.34) clip('wood', to, 0.62, 5.26, 1.27, rand(0.65, 1.11), 0.097)
+  if (k === 'wood' && Math.random() < 0.54)
+    clip('timber', to, 0.48, Math.random() < 0.55 ? 0.74 : 6.62, 1.08, rand(0.61, 1.03), 0.048)
 }
 // The little brass bird plays a five-note phrase. The sixth note comes from behind the listener.
 export function chime(pos, note) {
@@ -257,7 +299,7 @@ export function sound(k, pos) {
       }
       break
     case 'hiss':
-      clip('ghost', to, 0.84, 0, 3.3, r)
+      clip('whisper', to, 0.76, Math.random() < 0.5 ? 0.24 : 6.79, 2.8, r)
       break
     case 'ghost':
       clip('ghost', to, 0.79, 3.2, 4.2, r)
@@ -266,21 +308,20 @@ export function sound(k, pos) {
       clip('rattle', to, 1.07, 0.11, 3.83, r)
       break
     case 'scream':
-      clip('rattle', to, 1.15, 4.27, 4, r)
+      clip('rift', to, 0.89, 4.83, 3.9, r)
       break
     case 'inhale':
       clip('breath', to, 0.82, rand(0.12, 3), 2.1, 0.71)
       break
     case 'knock':
-      for (let delay of [0, 0.31, 0.93]) {
-        clip('wood', to, 0.75, 0.99, 0.49, 0.79, delay)
-        impact(to, 134, 0.32, 0.26, delay)
-      }
+      clip('knuckles', to, 1.13, 0.185, 1.61, r)
+      clip('knuckles', to, 0.76, 4.64, 1.31, r * 0.91, rand(1.94, 3.3))
       break
     case 'door':
     case 'hinge':
     case 'creep':
-      if (k !== 'creep') clip('hinge', to, 0.75, 0.24, 0.68, r)
+      if (k !== 'creep') clip('latch', to, 0.48, 0.26, 0.49, r)
+      clip('hinge', to, 0.54, 0.24, 1.04, r, 0.17)
       clip('wood', to, 1.2, 5.22, 1.46, k === 'creep' ? 0.45 : r, 0.135)
       clip('iron', to, 0.39, 0.2, 1.03, k === 'creep' ? 0.43 : 0.77, 0.08)
       break
@@ -289,16 +330,27 @@ export function sound(k, pos) {
       clip('iron', to, 0.61, 0.19, 1.1, 0.69, 0.19)
       break
     case 'locked':
-      clip('iron', to, 0.54, 1.62, 0.65, r)
+      clip('latch', to, 0.9, 0.8, 0.59, r)
       impact(to, 166, 0.18, 0.11)
       break
     case 'latch':
     case 'slam': {
+      clip(
+        'latch',
+        to,
+        k === 'slam' ? 1 : 0.48,
+        k === 'slam' ? 4.43 : 3.43,
+        k === 'slam' ? 1.54 : 0.45,
+        r,
+      )
       let metal = ['vault', 'gate'].includes(pos?.id)
       clip(metal ? 'iron' : 'hinge', to, k === 'slam' ? 1 : 0.45, metal ? 4.38 : 5.42, 1.85, r)
       impact(to, 117, k === 'slam' ? 0.44 : 0.18, 0.42, 0.1)
       break
     }
+    case 'breaker':
+      clip('current', to, 0.94, 0.13, 2.9, 1)
+      break
     case 'static':
       clip('noise', to, 0.078, 0, 0.32)
       break
@@ -319,6 +371,7 @@ export function mix(
   let on = ['intro', 'ending', 'play', 'parting', 'attack'].includes(mode),
     drive = mode === 'intro' || mode === 'ending'
   if (p) {
+    listener = p
     ctx.listener.setPosition(p.x, p.y + 1.5, p.z)
     ctx.listener.setOrientation(Math.sin(p.yaw), 0, -Math.cos(p.yaw), 0, 1, 0)
   }
@@ -329,10 +382,11 @@ export function mix(
   filter.frequency.setTargetAtTime(hidden ? 620 : drive ? 2800 : 17400, ctx.currentTime, 0.12)
   fade(wind, drive ? 0.14 : outside ? 0.054 : 0.014)
   fade(rain, drive ? 0.68 : outside ? 1.62 : 0.125)
-  fade(motor, drive ? 0.088 : 0)
+  fade(motor, drive ? 0.74 : 0)
   fade(ambient, !drive && !threat ? 1.3 : 0)
   fade(breath, active ? (hidden ? 0.31 : speed > 3.7 ? 0.54 : threat ? 0.52 : stress * 0.15) : 0)
-  fade(hunt, active && threat ? 0.47 : 0, 0.38)
+  fade(hunt, active && threat ? 0.23 : 0, 0.38)
+  fade(chase, active && threat ? 0.48 : 0, 0.51)
   fade(scoreBus, active && !threat ? 0.39 : 0, 0.24)
   if (!active) return
   score -= dt

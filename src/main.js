@@ -1,3 +1,5 @@
+import { subtitles, sceneStep, scenes } from './dialogue.js'
+import { audioLayout } from './audio.js'
 import { setDoor, tickDoor, restoreDoor, reachDoor, panelDistance, doorHit } from './doors.js'
 import { gait } from './surfaces.js'
 import { haunting } from './haunting.js'
@@ -48,17 +50,33 @@ let run = false,
   hidden = null,
   current = null,
   capture = 0
+let lineBegan = 0
 let line = '',
   until = 0,
   message = '',
   expires = 0,
   elapsed = 0,
   spook = 0
+let allowed = 0
+const manual = () => prefs.subtitles && !prefs.autoTalk
+const talk = subtitles(() => {
+  if (scenes[mode]) {
+    let [count, duration] = scenes[mode]
+    const visible = Math.floor(sceneTime / duration)
+    if (visible >= allowed && allowed < count) allowed++
+  } else if (playing()) {
+    until = 0
+    line = ''
+    talk.clear()
+  }
+})
 let loading = false,
   started = false
 const playing = () => mode === 'play'
 const show = (id, on) => ($(id).hidden = !on)
 function change(next) {
+  talk.clear()
+  allowed = 0
   mode = next
   input.reset()
   if (['menu', 'panel', 'loading'].includes(next)) mix(0, next, p, 0, false, false)
@@ -89,25 +107,15 @@ function notify(k, duration = 2.7) {
 }
 function say(k, duration = 4.2) {
   line = k
-  until = time + duration
+  lineBegan = time
+  until = manual() ? Infinity : time + duration
 }
 function exchange(...keys) {
   subtitleQueue = keys.slice(1).map((k) => [k, k === 'portraitReply' ? 1.65 : 3.75])
   say(keys[0], 3.9)
 }
 function subtitle(k) {
-  show('sub', !!k && prefs.subtitles)
-  if (!k || $('sub').dataset.line === tr(k)) return
-  const label = $('sub')
-  label.dataset.line = tr(k)
-  const [speaker, words] = tr(k).split(' — ')
-  label.textContent = ''
-  if (words) {
-    const tag = document.createElement('b')
-    tag.textContent = speaker
-    label.append(tag)
-  }
-  label.append(document.createTextNode(words || speaker))
+  talk.show(k, time)
 }
 function menu() {
   change('menu')
@@ -116,6 +124,7 @@ function openSettings(back, onlyLang = false) {
   settings(back, onlyLang, () => {
     audioSettings()
     if (p) updateHUD()
+    if (line && until > time) until = manual() ? Infinity : time + 4.2
   })
 }
 function credits(end = false) {
@@ -305,6 +314,7 @@ async function start(continuing = false) {
       let { layout } = world
       for (let d of layout.doors) d.defaultOpen = d.open
       layout.add(0, -1.88, 25.61, 2.18, 4.52, 'tall')
+      audioLayout(layout)
       ai = hunter(world)
       haunt = haunting(world)
     }
@@ -505,7 +515,7 @@ function use() {
     if (n === 3) {
       state.items = state.items.filter((k) => k !== 'fuse')
       progress(4)
-      sound('static')
+      sound('breaker', a)
       exchange('chat2', 'stepsReply', 'stepsEnd')
     } else notify(n < 3 ? 'needFuse' : 'on')
   } else if (id === 'salon' || id === 'dining') {
@@ -777,7 +787,9 @@ function play(dt) {
   updateObjects(dt)
   if (time >= until && subtitleQueue.length) say(...subtitleQueue.shift())
   friend.speaking =
-    time < until && /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
+    time < until &&
+    time - lineBegan < 2.8 &&
+    /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
     let active = film && floorOf(p) === 0 && p.z < -3 && Math.hypot(p.x + 1.35, p.z + 3) < 4
@@ -888,7 +900,7 @@ function frame(now) {
   last = now
   if (!started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt
-  sceneTime += dt
+  sceneTime = sceneStep(mode, sceneTime, dt, allowed, manual())
   if (playing()) {
     play(dt)
     return
@@ -901,11 +913,11 @@ function frame(now) {
   if (mode === 'parting') {
     friend.speaking = sceneTime < 3.4 || sceneTime > 6.8
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
-    if (sceneTime > 10.2) {
+    if (sceneTime >= 10.2) {
       depart()
       return
     }
-    if (sceneTime > 5.5) {
+    if (sceneTime > 5.5 && (!manual() || allowed >= 2)) {
       setDoor(
         world.layout.doors.find((d) => d.id === 'entry'),
         true,

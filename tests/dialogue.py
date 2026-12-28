@@ -1,0 +1,32 @@
+"""Run production mobile Chrome. Hold a line past the old timer, then advance by touch."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+base=Path(__file__).resolve().parents[2]/'scratch'/'v7'/'story'
+base.mkdir(exist_ok=True,parents=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ for locale,w,h in [('fa-IR',736,298),('en-US',844,390)]:
+  p=b.new_page(is_mobile=True,has_touch=True,locale=locale,viewport=dict(width=w,height=h),service_workers='block')
+  errors=[]
+  p.on('pageerror',lambda e: errors.append(str(e)))
+  p.on('console',lambda m:errors.append(m.text[:360]) if m.type=='error' else None)
+  p.set_default_timeout(70000)
+  p.goto('http://127.0.0.1:3178')
+  p.tap('#new');p.wait_for_selector('#speech')
+  first=p.inner_text('#speech')
+  p.wait_for_timeout(6100)
+  assert p.inner_text('#speech')==first
+  p.screenshot(path=base/(locale+'-sub.jpg'))
+  for j in range(6):
+   before=p.inner_text('#speech')
+   print(locale,j,before,flush=True)
+   p.wait_for_function("getComputedStyle(document.getElementById('speech')).clipPath==='none'")
+   p.tap('#sub')
+   p.wait_for_function("text=>document.getElementById('speech').textContent!==text||!document.getElementById('hud').hidden",arg=before)
+  p.wait_for_selector('#hud')
+  p.screenshot(path=base/(locale+'-walk.jpg'))
+  assert p.locator('#mission').bounding_box()['height']/h<.21
+  assert not errors,errors
+  p.close()
+ b.close()

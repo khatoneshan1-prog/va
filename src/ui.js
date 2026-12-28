@@ -56,6 +56,7 @@ const defaults = {
   quality: 1,
   sensitivity: 50,
   subtitles: true,
+  autoTalk: false,
   gentle: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   mute: false,
 }
@@ -73,7 +74,8 @@ export function translate() {
   document.documentElement.lang = prefs.lang ? 'fa' : 'en'
   for (let el of document.querySelectorAll('[data-icon],[data-t]')) {
     let { icon: name, t } = el.dataset
-    el.innerHTML = (name ? icon(name === 'sound' && prefs.mute ? 'mute' : name) : '') + (t ? tr(t) : '')
+    el.innerHTML =
+      (name ? icon(name === 'sound' && prefs.mute ? 'mute' : name) : '') + (t ? tr(t) : '')
     if (name) el.setAttribute('aria-label', tr(t || name))
   }
   $('logo').innerHTML = prefs.lang ? 'ویلای<br>متروکه' : 'Abandoned<span>Villa</span>'
@@ -144,10 +146,15 @@ export function settings(back, onlyLang, change) {
     'fx',
     'language',
     'subtitles',
+    'autoTalk',
     'gentle',
   ]) {
     let select =
-      key === 'language' ? ['English', 'فارسی'] : key === 'quality' ? ['low', 'medium', 'high'] : null
+      key === 'language'
+        ? ['English', 'فارسی']
+        : key === 'quality'
+          ? ['low', 'medium', 'high']
+          : null
     let value = key === 'language' ? prefs.lang : prefs[key]
     html +=
       '<label>' +
@@ -167,14 +174,24 @@ export function settings(back, onlyLang, change) {
             )
             .join('') +
           '</select>'
-        : key === 'subtitles' || key === 'gentle'
+        : typeof value === 'boolean'
           ? '<input type="checkbox" ' + (value ? 'checked' : '') + '>'
           : '<input type="range" min="0" max="100" value="' + value + '">') +
       '</label>'
   }
   dialog('settings', html, [['back', back]])
   Array.from($('panel').querySelectorAll('input,select')).forEach((el, i) => {
-    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles', 'gentle'][i]
+    let key = [
+      'quality',
+      'sensitivity',
+      'volume',
+      'music',
+      'fx',
+      'lang',
+      'subtitles',
+      'autoTalk',
+      'gentle',
+    ][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)
       apply()

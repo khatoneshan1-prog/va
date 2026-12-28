@@ -32,6 +32,9 @@ volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
 gentle|Reduce flashing and camera shake|کاهش سوسوی نور و لرزش دوربین
+nextLine|Continue  ›|ادامه  ‹
+reveal|Show full line|نمایش کامل
+autoTalk|Advance dialogue automatically|ادامهٔ خودکار گفت‌وگو
 subtitles|Subtitles|زیرنویس
 bag|Field journal|دفتر یادداشت
 sprint|Sprint|دویدن
@@ -65,9 +68,9 @@ ch4|IV    The villa’s secret|۴    راز ویلا
 ch5|V    Midnight|۵    نیمه‌شب
 obj0|Open the iron gate.|درِ آهنی حیاط را باز کن.
 obj1|Go up the path and open the front door.|مسیر سنگی را دنبال کن و درِ ویلا را باز کن.
-obj2|Find a fuse in the kitchen drawer at the back right.|کشوی آشپزخانه را بگرد. آخر راهرو، سمت راست.
+obj2|Back right kitchen · Check the drawer.|کشوی آشپزخانه، آخر راهرو سمت راست
 obj3|Take the right stairs down. Fit the fuse on the back wall.|از پله‌های سمت راست پایین برو. جعبه‌فیوز روی دیوار پشتی است.
-obj4|Set up the camera in the lounge or dining room.|دوربین را در پذیرایی یا ناهارخوری کار بگذار.
+obj4|Set up the camera in the lounge or dining room.|دوربین را در پذیرایی یا ناهارخوری بگذار.
 obj5|Film the family portrait behind the main stairs.|از عکس خانوادگی پشت راه‌پلهٔ اصلی فیلم بگیر.
 obj6|Meet Arman at the front door.|دم درِ ورودی پیش آرمان برو.
 obj7|Upstairs, search the drawer in the front left bedroom.|برو طبقهٔ بالا. کشوی اتاق جلویی سمت چپ را بگرد.

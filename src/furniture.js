@@ -1,3 +1,4 @@
+import { washstand, faucet, linens } from './fixtures.js'
 import { gramophone } from './music-room.js'
 import { mountDrawer } from './drawers.js'
 import { upholstery } from './models.js'
@@ -85,11 +86,6 @@ function vase(p, x, y, z) {
       0.007,
       oak,
     )
-}
-function faucet(p, x, y, z) {
-  rod(p, [x, y, z], [x, y + 0.21, z], 0.022, iron)
-  rod(p, [x, y + 0.21, z], [x, y + 0.21, z + 0.18], 0.021, iron)
-  for (let i of [-1, 1]) c(p, x + i * 0.14, y + 0.05, z, 0.043, 0.1, gold)
 }
 export function cameraModel(p, x, y, z) {
   let q = group(p, x, y, z)
@@ -369,10 +365,9 @@ export function furnish(world) {
     seat.scale.set(0.94, 1.21, 0.64)
     seat.rotation.x = pi / 2
     c(p, 0.186, 1.116, -0.305, 0.035, 0.038, iron)
-    p = place(-7.72, -2.51, 1.16, 0.71)
-    c(p, 0, 0.48, 0, 0.15, 0.94, white, 0.21)
-    o(p, 0, 0.93, 0, 0.61, 0.163, 0.363, cream)
-    faucet(p, 0, 1.01, -0.29)
+    p = place(-7.72, -2.51, 1.198, 0.727)
+    washstand(p)
+    linens(geo, layout, l)
     o(p, 0, 1.88, -0.31, 0.54, 0.68, 0.046, gold)
     o(p, 0, 1.88, -0.26, 0.48, 0.61, 0.032, glass)
   }

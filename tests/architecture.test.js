@@ -104,3 +104,15 @@ test('Passenger can see the attic lamp throughout the last glance before it goes
     assert.ok(!hit.length || hit[0].point.distanceTo(centre) < 0.15)
   }
 })
+test('Hall lights are above head height and bathroom fixtures have physical bounds', () => {
+  for (const y of [0, H]) {
+    assert.ok(w.layout.hit(-5.08, 1.63, y, 0.02))
+    assert.ok(w.layout.hit(-7.23, 1.79, y, 0.02))
+    for (const x of [-0.59, 0, 0.59]) {
+      const hits = new Raycaster(origin(x, y + 0.11, 5.5), up, 0, 3.44)
+        .intersectObjects(w.geo.children)
+      assert.ok(hits.some((h) => h.point.y <= y + 2.84))
+      assert.ok(hits.every((h) => h.point.y > y + 2.18))
+    }
+  }
+})

@@ -1,3 +1,4 @@
+import { chandelier } from './fixtures.js'
 import {
   box as b,
   orb as o,
@@ -151,25 +152,7 @@ export function details(w) {
           rand() > 0.5 ? oak : cream,
         ).rotation.y = rand() * pi
     }
-    candles(-7.45, y + 0.82, -2.28, 3)
-    // Chained ceiling chandelier above the entry rug.
-    let hub = group(geo, 0, y + 2.735, 5.5)
-    c(hub, 0, 0.342, 0, 0.031, 0.78, iron)
-    for (let i = 0; i < 8; i++) {
-      let t = turn(i, 8),
-        x = 0.601 * Math.cos(t),
-        z = 0.601 * Math.sin(t)
-      rod(hub, [0, -0.27, 0], [x, -0.15, z], 0.024, gold)
-      rod(hub, [0, 0.38, 0], [x, -0.15, z], 0.014, iron)
-      c(hub, x, -0.045, z, 0.046, 0.183, cream)
-      c(hub, x, -0.148, z, 0.093, 0.072, gold, 0.034)
-      o(hub, x, 0.092, z, 0.027, 0.059, 0.027, [0xffb456, -1, -1.32])
-      o(hub, x, -0.242, z, 0.019, 0.089, 0.019, glass)
-    }
-    ring(hub, 0, -0.14, 0, 0.6, 0.025, iron).rotation.x = pi / 2
-  }
-  function turn(i, n) {
-    return (i * 2 * pi) / n
+    chandelier(geo, y)
   }
   portrait(-11.209, 2, 5.42, pi / 2, 2.71, 1.63, 18, 0.04)
   portrait(6.96, 1.97, 2.14, 0, 1.43, 1.61, 19, -0.037)
@@ -178,7 +161,7 @@ export function details(w) {
   portrait(-5.42, 5.48, -8.78, 0, 1.03, 1.29, 19, 0.07)
   portrait(10.39, 5.26, -3.16, pi, 1.27, 1.19, 18, 0.19)
   candles(-7.66, 0.86, -6.8, 3)
-  candles(6.88, 1.07, -4.51, 2)
+  candles(7.435, 1.07, -4.756, 2)
   stand(-5.51, 4.91, 2.69, 0.06)
   stand(-7.88, 1.08, -7.07, 0.21)
   stand(7.82, 1.29, -4.69, 0.08)

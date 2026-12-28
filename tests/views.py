@@ -32,6 +32,13 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'fixtures' in sys.argv:
+  view('basin',[-7.18,1.49,-1.135],[-7.72,1.24,-2.538],.77,.53)
+  view('towels',[-8.28,5.24,-1.254],[-6.55,4.81,1.796],.63,.52)
+  view('washroom',[-4.262,5.18,.177],[-8.54,5.09,-.483],.59,.48)
+  view('chandelier',[.69,1.62,6.97],[0,2.763,5.5],.48,.82)
+  view('landing-lamp',[.55,5.19,7.6],[0,6.12,5.2],.8,.25)
+  view('foyer-lit',[.04,1.654,7.796],[-.348,1.98,.173],.79,.72)
  if 'parlour' in sys.argv:
   ev('qa.stageSet(7);qa.aim("gramophone",9.49,3.6,-7.067);qa.use();qa.play(.05)')
   assert ev('w.recordPlayer.playing')

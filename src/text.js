@@ -96,6 +96,9 @@ cabinet|Open cabinet|باز کردن کابینت
 rule|A loose page|برگ جداشده
 ruleText|Mother kept the wardrobe doors oiled. When the Witness came looking, we put out the lamp and slipped inside. If she saw where we hid, even the strongest lock could not keep her out.|مادر همیشه لولای در کمدها را روغن می‌زد. وقتی شاهد به دنبالمان می‌آمد چراغ را خاموش می‌کردیم و آرام توی کمد می‌رفتیم. اگر می‌دید کجا پنهان شدیم، محکم‌ترین قفل هم مانعش نمی‌شد.
 drawer|Open drawer|باز کردن کشو
+takeFuse|Take fuse|برداشتن فیوز
+takeKey|Take key and letter|برداشتن کلید و نامه
+drawerSpace|Step back to open fully|برای باز شدن کشو کمی عقب برو
 push|Push drawer in|بستن کشو
 wardrobe|Hide in wardrobe|پنهان شدن داخل کمد
 bed|Hide under bed|پنهان شدن زیر تخت

@@ -49,7 +49,12 @@ with sync_playwright() as pp:
   separation=ev('qa.lighting.emitter.value.distanceTo(qa.world.camera.position)')
   assert .2<separation<.235 and ev('qa.lighting.mist.value && qa.lighting.shade.value')
  aim('drawer',7.45,0,-3.69,'fuse');snap('fuse')
+ click('#use');check(2);ev('qa.settle()')
+ assert ev('qa.target')=='drawer' and 'Step back' in ev("document.querySelector('#prompt').innerText")
+ ev('qa.pose(7.45,0,-3.39,0,-.99);qa.settle()');snap('ceramic')
+ assert ev("document.querySelector('#prompt').innerText")=='Take fuse'
  click('#use');check(3)
+ ev('qa.play(.018)');snap('collected')
  act('breaker',2.5,-3.6,-7.2)
  check(4)
  ev('qa.pose(-7.72,0,-.8,0,.108);qa.advanceCue(1.37)')
@@ -126,7 +131,9 @@ with sync_playwright() as pp:
  page.keyboard.press('e');ev('qa.finishHide()')
  assert ev('document.querySelector("#blind").hidden')
  act('drawer',-6.07,3.6,4.15,'key')
- check(8);close()
+ check(7);ev('qa.settle()');snap('letter')
+ assert ev("document.querySelector('#prompt').innerText")=='Take key and letter'
+ click('#use');check(8);close()
  act('attic',1.35,3.6,5.65)
  check(9)
  ev('qa.pose(1.35,7.2,-3.01,-.47,.049);qa.settle()');snap('rafters')
@@ -142,6 +149,8 @@ with sync_playwright() as pp:
  act('reel',0,-3.6,6.65);check(12);close()
  act('salon',-7.83,0,7);check(13)
  assert ev('qa.handle')
+ ev('qa.pose(6,0,24,0,0)')
+ assert ev('qa.mode')=='play'
  ev('qa.moveEnd()')
  assert ev('qa.mode')=='ending'
  ev('qa.simulate(12.1)');snap('ending')

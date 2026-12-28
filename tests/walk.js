@@ -75,6 +75,12 @@ window.walkCampaign = function (base, hz = 30) {
       'Target ' + id,
     )
     tap('KeyE')
+    if (id === 'drawer') {
+      wait(0.49)
+      check(current === a && canTake(a, state.stage), 'Missing ' + item)
+      tap('KeyE')
+      check(!a.pickup.visible, 'Duplicate pickup')
+    }
   }
   function door() {
     const d = world.layout.doors
@@ -158,7 +164,7 @@ window.walkCampaign = function (base, hz = 30) {
     wait(1.1)
     walk([0, 6], [0, -4.3], [2.46, -6])
     door()
-    walk([5.75, -6], [5.75, -3.6], [7.45, -3.56])
+    walk([5.75, -6], [5.75, -3.6], [7.45, -3.39])
     interact('drawer', 'fuse')
     stage(3)
     walk(

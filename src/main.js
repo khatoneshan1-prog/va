@@ -1,3 +1,4 @@
+import { moveDrawer, canTake, available } from './drawers.js'
 import { subtitles, sceneStep, scenes } from './dialogue.js'
 import { audioLayout } from './audio.js'
 import { setDoor, tickDoor, restoreDoor, reachDoor, panelDistance, doorHit } from './doors.js'
@@ -282,8 +283,8 @@ function reset(saved) {
   }
   for (let a of world.items)
     if (a.slide || a.cupboard) {
-      if (a.slide) a.slide.position.z = 0
       a.out = false
+      if (a.slide) moveDrawer(a, state.stage, 1, [])
     }
   position(world.friend, 1.71, 0, 23, pi)
   if (saved && saved.stage > 1 && saved.stage <= 6) position(world.friend, 1.45, 0, 7.26, pi)
@@ -507,7 +508,7 @@ function use() {
     }
     return
   }
-  sound('click', a)
+  if (!a.slide) sound('click', a)
   if (id === 'cabinet') {
     a.out = !a.out
     sound('door', a)
@@ -517,17 +518,26 @@ function use() {
       inspect('rule')
     }
   } else if (id === 'drawer') {
-    a.out = !a.out
-    if (a.item === 'fuse' && n === 2) {
-      if (!state.items.includes('fuse')) state.items.push('fuse')
+    if (!canTake(a, n)) {
+      if (a.out && available(a, n)) {
+        if (a.stopped) notify('drawerSpace')
+        return
+      }
+      a.out = !a.out
+      sound(a.out ? 'pullDrawer' : 'pushDrawer', a)
+      return
+    }
+    a.pickup.visible = false
+    sound('collect', a)
+    state.items.push(a.item)
+    if (a.item === 'fuse') {
       progress(3)
       notify('fuse')
-    } else if (a.item === 'key' && n === 7) {
-      state.items.push('key')
+    } else {
       state.notes.push('letter')
       progress(8)
       inspect('letter')
-    } else if (a.item === 'key' && n >= 8) inspect('letter')
+    }
   } else if (id === 'breaker') {
     if (n === 3) {
       state.items = state.items.filter((k) => k !== 'fuse')
@@ -636,6 +646,14 @@ function findTarget() {
       if (Number.isFinite(t)) check(a, pos.clone().addScaledVector(dir, t))
       continue
     }
+    if (a.slide) {
+      if ((p.z - a.face) * a.direction < 0.04) continue
+      const z = a.z + a.direction * a.slide.position.z
+      // Keep the moving grip and visible contents within the interaction area.
+      check(a, { x: a.x, y: a.y, z })
+      if (a.out) check(a, { x: a.x, y: a.y - 0.048, z: z - 0.3 * a.direction })
+      continue
+    }
     check(a)
   }
   if (friend.root.visible) {
@@ -658,7 +676,11 @@ function prompt() {
   if (a.leaf && a.locked) return tr('padlock') + ' · ' + tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
   if (a.cupboard && a.out) return tr('shut')
-  if (a.slide && a.out) return tr('push')
+  if (a.slide && a.out) {
+    if (canTake(a, n)) return tr(a.item === 'key' ? 'takeKey' : 'takeFuse')
+    if (available(a, n)) return a.stopped ? tr('drawerSpace') : ''
+    return tr('push')
+  }
   if (a.rig) {
     if (n < 5) return tr('setup')
     if (state.base !== a.id) return tr('otherBase') + ' · ' + tr(state.base)
@@ -683,8 +705,7 @@ function updateObjects(dt) {
     }
     if (a.cupboard)
       a.cupboard.rotation.y += ((a.out ? -2.94 : 0) - a.cupboard.rotation.y) * Math.min(1, dt * 6)
-    if (a.slide)
-      a.slide.position.z += ((a.out ? 0.42 : 0) - a.slide.position.z) * Math.min(1, dt * 9)
+    if (a.slide) moveDrawer(a, n, dt, bodies)
     if (a.rig) a.rig.visible = a.id === state.base
   }
   world.switch.rotation.x +=
@@ -808,7 +829,7 @@ function play(dt) {
       yaw = exitAngle + Math.atan2(Math.sin(p.yaw - exitAngle), Math.cos(p.yaw - exitAngle)) * u
   }
   camera.rotation.set(p.pitch, -yaw, 0.007 * bob + 0.016 * Math.sin(u * pi), 'YXZ')
-  if (n === 13 && p.z > 23.54) {
+  if (n === 13 && p.z > 23.54 && Math.hypot(p.x + 1.88, p.z - 25.61) < 2.85) {
     clearExchange()
     change('ending')
     return

@@ -17,6 +17,7 @@ with sync_playwright() as pw:
   first=p.inner_text('#speech')
   p.wait_for_timeout(6100)
   assert p.inner_text('#speech')==first
+  p.wait_for_function("document.getElementById('speech').dataset.ready==='true'")
   p.screenshot(path=base/(locale+'-sub.jpg'))
   for j in range(6):
    before=p.inner_text('#speech')

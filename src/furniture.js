@@ -1,3 +1,4 @@
+import { mountDrawer } from './drawers.js'
 import { upholstery } from './models.js'
 import {
   box as b,
@@ -268,9 +269,14 @@ export function furnish(world) {
       action(p, 'bed', i * w * 0.51, 0.6, 0, { hide: 'bed', yaw: (i * pi) / 2 - a, range: 2.5 })
   }
   function drawers(x, z, a, item) {
-    let p = place(x, z, 1.68, 0.78, a)
-    table(p, 1.68, 0.78, 1.02)
-    b(p, 0, 0.61, 0, 1.58, 0.69, 0.69, oak)
+    let p = group(geo, x, l * 3.6, z)
+    p.rotation.y = a
+    legs(p, 1.68, 0.28, 0.78)
+    b(p, 0, 1.02, 0, 1.68, 0.088, 0.78, wood, 0.02)
+    b(p, 0, 0.477, 0, 1.58, 0.492, 0.69, oak)
+    b(p, 0, 0.849, -0.359, 1.58, 0.253, 0.026, oak)
+    for (const side of [-1, 1]) b(p, side * 0.772, 0.847, 0, 0.043, 0.264, 0.705, wood)
+    b(p, 0, 0.243, 0, 1.647, 0.075, 0.736, wood, 0.014)
     let pivot = group(scene, x, l * 3.6, z)
     pivot.rotation.y = a
     let slide = group(pivot)
@@ -281,13 +287,25 @@ export function furnish(world) {
     }
     b(slide, 0, 0.755, 0, 1.48, 0.04, 0.65, oak)
     for (let j of [-1, 1]) b(slide, j * 0.72, 0.835, 0, 0.046, 0.16, 0.66, wood)
-    if (item === 'fuse') c(slide, 0, 0.818, 0.18, 0.038, 0.24, lit).rotation.z = pi / 2
-    if (item === 'key') {
-      ring(slide, 0.05, 0.79, 0.19, 0.06, 0.015, gold).rotation.x = pi / 2
-      b(slide, -0.068, 0.79, 0.19, 0.16, 0.026, 0.034, gold)
+    b(slide, 0, 0.835, -0.31, 1.407, 0.155, 0.035, oak)
+    for (const side of [-1, 1]) {
+      const papers = group(slide, side * 0.448, 0.778, 0.083)
+      papers.rotation.y = side * 0.13
+      for (let i = 0; i < 3; i++)
+        b(papers, 0, 0.004 * i, 0, 0.241, 0.003, 0.327, [0xd5b37e, 0]).rotation.y = i * 0.106
+      if (side === 1)
+        for (let i = 0; i < 2; i++)
+          rod(
+            papers,
+            [-0.078 + i * 0.026, 0.014, -0.071],
+            [-0.036 + i * 0.018, 0.014, 0.114],
+            0.006,
+            wood,
+          )
+      else b(papers, -0.043, 0.014, 0.025, 0.123, 0.174, 0.003, [0xd4b387, 9]).rotation.x = -pi / 2
     }
     freeze(slide)
-    action(p, 'drawer', 0, 0.86, 0.46, { item, slide })
+    action(p, 'drawer', 0, 0.86, 0.46, mountDrawer(layout, l, x, z, a, slide, item))
     lamp(p, -0.57, 1.066, 0, true)
     book(p, 0.23, 1.072, 0.05, 0.3)
     return p

@@ -36,6 +36,8 @@ export const library = [
   'projector7',
   'sliding7',
   'throat7',
+  'bureau7',
+  'filmtear7',
 ]
 let ctx,
   master,
@@ -307,6 +309,16 @@ export function sound(k, pos) {
   let to = k === 'sweep' ? exterior : spatial(pos),
     r = rand(0.82, 1.13)
   switch (k) {
+    case 'pullDrawer':
+      clip('bureau7', to, 0.37, 0.18, 0.958, 1.39 * r)
+      break
+    case 'pushDrawer':
+      clip('bureau7', to, 0.35, 3.29, 1.07, 1.36 * r)
+      break
+    case 'collect':
+      clip('filmtear7', to, 0.49, pos.item === 'key' ? 0.598 : 2.064, 0.39, 1.21)
+      if (pos.item === 'key') clip('shroud', to, 0.21, 1.34, 0.44, 1.57)
+      break
     case 'draw':
       clip('sliding7', to, 0.48, 1.08, 0.93, 1.48)
       break

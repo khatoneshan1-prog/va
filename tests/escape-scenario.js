@@ -76,6 +76,22 @@ window.escapeTest = (base, hz) => {
   function act(...args) {
     aim(...args)
     pressKey('KeyE')
+    if (args[0] === 'drawer') {
+      const before = state.stage
+      const target = current
+      pressKey('KeyE')
+      check(state.stage === before, 'Accidental double tap')
+      for (let i = 0; i < hz * 0.56; i++) {
+        time += dt
+        play(dt)
+      }
+      check(
+        current === target && target.pickup.visible && canTake(target, before),
+        'Drawer unreachable',
+      )
+      pressKey('KeyE')
+      check(!target.pickup.visible, 'Loose item remained')
+    }
   }
   function captureSubject(...args) {
     aim(...args)
@@ -97,8 +113,14 @@ window.escapeTest = (base, hz) => {
       line === 'chat0' && subtitleQueue.map((q) => q[0]).join(',') === 'gateReply,gateEnd,chat1',
       'The entry interrupted a manual conversation',
     )
+    // Finish the entry swing while still at the front step. A real walk to
+    // the kitchen takes longer than this, even when sprinting.
+    for (let i = 0; i < hz; i++) {
+      time += dt
+      play(dt)
+    }
     clearExchange()
-    act('drawer', 7.45, 0, -3.69, 'fuse')
+    act('drawer', 7.45, 0, -3.39, 'fuse')
     stage(3)
     act('breaker', 2.5, -3.6, -7.2)
     stage(4)

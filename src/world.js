@@ -236,16 +236,11 @@ export function villa(scene) {
       b(geo, 0, Y - 0.162, z, 6.66, 0.064, 0.186, oak)
     }
   }
-  function windowAt(x, y, z, a, out, warm) {
+  function windowAt(x, y, z, a, out) {
     let p = group(geo, x, y, z)
     p.rotation.y = a
     b(p, 0, 0, 0, 1.63, 2.03, 0.095, oak)
     b(p, 0, 0, 0.053, 1.48, 1.88, 0.041, out ? [0x859bac, 17, 0.14] : [0x9cbdda, 17, 0.75])
-    if (warm) {
-      const pane = group(scene, x, y, z + 0.08)
-      b(pane, 0, 0, 0, 1.46, 1.85, 0.008, [0xffb875, 17, 2.4])
-      world.litWindow = freeze(pane)
-    }
     for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
     for (let Y of [-0.87, -0.25, 0.43, 0.92]) b(p, 0, Y, 0.1, 1.54, 0.045, 0.07, wood)
     b(p, 0, -1.035, 0.13, 1.92, 0.1, 0.31, cream)
@@ -278,7 +273,7 @@ export function villa(scene) {
     for (let l = 0; l <= 1; l++) {
       let y = l * H + 1.86
       for (let X of [5.4, 9.34]) {
-        windowAt(X * i, y, 9.21, 0, true, l && i === 1 && X < 7)
+        windowAt(X * i, y, 9.21, 0, true)
         // The linen press in the front bedroom occupies the inner west bay.
         if (l !== 1 || i > 0 || X > 7) windowAt(X * i, y, 8.78, pi, false)
       }
@@ -333,7 +328,22 @@ export function villa(scene) {
     for (let i of [-1, 1])
       b(q, i * 1.72, Y + 1.68, 0, 5.12, 0.23, 2.02, iron).rotation.z = -i * 0.786
     ring(q, 0, Y + 1.3, 0.73, 0.604, 0.095, wood)
-    c(q, 0, Y + 1.3, 0.715, 0.56, 0.08, glass, 0.56, 22).rotation.x = pi / 2
+    c(q, 0, Y + 1.3, 0.715, 0.56, 0.08, glass, 0.56, 32).rotation.x = pi / 2
+    // Backlit attic glass, high enough to be seen over the perimeter wall
+    // from the passenger seat. The muntins remain when the lamp goes out.
+    for (let i = 0; i < 4; i++) {
+      const muntin = b(q, 0, Y + 1.3, 0.815, 1.083, 0.045, 0.045, oak)
+      muntin.rotation.z = i * pi * 0.25
+    }
+    ring(q, 0, Y + 1.3, 0.816, 0.235, 0.027, wood)
+    if (x === 6) {
+      const pane = group(scene, x, Y + 1.3, 10.544)
+      c(pane, 0, 0, 0, 0.544, 0.017, [0xffbd70, -1, 3.8], 0.544, 40).rotation.x = pi / 2
+      // An uneven gauze curtain and a suggestion of a head behind the spokes.
+      o(pane, -0.154, 0.09, 0.019, 0.082, 0.135, 0.012, 0x211810)
+      o(pane, -0.168, -0.216, 0.018, 0.155, 0.244, 0.013, 0x29211e)
+      world.litWindow = freeze(pane)
+    }
   }
   for (let i of [-1, 1]) {
     b(geo, i * 9, -0.08, 14, 15, 0.14, 20, [0x49543a, 7], 0, 2)

@@ -13,7 +13,9 @@ test('Batched scene preserves indexed triangles, seams and attribute bounds', ()
   actor(scene, true)
   car(scene)
   const geometries = new Set()
-  let triangles = 0, bytes = 0, vertices = 0
+  let triangles = 0,
+    bytes = 0,
+    vertices = 0
   scene.traverse((q) => {
     if (!q.isMesh || geometries.has(q.geometry)) return
     const g = q.geometry

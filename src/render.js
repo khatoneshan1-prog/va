@@ -107,6 +107,7 @@ export async function renderWorld(progress) {
     let eye = camera.position
     u.vehicle.value.copy(vehicle.root.position)
     u.heading.value = Math.cos(vehicle.root.rotation.y)
+    u.attic.value = world.litWindow.visible && drive ? 1 : 0
     if (prefs.gentle) u.lightning.value = 0
     let outdoors = eye.z > 8.3
     sky.position.copy(eye)

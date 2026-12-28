@@ -91,3 +91,16 @@ test('Swept doors do not pass through furniture or framed pictures on either per
     d.angle = before
   }
 })
+
+test('Passenger can see the attic lamp throughout the last glance before it goes dark', () => {
+  const centre = w.litWindow.position
+  for (const t of [19.25, 20, 20.75, 21.5, 22.1, 22.48]) {
+    const z = 25 + 95 * (1 - t / 27) ** 1.326
+    const p = origin(-1.395 + Math.sin(z * 0.09) * 0.15, 1.2, z - 0.093)
+    const ray = new Raycaster(p, centre.clone().sub(p).normalize(), 0, p.distanceTo(centre))
+    assert.ok(ray.intersectObject(w.litWindow).length)
+    const hit = ray.intersectObjects([w.shell, w.geo, ...w.layout.doors.map((d) => d.leaf)])
+    // The thin glazing bars stand just in front of the light.
+    assert.ok(!hit.length || hit[0].point.distanceTo(centre) < 0.15)
+  }
+})

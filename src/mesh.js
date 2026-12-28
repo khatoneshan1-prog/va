@@ -44,6 +44,7 @@ export const uniforms = {
   time: { value: 0 },
   beam: { value: 1 },
   mist: { value: 0 },
+  attic: { value: 0 },
   emitter: { value: V() },
   eyeInBeam: { value: new T.Vector4() },
   power: { value: 0 },
@@ -89,7 +90,7 @@ export const mat = new T.ShaderMaterial({
  uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle,emitter;
  uniform vec4 eyeInBeam;
- uniform float mist;
+ uniform float mist,attic;
  float contact(vec3 v){
    return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
  }
@@ -190,6 +191,10 @@ export const mat = new T.ShaderMaterial({
    if(P.y<.18&&P.z>21.)rough*=.73;
  }
  if(drive>.5&&dist<2.8){watts=.37+.29*sin(P.z*.37);bulb=cameraPosition+vec3(-.72,.69,-.61);}
+ if(attic>.5&&P.z>9.6&&P.z<11.2){
+   vec3 edge=P-vec3(6.,8.49,10.54);
+   light+=vec3(2.42,.98,.249)*exp(-dot(edge,edge)*.924);
+ }
  vec3 delta=bulb-P;
  vec3 l=normalize(delta+vec3(.0001));
  vec3 warm=vec3(1.,.564,.256)*watts*5.18/(1.+dot(delta,delta)*.64);

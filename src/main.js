@@ -884,7 +884,7 @@ function drive(dt, ending) {
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  const sweep = vehicle.move(t, z, time)
+  const sweep = vehicle.move(time, z, time)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   subtitle(
@@ -902,8 +902,8 @@ function drive(dt, ending) {
   camera.position.y -= 0.151 * tilt
   camera.position.z -= 0.31 * tilt
   camera.rotation.set(
-    (-0.164 + 0.036 * Math.cos(t * 0.591)) * (1 - tilt) + tilt * 0.154,
-    yaw + left * (1 - tilt) - tilt * 0.217,
+    (-0.164 + 0.036 * Math.cos(t * 0.591)) * (1 - tilt) + tilt * 0.244,
+    yaw + left * (1 - tilt) - tilt * 0.29,
     0.012 * Math.cos(t * 0.83),
     'YXZ',
   )

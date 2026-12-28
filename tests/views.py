@@ -24,7 +24,8 @@ with sync_playwright() as pw:
  if 'drive' in sys.argv:
   snap('driver')
   ev('qa.simulate(11)');snap('road')
-  ev('qa.simulate(22)');snap('glance')
+  ev('qa.simulate(22.1)');snap('glance')
+  ev('qa.simulate(22.72)');snap('lights-out')
  print('skip',errors);ev('document.querySelector("#skip").click();qa.settle()')
  print('ready',errors);ev('document.getElementById("hud").style.display="none";document.getElementById("view").style.filter="none"; window.w=qa.world;true')
  def view(name,pos,look,torch=.65,power=0):

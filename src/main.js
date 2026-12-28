@@ -196,6 +196,7 @@ function progress(n) {
 function reset(saved) {
   if (!saved) {save('tape', null);save('backup',null);save('previous',null);save('game',null)}
   recordStart()
+  torchLevel=1;world.litWindow.visible=false
   state = saved || {
     stage: 0,
     items: [],
@@ -615,19 +616,6 @@ function play(dt) {
   let len = Math.max(1, Math.hypot(f, s)),
     moving = !shelter && Math.hypot(f, s) > 0.13
   let sprint = (run || shift) && !duck && !exhausted && moving
-  if (sprint) {
-    stamina -= dt * 0.148
-    if (stamina <= 0) {
-      exhausted = true
-      run = false
-      updateHUD()
-    }
-  } else {
-    stamina = Math.min(1, stamina + dt * 0.116)
-    if (stamina > 0.34) exhausted = false
-  }
-  $('stamina').style.opacity = stamina >= 1 ? 0 : 1
-  $('stamina').firstElementChild.style.width = Math.max(0, stamina * 100) + '%'
   let speed = moving ? (sprint ? 5.39 : duck ? 1.38 : 2.79) : 0
   let cy = Math.cos(p.yaw),
     sy = Math.sin(p.yaw)
@@ -641,6 +629,19 @@ function play(dt) {
       ai.hear(p, duck ? 1.6 : sprint ? 12 : 4.7)
     }
   }
+  if (sprint && speed>.15) {
+    stamina = Math.max(0,stamina - dt * 0.148*Math.min(1,speed/5.39))
+    if (stamina <= 0) {
+      exhausted = true
+      run = false
+      updateHUD()
+    }
+  } else {
+    stamina = Math.min(1, stamina + dt * 0.116)
+    if (stamina > 0.34) exhausted = false
+  }
+  $('stamina').style.opacity = stamina >= 1 ? 0 : 1
+  $('stamina').firstElementChild.style.width = Math.max(0, stamina * 100) + '%'
   let u=entering*entering*(3-2*entering)
   eye+=((duck?.97:1.605)-eye)*Math.min(1,dt*11)
   const bob=Math.cos(grip.phase*2*pi)*Math.min(1,speed*.55)*(prefs.gentle?.25:1)
@@ -690,8 +691,8 @@ function play(dt) {
     film &&
     ((foe.root.visible && dist(p, foe.root.position) < 6) || (world.marks.visible && floorOf(p) === 2))
   $('view').style.filter = film
-    ? 'saturate(.25) contrast(1.27) brightness(' +
-      (interference && !prefs.gentle ? 1.3 + Math.sin(time * 41) * 0.32 : 1.25) +
+    ? 'saturate(.32) contrast(1.12) brightness(' +
+      (interference && !prefs.gentle ? 1.055 + Math.sin(time * 19) * 0.113 : 1.08) +
       ')'
     : ''
   $('vignette').style.background = threat
@@ -713,6 +714,7 @@ function drive(dt, ending) {
     else reset()
     return
   }
+  world.litWindow.visible=!ending&&t<22.5
   let yaw = ending ? pi : 0
   p.z = z
   p.x = -1.85 + Math.sin(z * 0.09) * 0.15
@@ -730,8 +732,8 @@ function drive(dt, ending) {
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
     : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 6)
   camera.rotation.set(
-    -0.164 + 0.036 * Math.cos(t * 0.591) + (ending ? 0 : 0.32 * Math.max(0, (t - 21) / 6)),
-    yaw + left,
+    -0.164 + 0.036 * Math.cos(t * 0.591) + (ending ? 0 : 0.325 * Math.min(1,Math.max(0, (t - 17.8) / 4.5))),
+    yaw + left - (ending?0:.18*Math.min(1,Math.max(0,(t-18)/4))),
     0.012 * Math.cos(t * 0.83),
     'YXZ',
   )

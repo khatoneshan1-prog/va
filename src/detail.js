@@ -40,10 +40,11 @@ export function details(w){
  mirror.onBeforeRender=function(renderer,scene,camera,...args){
  if(camera.userData.insideMirror||scene.overrideMaterial||camera.position.distanceTo(mirror.position)>5.8)return
  const echo=w.echo?.root
+ const visible=echo?.visible
  if(echo)echo.visible=w.inGlass===true
  mirror.camera.userData.insideMirror=true
- render.call(this,renderer,scene,camera,...args)
- if(echo)echo.visible=false
+ try {render.call(this,renderer,scene,camera,...args)}
+ finally {if(echo)echo.visible=visible}
  }
  w.mirrors.push(mirror);scene.add(mirror)
  portrait(-3.209,y+1.93,2.38,pi/2,1.53,1.62,l?18:19,-.048)

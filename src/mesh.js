@@ -135,6 +135,7 @@ export const mat = new T.ShaderMaterial({
  float flash=beam*visibility*cone*2.35/(1.+dist*dist*.086);
  flash*=.62+.38*smoothstep(.22,1.45,dist);
  if(S.x>9.5&&S.x<11.5)flash*=.66;
+ if(S.x>8.5&&S.x<9.5)flash*=.43;
  light+=vec3(.48,.66,.92)*lightning*(outside?1.:.63*max(0.,1.-nearWindow*.28));
  light+=vec3(1.,.93,.78)*flash*(.38+.66*abs(dot(n,v)));
  float spec=pow(max(0.,dot(reflect(-v,n),v)),14.)*flash*.09+pow(max(0.,dot(reflect(-v,n),moon)),12.)*.19;

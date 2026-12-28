@@ -82,7 +82,9 @@ export function hunter(world) {
     foe.replan = 0
   }
   function patrolPoint() {
-    let v = patrol.filter((k) => Math.abs(k[1] - m.y) < 0.2 || Math.random() < 0.14)
+    // Pick the nearer landing even when a search times out midway up a flight.
+    const floor = Math.round(m.y / 3.6)
+    let v = patrol.filter((k) => Math.round(k[1] / 3.6) === floor || Math.random() < 0.14)
     return at(...v[Math.floor(Math.random() * v.length)])
   }
   function sees(p, duck, light) {
@@ -100,6 +102,8 @@ export function hunter(world) {
     },
     reset(stage) {
       noise = null
+      unseen = 0
+      friend.startle = 0
       witness = false
       cooldown = 0
       grace = 4

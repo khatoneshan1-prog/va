@@ -46,7 +46,7 @@ export function save(k, v) {
     return false
   }
 }
-export const prefs = {
+const defaults = {
   lang: navigator.language.startsWith('fa') ? 1 : 0,
   volume: 75,
   music: 56,
@@ -56,7 +56,15 @@ export const prefs = {
   subtitles: true,
   gentle: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
   mute: false,
-  ...read('prefs'),
+}
+// Storage survives many releases. Ignore unrecognised keys and invalid slider values.
+export const prefs = { ...defaults }
+const stored=read('prefs')
+for(const [key,value] of Object.entries(defaults)){
+  const v=stored?.[key]
+  if(typeof value==='boolean' && typeof v==='boolean') prefs[key]=v
+  const max=key==='lang'?1:key==='quality'?2:100
+  if(typeof value==='number' && Number.isInteger(v) && v>=0 && v<=max) prefs[key]=v
 }
 export const tr = (k) => dict[k]?.[prefs.lang] ?? k
 export function translate() {

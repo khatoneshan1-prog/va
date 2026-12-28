@@ -176,6 +176,7 @@ export function villa(scene) {
     for (let X of l === -1 ? [0] : [-7.4, 0, 7.4])
       for (let Z of [-6, -0.5, 5.5]) {
         if (l === -1 && Z > 0) continue
+        if ((l===0||l===1)&&X===0&&Z===5.5) continue // Chandelier in the stair hall.
         lamp(geo, X, l * H + 2.61, Z)
         o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
       }
@@ -240,8 +241,13 @@ export function villa(scene) {
       1.48,
       1.88,
       0.041,
-      warm ? [0xffa164,17,1.62]:out?[0x859bac,17,.14]:[0x9cbdda,17,.75],
+      out?[0x859bac,17,.14]:[0x9cbdda,17,.75],
     )
+    if(warm){
+      const pane=group(scene,x,y,z+.08)
+      b(pane,0,0,0,1.46,1.85,.008,[0xffb875,17,2.4])
+      world.litWindow=freeze(pane)
+    }
     for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
     for (let Y of [-0.87, -0.25, 0.43, 0.92]) b(p, 0, Y, 0.1, 1.54, 0.045, 0.07, wood)
     b(p, 0, -1.035, 0.13, 1.92, 0.1, 0.31, cream)

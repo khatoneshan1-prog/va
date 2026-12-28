@@ -78,11 +78,16 @@ jobs:
             touch) VILLA_BROWSER=chromium python3 -u tests/webkit.py ;;
             *) exit 2 ;;
           esac
+      - name: Collect rendered frames
+        if: always()
+        run: |
+          mkdir -p build-preview/screens
+          find ../scratch -name '*.jpg' -exec cp {} build-preview/screens/ \;
       - if: always()
         uses: actions/upload-artifact@v5
         with:
           name: villa-${{ matrix.suite }}-frames-${{ github.sha }}
-          path: ../scratch/**/*.jpg
+          path: build-preview/screens/*.jpg
           if-no-files-found: ignore
           retention-days: 7
   webkit:

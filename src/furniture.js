@@ -1,3 +1,4 @@
+import { upholstery } from './models.js'
 import {
   box as b,
   orb as o,
@@ -49,10 +50,8 @@ export function table(p, w, d, h = 0.8) {
 function chair(p, x, z, a) {
   let q = group(p, x, 0, z)
   q.rotation.y = a
-  legs(q, 0.54, 0.48, 0.54)
-  b(q, 0, 0.48, 0, 0.53, 0.098, 0.56, cloth, 0.04)
-  for (let i of [-1, 1]) c(q, i * 0.22, 0.8, -0.23, 0.03, 0.69, wood)
-  for (let i = 0; i < 3; i++) b(q, 0, 0.77 + i * 0.14, -0.23, 0.43, 0.089, 0.04, wood)
+  upholstery(q)
+  q.scale.set(0.91, 1.1, 1.02)
 }
 function cabinet(p, w, h, d, metal = false) {
   let m = metal ? iron : wood
@@ -128,15 +127,12 @@ export function furnish(world) {
   }
   function sofa(x, z, a, w = 2.6, m = [0x86867a, 1]) {
     let p = place(x, z, w, 1.03, a)
-    legs(p, w, 0.28, 1)
-    b(p, 0, 0.325, 0, w, 0.29, 0.94, m, 0.12)
-    b(p, 0, 0.79, -0.355, w, 1.04, 0.36, m, 0.15).rotation.x = -0.14
-    for (let j of [-1, 1]) {
-      b(p, j * (w * 0.5 - 0.135), 0.57, 0, 0.3, 0.64, 1, m, 0.135)
-      b(p, j * (w - 0.47) * 0.246, 0.53, 0.113, (w - 0.49) * 0.489, 0.23, 0.77, m, 0.085)
-    }
-    for (let i = 0; i < 9; i++) o(p, ((i - 4) * (w - 0.51)) / 9, 0.95, -0.158, 0.02, 0.02, 0.02, oak)
-    b(p, 0.22 * w, 0.88, -0.025, 0.5, 0.5, 0.22, cloth, 0.1).rotation.set(-0.27, 0, 0.32)
+    const upholstered = group(p)
+    upholstery(upholstered, w > 2)
+    if (w > 2) upholstered.scale.set(w / 2.19, 1.16, 1.04)
+    else upholstered.scale.set(1.46, 1.29, 1.52)
+    if (w > 2)
+      b(p, 0.22 * w, 0.68, -0.182, 0.45, 0.45, 0.19, cloth, 0.083).rotation.set(-0.37, 0, 0.35)
   }
   function shelf(x, z, a, books = true) {
     let p = place(x, z, 2.1, 0.55, a, false)
@@ -152,7 +148,10 @@ export function furnish(world) {
             H = 0.22 + rand() * 0.18,
             X = -0.91 + k * 0.12
           if (rand() < 0.18) continue
-          b(p, X, h + 0.03 + H / 2, 0, w, H, 0.33, [[0xa17a5b, 0x96605b, 0x738371, 0x50516a][k % 4], 5])
+          b(p, X, h + 0.03 + H / 2, 0, w, H, 0.33, [
+            [0xa17a5b, 0x96605b, 0x738371, 0x50516a][k % 4],
+            5,
+          ])
           b(p, X, h + 0.09, 0.169, w, 0.02, 0.01, gold)
         }
       else
@@ -373,7 +372,8 @@ export function furnish(world) {
     [1, 7],
   ])
     for (let k = 0; k < num; k++)
-      b(marks, 0.54 * i + (k - (num - 1) / 2) * 0.052, 0, 0, 0.023, 0.32, 0.021, lit).rotation.z = -0.117
+      b(marks, 0.54 * i + (k - (num - 1) / 2) * 0.052, 0, 0, 0.023, 0.32, 0.021, lit).rotation.z =
+        -0.117
   world.marks = freeze(marks)
   for (let i of [-1, 1])
     for (let j of [-1, 1])
@@ -412,7 +412,8 @@ export function furnish(world) {
   b(p, 0, 1.172, 0, 1.08, 0.544, 0.605, enamel, 0.043)
   b(p, 0, 1.181, 0.312, 1.014, 0.482, 0.022, iron, 0.019)
   b(p, 0.291, 1.176, 0.341, 0.364, 0.396, 0.052, enamel, 0.018)
-  for (let i = 0; i < 8; i++) b(p, 0.294, 1.051 + i * 0.035, 0.369, 0.27, 0.016, 0.018, black, 0.004)
+  for (let i = 0; i < 8; i++)
+    b(p, 0.294, 1.051 + i * 0.035, 0.369, 0.27, 0.016, 0.018, black, 0.004)
   for (let i of [-1, 1])
     for (let j of [-1, 1]) o(p, i * 0.482, 1.18 + j * 0.21, 0.336, 0.013, 0.013, 0.008, brass)
   for (let x of [-0.44, -0.346, -0.252]) {
@@ -424,8 +425,17 @@ export function furnish(world) {
   rod(p, [-0.35, 1.246, 0.36], [-0.316, 1.306, 0.36], 0.005, black)
   let lens = group(p, -0.048, 1.214, 0.356)
   for (let i = 0; i < 5; i++)
-    c(lens, 0, 0, i * 0.037, 0.158 - i * 0.008, 0.038, i % 2 ? brass : black, undefined, 24).rotation.x =
-      pi / 2
+    c(
+      lens,
+      0,
+      0,
+      i * 0.037,
+      0.158 - i * 0.008,
+      0.038,
+      i % 2 ? brass : black,
+      undefined,
+      24,
+    ).rotation.x = pi / 2
   ring(lens, 0, 0, 0.181, 0.113, 0.009, gold)
   o(lens, 0, 0, 0.172, 0.102, 0.102, 0.026, [0x97b1b8, 8, 0.6, 0.92], 18)
   o(lens, 0.031, 0.028, 0.193, 0.026, 0.026, 0.007, lit)

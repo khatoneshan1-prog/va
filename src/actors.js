@@ -1,3 +1,4 @@
+import { likeness, makeBone, fingers } from './models.js'
 import {
   box as b,
   orb as o,
@@ -20,8 +21,8 @@ import {
 import { cameraModel } from './furniture.js'
 const skin = 0xb47c5a,
   hair = 0x211c1b,
-  canvas = [0xfff0d7, 12],
-  denim = [0xefe9e4, 13],
+  canvas = [0x829694, 13],
+  denim = [0x9898a5, 13],
   silk = [0xfff6ea, 14],
   linen = [0xe8dbc4, 15],
   bone = [0xe8decf, 0],
@@ -64,7 +65,8 @@ function headModel(head, dead) {
       s = Math.abs(k),
       h = dead ? 0.25 : 0.263
     let nose =
-      (dead ? 0.022 : 0.025) * hill(k * 7.7, (v - 0.397) * 7.5) + 0.011 * hill(k * 13, (v - 0.55) * 5)
+      (dead ? 0.022 : 0.025) * hill(k * 7.7, (v - 0.397) * 7.5) +
+      0.011 * hill(k * 13, (v - 0.55) * 5)
     let ridge = 0.012 * hill((s - 0.55) * 4, (v - 0.48) * 6)
     let sockets = 0.009 * hill((s - 0.434) * 6, (v - (dead ? 0.7 : 0.605)) * 16)
     return [
@@ -82,12 +84,18 @@ function headModel(head, dead) {
   })
   // A second shell closes the skull behind the temples, including behind the ears.
   for (let section of [0, 1])
-    patch(head, dead || section ? hair : 0x8c5c46, 22, section ? skull.length - 6 : 5, (u, v, i, j) => {
-      if (section) j += 5
-      let [q, w, z, d] = skull[j],
-        a = (u + 0.5) * pi
-      return [Math.sin(a) * w, q * (dead ? 0.25 : 0.263) - 0.084, z + Math.cos(a) * d]
-    })
+    patch(
+      head,
+      dead || section ? hair : 0x8c5c46,
+      22,
+      section ? skull.length - 6 : 5,
+      (u, v, i, j) => {
+        if (section) j += 5
+        let [q, w, z, d] = skull[j],
+          a = (u + 0.5) * pi
+        return [Math.sin(a) * w, q * (dead ? 0.25 : 0.263) - 0.084, z + Math.cos(a) * d]
+      },
+    )
   for (let i of [-1, 1]) {
     let ear = group(head, i * 0.096, 0.034, -0.003)
     o(ear, 0, 0, 0, 0.016, 0.034, 0.023, dead ? bone : skin)
@@ -129,7 +137,11 @@ function headModel(head, dead) {
         return [
           sx * (0.092 + v * 0.031) * t + s * (f ? 0.062 : 0.012) * t + curl + k,
           0.216 - root - v * length,
-          0.124 * cy * t - 0.025 + v * (f ? 0.14 : -0.079) + k * 0.62 + 0.013 * Math.sin(v * 17 - a),
+          0.124 * cy * t -
+            0.025 +
+            v * (f ? 0.14 : -0.079) +
+            k * 0.62 +
+            0.013 * Math.sin(v * 17 - a),
         ]
       }
       let h = 0.069 + (0.155 + root * 0.44) * Math.cos(sweep)
@@ -181,8 +193,8 @@ function hand(p, i, dead, len) {
 }
 export function actor(scene, monster = false) {
   let root = group(scene),
-    body = group(root, 0, 0.91),
-    head = group(body, 0, 0.685, 0.018)
+    body = makeBone(root, 0, 0.91),
+    head = makeBone(body, 0, monster ? 0.685 : 0.696, monster ? 0.018 : 0.023)
   let garment = monster ? silk : canvas,
     legs = [],
     arms = []
@@ -211,13 +223,14 @@ export function actor(scene, monster = false) {
         [0.55, 0.07, 0.07],
       ]
   tailor(body, garment, shape, 0.034, 26)
-  tailor(body, monster ? bone : skin, [
-    [0.491, 0.081, 0.076],
-    [0.562, 0.063, 0.065],
-    [0.647, 0.06, 0.062, 0.015],
-    [0.68, 0.071, 0.065, 0.016],
-  ])
-  let hairpiece = headModel(head, monster)
+  if (monster)
+    tailor(body, bone, [
+      [0.491, 0.081, 0.076],
+      [0.562, 0.063, 0.065],
+      [0.647, 0.06, 0.062, 0.015],
+      [0.68, 0.071, 0.065, 0.016],
+    ])
+  let hairpiece = monster ? headModel(head, true) : likeness(body, head)
   let skirt
   if (monster) {
     skirt = group(body)
@@ -255,6 +268,18 @@ export function actor(scene, monster = false) {
       [0.567, 0.104, 0.091],
       [0.591, 0.092, 0.081],
     ])
+    // A soft hood gathered around the back of the jacket.
+    patch(body, [0x607676, 13], 40, 10, (u, v) => {
+      const a = turn * u,
+        h = Math.cos(a),
+        q = (1 - h) / 2
+      const w = 0.083 + v * 0.056 + Math.sin(v * pi) * 0.041
+      return [
+        Math.sin(a) * w,
+        0.575 + q * 0.067 - v * (0.07 + 0.238 * q * q) + 0.014 * Math.cos(a * 4 + v),
+        h * (w + 0.026 * q) - 0.012,
+      ]
+    })
     for (let i of [-1, 1]) {
       let lapel = group(body, 0.079 * i, 0.422, 0.126)
       lapel.rotation.z = -i * 0.414
@@ -271,9 +296,9 @@ export function actor(scene, monster = false) {
   let camera = monster ? null : cameraModel(body, 0, 0.211, 0.187)
   if (camera) freeze(camera)
   for (let i of [-1, 1]) {
-    let arm = group(body, i * (monster ? 0.172 : 0.202), 0.465, 0),
+    let arm = makeBone(body, i * (monster ? 0.172 : 0.202), 0.465, 0),
       len = monster ? 0.386 : 0.305,
-      fore = group(arm, 0, -len, 0)
+      fore = makeBone(arm, 0, -len, 0)
     tailor(
       arm,
       garment,
@@ -289,7 +314,7 @@ export function actor(scene, monster = false) {
       ],
       0.04,
     )
-    let palm = hand(fore, i, monster, len)
+    let palm = monster ? hand(fore, i, true, len) : fingers(fore, i, len)
     tailor(
       fore,
       monster ? linen : canvas,
@@ -306,8 +331,8 @@ export function actor(scene, monster = false) {
     )
     c(fore, 0, -len + 0.025, 0, 0.048, 0.045, monster ? silk : denim, 0.042)
     arms.push([arm, fore, palm, i])
-    let thigh = group(root, i * 0.093, 0.925, 0),
-      shin = group(thigh, 0, -0.432, 0)
+    let thigh = makeBone(root, i * 0.093, 0.925, 0),
+      shin = makeBone(thigh, 0, -0.432, 0)
     tailor(
       thigh,
       monster ? silk : denim,
@@ -334,7 +359,7 @@ export function actor(scene, monster = false) {
       ],
       0.033,
     )
-    let boot = group(shin, 0, -0.408, 0.015)
+    let boot = makeBone(shin, 0, -0.408, 0.015)
     tailor(boot, black, [
       [-0.065, 0.063, 0.142, 0.037],
       [-0.036, 0.068, 0.139, 0.04],
@@ -343,7 +368,8 @@ export function actor(scene, monster = false) {
       [0.083, 0.062, 0.061],
     ])
     b(boot, 0, -0.069, 0.043, 0.125, 0.032, 0.277, lining, 0.014)
-    for (let j = 0; j < 3; j++) b(boot, 0, 0.018 + j * 0.014, 0.1 - j * 0.015, 0.081, 0.007, 0.009, iron)
+    for (let j = 0; j < 3; j++)
+      b(boot, 0, 0.018 + j * 0.014, 0.1 - j * 0.015, 0.081, 0.007, 0.009, iron)
     legs.push([thigh, shin, boot, i])
   }
   for (let [a, q, h] of [...arms, ...legs]) {
@@ -360,7 +386,7 @@ export function actor(scene, monster = false) {
     glance = 0,
     nextLook = 0,
     phase = 0
-  let model = { root, head, animate, phase: 0, behavior: 'idle', speaking: false }
+  let model = { root, head, body, arms, legs, animate, phase: 0, behavior: 'idle', speaking: false }
   function animate(t, dt, speed, drive = false, fear = 0, behavior = model.behavior) {
     let ease = 1 - Math.exp(-dt * 9),
       panic = behavior === 'panic',
@@ -369,7 +395,8 @@ export function actor(scene, monster = false) {
     stride += (Math.min(1, speed * 0.62) - stride) * ease
     stress += ((panic ? 1 : fear) - stress) * ease
     lean +=
-      ((attack ? 1 : behavior === 'chasing' ? 0.74 : behavior === 'stalking' ? 0.41 : 0) - lean) * ease
+      ((attack ? 1 : behavior === 'chasing' ? 0.74 : behavior === 'stalking' ? 0.41 : 0) - lean) *
+      ease
     if (t > nextLook) {
       glance = (rand() - 0.5) * (monster ? 0.73 : 0.45 + stress * 0.75)
       nextLook = t + 0.44 + rand() * 2.13
@@ -385,14 +412,17 @@ export function actor(scene, monster = false) {
       ? -0.036
       : 0.08 * stride + stress * 0.103 + (monster ? 0.157 + 0.182 * lean : 0)
     head.rotation.y +=
-      ((drive ? -0.76 * Math.max(0, Math.sin((t - 2) * 0.572)) : glance + 0.092 * Math.cos(t * 1.28)) -
+      ((drive
+        ? -0.76 * Math.max(0, Math.sin((t - 2) * 0.572))
+        : glance + 0.092 * Math.cos(t * 1.28)) -
         head.rotation.y) *
       ease
     head.rotation.z = monster
       ? 0.264 * Math.sin(t * 0.795) + 0.31 * jit
       : 0.033 * breathe + stress * 0.044 * Math.sin(t * 5)
     head.rotation.x =
-      (monster ? -0.095 - 0.18 * lean + 0.24 * jit : 0.044 + 0.08 * stress) + 0.034 * Math.sin(t * 2.7)
+      (monster ? -0.095 - 0.18 * lean + 0.24 * jit : 0.044 + 0.08 * stress) +
+      0.034 * Math.sin(t * 2.7)
     hairpiece.rotation.z = monster ? -0.056 * gait - 0.025 * breathe : -0.012 * gait
     if (skirt) {
       skirt.rotation.x = -body.rotation.x + 0.092 * stride
@@ -400,11 +430,19 @@ export function actor(scene, monster = false) {
       skirt.rotation.z = gait * 0.074
     }
     if (!monster) {
+      for (const pupil of hairpiece.userData.eyes) {
+        pupil.rotation.y = glance * 0.32
+        pupil.scale.y = 1 - uniforms.blink.value * 0.92
+      }
       uniforms.nerve.value = stress
       uniforms.jaw.value = model.speaking ? 0.52 + 0.43 * Math.sin(t * 18) : stress * 0.44
-      uniforms.blink.value = Math.pow(Math.max(0, Math.cos(1.79 * t + 0.34 * Math.cos(2.4 * t))), 200)
+      uniforms.blink.value = Math.pow(
+        Math.max(0, Math.cos(1.79 * t + 0.34 * Math.cos(2.4 * t))),
+        200,
+      )
     } else uniforms.alarm.value = attack ? Math.min(1, lean * 1.87) : lean * 0.5 + jit * 0.28
     for (let [a, q, palm, i] of arms) {
+      if (!monster) palm.userData.grip(drive)
       let raised = stress * (i === 1 ? 0.71 : 0.37)
       a.rotation.z = i * (drive ? 0.044 : 0.137 + 0.026 * breathe + 0.078 * stress + lean * 0.106)
       a.rotation.x = drive
@@ -497,13 +535,20 @@ export function car(scene) {
   b(inside, 0, 0.969, -0.68, 0.301, 0.157, 0.021, [0x436470, 8, 0.95])
   for (let i = -3; i <= 3; i++)
     c(inside, i * 0.044, 0.841, -0.668, 0.017, 0.041, i === 0 ? red : iron).rotation.x = pi / 2
-  for (let j = 0; j < 5; j++) b(inside, 0.555, 1.039 + j * 0.019, -0.739, 0.614, 0.012, 0.115, black)
+  for (let j = 0; j < 5; j++)
+    b(inside, 0.555, 1.039 + j * 0.019, -0.739, 0.614, 0.012, 0.115, black)
   let wheel = group(root, -0.515, 1.133, -0.473)
   wheel.rotation.x = -0.37
   ring(wheel, 0, 0, 0, 0.269, 0.029, black)
   o(wheel, 0, 0, 0, 0.103, 0.071, 0.061, vinyl)
   for (let i = 0; i < 3; i++)
-    rod(wheel, [0, 0, 0], [0.263 * Math.sin(i * 2.094), -0.263 * Math.cos(i * 2.094), 0], 0.024, iron)
+    rod(
+      wheel,
+      [0, 0, 0],
+      [0.263 * Math.sin(i * 2.094), -0.263 * Math.cos(i * 2.094), 0],
+      0.024,
+      iron,
+    )
   freeze(inside)
   freeze(outside)
   freeze(wheel)

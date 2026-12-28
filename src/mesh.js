@@ -49,6 +49,7 @@ export const mat = new T.ShaderMaterial({
   uniforms,
   side: T.DoubleSide,
   vertexShader: `
+ #include <skinning_pars_vertex>
  attribute vec3 pigment;attribute vec3 surface;
  varying vec3 P,N,C,S;varying vec2 U;varying vec4 L;
  uniform mat4 lightMatrix;
@@ -67,8 +68,13 @@ export const mat = new T.ShaderMaterial({
     local.z+=alarm*.011*exp(-center*center*36.);
    }
  }
- vec4 w=modelMatrix*vec4(local,1.);
- P=w.xyz;N=mat3(modelMatrix)*normal;C=pigment;S=surface;U=uv;L=lightMatrix*w;
+ vec3 transformed=local;
+ vec3 objectNormal=normal;
+ #include <skinbase_vertex>
+ #include <skinnormal_vertex>
+ #include <skinning_vertex>
+ vec4 w=modelMatrix*vec4(transformed,1.);
+ P=w.xyz;N=mat3(modelMatrix)*objectNormal;C=pigment;S=surface;U=uv;L=lightMatrix*w;
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
@@ -100,7 +106,8 @@ export const mat = new T.ShaderMaterial({
  vec2 uv=U;
  float lid=(1.-smoothstep(.018,.056,abs(uv.y-.604)))*(1.-smoothstep(.01,.107,abs(abs(uv.x-.5)-.168)));
  uv.y+=lid*blink*.07;
- base*=texture2D(face,uv).rgb;
+ base*=mix(texture2D(face,clamp(uv,.012,.988)).rgb,vec3(.493,.321,.247),clamp(S.z,0.,1.));
+ base=mix(base,vec3(.11,.082,.07),smoothstep(.942,1.04,U.y));
  }else if(S.x>8.5)base*=texture2D(photo,U).rgb;
  else{
  vec2 offset=vec2(mod(floor(S.x+.5),3.),2.-floor((S.x+.5)/3.));

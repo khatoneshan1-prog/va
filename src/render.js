@@ -165,8 +165,21 @@ export async function renderWorld(progress) {
     world.lights.visible = power > 0.4
     beam.position.copy(camera.position)
     beam.quaternion.copy(camera.quaternion)
+    // Off-axis handheld light. A light fixed at the pupil occludes its own
+    // shadows. Keep the emitter within the player's wall clearance and
+    // converge the beam on the reticle at about four metres.
+    if (!drive) {
+      beam.translateX(0.178)
+      beam.translateY(-0.139)
+      beam.rotateY(0.044)
+      beam.rotateX(0.035)
+    }
     beam.updateMatrixWorld()
+    u.emitter.value.copy(beam.position)
+    u.mist.value = prefs.quality === 2 && !drive ? 1 : 0
     u.lightMatrix.value.multiplyMatrices(beam.projectionMatrix, beam.matrixWorldInverse)
+    u.eyeInBeam.value.set(eye.x, eye.y, eye.z, 1).applyMatrix4(u.lightMatrix.value)
+    motes.material.opacity = 0.085 + 0.21 * lamp + 0.074 * power
     u.shade.value = lamp > 0.12 && prefs.quality > 0 ? 1 : 0
     for (let mirror of world.mirrors)
       mirror.visible =

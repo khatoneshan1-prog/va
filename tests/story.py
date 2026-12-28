@@ -45,6 +45,9 @@ with sync_playwright() as pp:
  act('entry',0,0,10.5)
  check(2)
  ev('qa.settle();qa.pose(0,0,7.83,0,.025)');snap('foyer')
+ if high:
+  separation=ev('qa.lighting.emitter.value.distanceTo(qa.world.camera.position)')
+  assert .2<separation<.235 and ev('qa.lighting.mist.value && qa.lighting.shade.value')
  aim('drawer',7.45,0,-3.69,'fuse');snap('fuse')
  click('#use');check(3)
  act('breaker',2.5,-3.6,-7.2)
@@ -75,6 +78,23 @@ with sync_playwright() as pp:
  ev('qa.simulate(.62)');snap('witness');ev('qa.simulate(1.6)');close()
  page.wait_for_timeout(200)
  check(7)
+ # No entity in the room to the eye. Each time the camera is put away
+ # the same posture is one step closer on the next exposure.
+ ev('qa.pose(.08,0,3.54,Math.PI,0);qa.trigger("negative")')
+ assert ev('qa.cue')=='negative'
+ distance=99
+ for j in range(3):
+  assert not ev('qa.world.echo.root.visible')
+  click('#record')
+  ev('qa.play(.016)')
+  assert ev('qa.world.echo.root.visible')
+  current=ev('qa.world.echo.root.position.z-qa.player.z')
+  assert 0<current<distance,(distance,current)
+  distance=current
+  snap(f'negative-{j}')
+  click('#record')
+  ev('qa.play(.016)')
+ assert not ev('qa.cue') and not ev('qa.world.echo.root.visible')
  act('bird',7.79,3.6,6.48)
  ev('qa.advanceCue(1.44)');snap('music-box')
  ev('qa.advanceCue(3.35)');assert ev('qa.chimes')==6
@@ -94,6 +114,11 @@ with sync_playwright() as pp:
   page.wait_for_timeout(240)
  check_hiding();snap('wardrobe')
  ev('qa.languages(1)');check_hiding();snap('wardrobe-fa')
+ ev('qa.trigger("visitor");qa.advanceCue(3.84)')
+ assert ev('qa.cue')=='visitor' and ev('qa.world.echo.root.visible')
+ snap('visitor')
+ ev('qa.advanceCue(2.4)')
+ assert not ev('qa.world.echo.root.visible')
  page.tap('#use');ev('qa.finishHide()')
  assert ev('document.querySelector("#blind").hidden')
  ev('qa.languages(0)')

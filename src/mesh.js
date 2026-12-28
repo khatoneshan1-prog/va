@@ -43,6 +43,9 @@ export const uniforms = {
   contactB: { value: V(0, -50, 0) },
   time: { value: 0 },
   beam: { value: 1 },
+  mist: { value: 0 },
+  emitter: { value: V() },
+  eyeInBeam: { value: new T.Vector4() },
   power: { value: 0 },
   shadow: { value: null },
   lightMatrix: { value: new T.Matrix4() },
@@ -84,7 +87,9 @@ export const mat = new T.ShaderMaterial({
   fragmentShader: `
  uniform sampler2D relief,roomAO,sky,atlas,face,photo,shadow,witness,fabric,props;
  uniform float heading,lightning,blink,alarm;
- uniform vec3 contactA,contactB,vehicle;
+ uniform vec3 contactA,contactB,vehicle,emitter;
+ uniform vec4 eyeInBeam;
+ uniform float mist;
  float contact(vec3 v){
    return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
  }
@@ -197,17 +202,19 @@ export const mat = new T.ShaderMaterial({
  float z=q.z-.00052-.00049*(1.-abs(dot(v,n)));
  vec2 a=vec2(.0009,.0009);
  visibility=.18+.205*(occ(q.xy-a,z)+occ(q.xy+a,z)+occ(q.xy+vec2(a.x,-a.y),z)+occ(q.xy+vec2(-a.x,a.y),z));}
- float flash=beam*visibility*cone*3.23/(1.+dist*dist*.086);
+ vec3 toLamp=emitter-P;
+ vec3 lampDir=toLamp/max(.0001,length(toLamp));
+ float flash=beam*visibility*cone*3.23/(1.+dot(toLamp,toLamp)*.086);
  flash*=.62+.38*smoothstep(.22,1.45,dist);
  if(S.x>9.5&&S.x<11.5)flash*=.51;
  if(S.x>8.5&&S.x<9.5)flash*=.43;
  light+=vec3(.43,.64,.91)*lightning*(outside?1.:.42*rim);
  vec3 beamLight=vec3(.96,.866,.69)*flash;
- light+=beamLight*(.15+.92*max(.0,dot(n,v)));
+ light+=beamLight*(.15+.92*max(.0,dot(n,lampDir)));
  vec3 albedo=base*base;
  vec3 f0=mix(vec3(.035),albedo,metal);
  vec3 spec=highlight(n,v,l,f0,rough)*warm;
- if(flash>.001)spec+=highlight(n,v,v,f0,max(.38,rough))*beamLight*.39;
+ if(flash>.001)spec+=highlight(n,v,lampDir,f0,max(.38,rough))*beamLight*.39;
  if(outside)spec+=highlight(n,v,moon,f0,rough)*.34;
  if(outside && rough<.57){
    vec3 R=reflect(-v,n);
@@ -228,7 +235,24 @@ export const mat = new T.ShaderMaterial({
  rgb=mix(rgb,rgb*rgb*(3.-2.*rgb),.14);
  float fog=1.-exp(-dist*(outside?.025:.009));
  fog+=outside?.14*exp(-abs(P.y-.64)*1.3)*smoothstep(1.,10.,dist):0.;
- gl_FragColor=vec4(mix(rgb,vec3(.078,.132,.178),fog),1.);
+ vec3 haze=mix(rgb,vec3(.078,.132,.178),fog);
+ // Integrate light scattering only between the eye and the first visible
+ // surface. Interpolate homogeneous coordinates before the perspective divide.
+ // Screen-space jitter keeps the four depth taps from forming hard slices.
+ if(mist>.5 && shade>.5 && dist>.43 && L.w>.0) {
+   float reach=min(10.,dist);
+   float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   float sum=0.;
+   for(int i=0;i<4;i++){
+     float along=.25*reach*(float(i)+jitter);
+     vec4 h=mix(eyeInBeam,L,along/dist);
+     vec3 s=.5+.5*h.xyz/max(.001,h.w);
+     float shape=1.-smoothstep(.06,.48,length(s.xy-.5));
+     if(shape>.001 && s.z>0.)sum+=shape*occ(s.xy,s.z-.0004)/(1.+.118*along*along);
+   }
+   haze+=vec3(.0119,.01085,.0098)*beam*sum*reach*.25;
+ }
+ gl_FragColor=vec4(haze,1.);
  }`.replace('texture2DGradEXT', 'textureGrad'),
 })
 export async function textures(progress) {

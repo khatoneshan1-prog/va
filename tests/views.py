@@ -31,6 +31,14 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'lamp' in sys.argv:
+  ev('w.friend.root.visible=w.foe.root.visible=false')
+  view('torch-shadow',[-.17,1.53,4.35],[-1.64,.93,1.34],1,0)
+  assert ev('qa.lighting.shade.value && qa.lighting.mist.value && qa.lighting.emitter.value.distanceTo(w.camera.position)>.2')
+  view('torch-off',[-.17,1.53,4.35],[-1.64,.93,1.34],0,0)
+  assert not ev('qa.lighting.shade.value')
+  view('lamp-shadow',[6.8,1.62,3.24],[7.2,.95,6.12],1,.07)
+  view('torch-floor',[0,1.56,6.2],[0,.8,-5.7],1,.12)
  if 'recheck' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   view('bedroom',[-4.8,5.25,4.91],[-8.37,4.63,5.9],.78,.5)
@@ -50,6 +58,7 @@ with sync_playwright() as pw:
   places=ev('w.items.filter(a=>a.hide).map(a=>a.hide)')
   visited=set()
   for j,kind in enumerate(places):
+   if "twin" in sys.argv and j not in [10,14]:continue
    if not ev('j=>qa.hideAt(j)',j):
     print('blocked side',kind,j,flush=True)
     continue
@@ -60,7 +69,7 @@ with sync_playwright() as pw:
    visited.add(ev('j=>{let b=w.items.filter(a=>a.hide)[j].block;return w.items.findIndex(a=>a.block===b)}',j))
    ev('qa.use();qa.finishHide()')
    assert not ev('qa.shelter')
-  assert len(visited)==10,visited
+  assert len(visited)==(2 if "twin" in sys.argv else 10),visited
  if 'rooms' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   for level in [0,1]:

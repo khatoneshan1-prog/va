@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs'
 await build({
   stdin: {
     contents:
-      "import {audioReport} from './audio.js'\n" +
+      "import {audioReport} from './audio.js';import {uniforms} from './mesh.js'\n" +
       readFileSync('src/main.js', 'utf8') +
       `
 window.qa={
- get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
+ get lighting(){return uniforms},get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
  set auto(v){prefs.autoTalk=v},
  stageSet(n){state.base="salon";progress(n)},
  get stage(){return state.stage},get mode(){return mode},
@@ -27,8 +27,8 @@ window.qa={
  hideAt(index){
    const h=world.items.filter(a=>a.hide)[index]
    const y=h.block.l*3.6
-   for(let d=1.26;d>.32;d-=.09){
-     const x=h.x+Math.sin(h.yaw)*d,z=h.z-Math.cos(h.yaw)*d
+   for(const lateral of [0,.49,-.49,.77,-.77])for(let d=1.26;d>.32;d-=.09){
+     const x=h.x+Math.sin(h.yaw)*d+Math.cos(h.yaw)*lateral,z=h.z-Math.cos(h.yaw)*d+Math.sin(h.yaw)*lateral
      if(world.layout.hit(x,z,y,.238)||!world.layout.see({x,y,z},{x:h.x,y,z:h.z},h.block))continue
      try{this.aim(h.id,x,y,z)}catch(e){continue}
      if(current===h){use();return true}

@@ -140,7 +140,12 @@ export const mat = new T.ShaderMaterial({
  vec2 uv=U;
  float lid=(1.-smoothstep(.018,.056,abs(uv.y-.604)))*(1.-smoothstep(.01,.107,abs(abs(uv.x-.5)-.168)));
  uv.y+=lid*blink*.07;
- base*=mix(texture2D(face,clamp(uv,.012,.988)).rgb,vec3(.493,.321,.247),clamp(S.z,0.,1.));
+ vec3 skin=texture2D(face,clamp(uv,.012,.988)).rgb;
+ vec2 grain=vec2(.15+.064*sin(U.x*3.),.76+.061*cos(U.y*9.));
+ vec3 neck=texture2D(face,grain).rgb;
+ neck=mix(vec3(.48,.304,.229),neck,.22);
+ neck*=.64+.36*smoothstep(-.14,.81,U.y);
+ base*=mix(skin,neck,clamp(S.z,0.,1.));
  base=mix(base,vec3(.11,.082,.07),smoothstep(.942,1.04,U.y));
  }else if(S.x>8.5)base*=texture2D(photo,U).rgb;
  else{

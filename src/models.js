@@ -122,7 +122,9 @@ export function likeness(body, head) {
     const v = 0.604 + (y - 0.0407) * 5.5
     uv.setXY(j, 0.5 + x * 5.58, v)
     const blend =
-      T.MathUtils.smoothstep(z, 0.014, 0.061) * T.MathUtils.smoothstep(y, -0.096, -0.066)
+      T.MathUtils.smoothstep(z, 0.028, 0.067) *
+      T.MathUtils.smoothstep(y, -0.097, -0.069) *
+      (1 - 0.91 * T.MathUtils.smoothstep(Math.abs(x), 0.065, 0.081))
     surface.setZ(j, 1 - blend)
   }
   g.translate(head.position.x, head.position.y, head.position.z)
@@ -139,9 +141,9 @@ export function likeness(body, head) {
   mesh.bind(skeleton)
   const eyes = []
   for (let i of [-1, 1]) {
-    let eye = group(head, i * 0.0309, 0.0402, 0.0882)
-    orb(eye, 0, 0, 0, 0.0134, 0.0124, 0.0136, 0x82766c, 18)
-    orb(eye, 0, 0, 0.0122, 0.0061, 0.0062, 0.0021, 0x362620, 16)
+    let eye = group(head, i * 0.0309, 0.0402, 0.0871)
+    orb(eye, 0, 0, 0, 0.0134, 0.0108, 0.0136, 0x8c8175, 18)
+    orb(eye, 0, 0, 0.0122, 0.0058, 0.0059, 0.0021, 0x362620, 16)
     orb(eye, 0, 0, 0.0141, 0.0032, 0.0033, 0.0009, 0x100d0b)
     orb(eye, -0.0017, 0.002, 0.0149, 0.001, 0.001, 0.00055, [0xbbc5c6, -1, 0.36])
     eyes.push(freeze(eye))
@@ -152,9 +154,9 @@ export function likeness(body, head) {
     let k = v * (1.58 - 0.785 * Math.cos(a) + 0.074 * Math.sin(5 * a) + 0.05 * Math.cos(8 * a)),
       f = Math.sin(k)
     return [
-      (d + 0.089) * Math.sin(a) * f - 0.006 * (1 - v),
-      0.047 + (0.124 + d) * Math.cos(k),
-      0.003 + (0.114 + d) * Math.cos(a) * f,
+      (d + 0.09) * Math.sin(a) * f - 0.006 * (1 - v),
+      0.048 + (0.109 + d) * Math.cos(k),
+      0.003 + (0.108 + d) * Math.cos(a) * f,
     ]
   }
   patch(hair, 0x191515, 48, 18, (u, v) => wave(tau * u, v, 0.002))

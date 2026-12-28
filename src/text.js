@@ -125,7 +125,7 @@ portrait|Family portrait|عکس خانوادگی
 recording|Recording|در حال ضبط
 recordhint|Keep the subject in frame.|قاب دوربین را ثابت نگه دار.
 press|Newspaper clipping|بریدهٔ روزنامه
-pressText|October 1927. Photographer Davoud Nouri disappeared during a screening in his home. “He promised he’d film until sunrise,” said his daughter Mina. Police found the projector still running. In every frame, an empty chair.|مهر ۱۳۰۶. داوود نوری، عکاس، هنگام نمایش فیلم در خانه‌اش ناپدید شد. مینا، دخترش، گفت «قول داده بود تا صبح فیلم بگیرد.» وقتی پلیس رسید، دستگاه نمایش هنوز روشن بود. در تمام قاب‌ها فقط یک صندلی خالی دیده می‌شد.
+pressText|October 1927. Photographer Davoud Nouri disappeared during a screening in his home. “He promised he’d film until sunrise,” said his daughter Mina. She waited at the door until dawn. Police found the projector still running. In every frame, an empty chair.|مهر ۱۳۰۶. داوود نوری، عکاس، هنگام نمایش فیلم در خانه‌اش ناپدید شد. مینا، دخترش، گفت «قول داده بود تا صبح فیلم بگیرد.» تا سپیده‌دم دمِ در منتظر ماند. وقتی پلیس رسید، دستگاه نمایش هنوز روشن بود. در تمام قاب‌ها فقط یک صندلی خالی دیده می‌شد.
 portraitText|Davoud and Mina, 1927. Mina wrote on the back, “There were only two of us.” In the recording a third face turns towards Arman.|داوود و مینا، ۱۳۰۶. مینا پشت عکس نوشته «فقط ما دو نفر بودیم.» توی فیلم، صورت سومی به طرف آرمان می‌چرخد.
 still|Davoud and Mina, 1927. Is that a shadow between them?|داوود و مینا، ۱۳۰۶. آن لکهٔ بینشان سایه است؟
 fuse|Ceramic fuse|فیوز سرامیکی
@@ -147,7 +147,12 @@ intro4|Me — A full day inside. No stepping out till tomorrow night. I promise.
 intro5|Arman — There. Top window. Did you see that light go out?|آرمان — اونجا رو. پنجرهٔ بالایی. دیدی چراغش خاموش شد؟
 chat0|Arman — Leave the gate open, will you?|آرمان — در رو باز بذار، باشه؟
 gateReply|Me — You can still wait in the car.|من — هنوزم می‌تونی تو ماشین بمونی.
-gateEnd|Arman — And let you film in portrait again? Give it here.|آرمان — که باز عمودی فیلم بگیری؟ بده من.
+gateEnd|Arman — If that door shuts, I want to be on your side of it.|آرمان — اگه اون در بسته شد، می‌خوام این طرفش کنار تو باشم.
+paperAsk|Me — His daughter waited by the door till morning.|من — دخترش تا صبح دم در منتظرش موند.
+paperAnswer|Arman — My mum used to do that. Left the hall light on.|آرمان — مامانم هم همین‌طوری بود. چراغ راهرو رو روشن می‌ذاشت.
+paperPromise|Arman — If we lose each other, meet me at the car.|آرمان — اگه همدیگه رو گم کردیم، پای ماشین می‌بینمت.
+secondCamera|Arman — Where do you want the wide shot?|آرمان — نمای باز رو کجا بگیریم؟
+frameAnswer|Me — Somewhere we can see who comes down those stairs.|من — یه جایی که ببینیم کی از اون پله‌ها میاد پایین.
 chat1|Arman — No power. Check the kitchen for a spare fuse.|آرمان — برق نداریم. ببین تو آشپزخونه فیوز یدکی هست؟
 fuseFound|Me — Got one. Where’s the box?|من — پیدا کردم. جعبه‌فیوز کجاست؟
 fuseReply|Arman — The basement. I’ll come down with you.|آرمان — زیرزمینه. منم باهات میام.

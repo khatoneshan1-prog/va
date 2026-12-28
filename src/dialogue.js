@@ -70,6 +70,9 @@ export function subtitles(onNext, skipExchange) {
     true,
   )
   return {
+    get speakingAsArman() {
+      return this.talking && (speaker.textContent === 'Arman' || speaker.textContent === 'آرمان')
+    },
     get talking() {
       return !!line && !label.hidden && elapsed < (duration || 1.15) + 0.36
     },
@@ -80,7 +83,10 @@ export function subtitles(onNext, skipExchange) {
       line = ''
       label.hidden = true
     },
-    show(k, clock) {
+    show(k) {
+      // Text should be readable in roughly a second even if a slow GPU
+      // has forced the simulation to clamp its timestep.
+      const clock = performance.now() * 0.001
       if (!k || !prefs.subtitles) {
         if (line) this.clear()
         return
@@ -117,7 +123,7 @@ export function subtitles(onNext, skipExchange) {
       }
       elapsed = clock - since
       label.hidden = false
-      if (!done) reveal(duration ? Math.min(1, (clock - since) / duration) : 1)
+      if (!done) reveal(duration ? Math.min(1, elapsed / duration) : 1)
       else hint.textContent = hintText()
     },
   }

@@ -126,6 +126,32 @@ window.escapeTest = (base, hz) => {
     stage(4)
     act('press', -7.61, 0, -5.35)
     button()
+    clearExchange()
+    const guide = { ...p }
+    Object.assign(p, { x: 0, y: 0, z: 7.22, yaw: Math.PI / 2, pitch: -0.11 })
+    position(world.friend, 1.45, 0, 7.22, -Math.PI / 2)
+    play(0.012)
+    check(current?.id === 'friend', 'Conversation unavailable')
+    pressKey('KeyE')
+    check(
+      line === 'paperAsk' &&
+        subtitleQueue.map((q) => q[0]).join(',') === 'paperAnswer,paperPromise',
+      'Newspaper exchange',
+    )
+    for (let j = 0; j < 3; j++) {
+      play(0.014)
+      const text = $('speech').textContent
+      check(text.length > 4, 'Missing dialogue')
+      if ($('speech').dataset.ready !== 'true') $('sub').click()
+      check(
+        $('speech').dataset.ready === 'true' && $('speech').textContent === text,
+        'Reveal advanced past the line',
+      )
+      $('sub').click()
+    }
+    play(0.01)
+    check($('sub').hidden, 'Dialogue stuck')
+    Object.assign(p, guide)
     act('cabinet', 7.51, 0, 0.2)
     button()
     check(

@@ -52,7 +52,6 @@ let run = false,
   hidden = null,
   current = null,
   capture = 0
-let lineBegan = 0
 let line = '',
   until = 0,
   message = '',
@@ -119,7 +118,6 @@ function say(k, duration = 4.2) {
     return
   }
   line = k
-  lineBegan = time
   until = manual() ? Infinity : time + duration
 }
 function exchange(...keys) {
@@ -130,7 +128,7 @@ function exchange(...keys) {
   for (const k of keys.slice(1)) subtitleQueue.push([k, k === 'portraitReply' ? 1.65 : 3.75])
 }
 function subtitle(k) {
-  talk.show(k, time)
+  talk.show(k)
 }
 function menu() {
   change('menu')
@@ -463,10 +461,16 @@ function use() {
     n = state.stage
   if (id === 'friend') {
     if (n === 6 && p.z > 5.3 && floorOf(p) === 0) parting()
-    else exchange(n === 6 ? 'panic' : 'chat' + (n < 2 ? 0 : n < 4 ? 1 : n === 4 ? 2 : 3))
+    else if (n === 6) exchange('panic')
+    else if (state.notes.includes('press') && !state.discussedNews) {
+      state.discussedNews = true
+      exchange('paperAsk', 'paperAnswer', 'paperPromise')
+    } else if (n === 3) exchange('fuseReply')
+    else if (n === 4) exchange('secondCamera', 'frameAnswer')
+    else if (n === 5) exchange('portraitEnd')
+    else exchange(n < 2 ? 'chat0' : 'chat1')
     return
   }
-  // Working the latch slowly while crouched carries less than a slam.
   if (id === 'gramophone') {
     if (world.recordPlayer.start() && n >= 7 && !state.heardRecord) {
       state.heardRecord = true
@@ -474,6 +478,7 @@ function use() {
     }
     return
   }
+  // Working the latch slowly while crouched carries less than a slam.
   ai.hear(p, duck && (a.leaf || a.slide) ? 3.4 : 7)
   if (id === 'entry' && n === 6) {
     parting()
@@ -847,10 +852,8 @@ function play(dt) {
   }
   updateObjects(dt)
   if (time >= until && subtitleQueue.length) say(...subtitleQueue.shift())
-  friend.speaking =
-    time < until &&
-    time - lineBegan < 2.8 &&
-    /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
+  subtitle(time < until ? line : '')
+  friend.speaking = talk.speakingAsArman
   world.recordPlayer.tick(dt, ai)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
@@ -883,7 +886,6 @@ function play(dt) {
   let hint = prompt()
   if ($('prompt').textContent !== hint) $('prompt').textContent = hint
   $('notice').textContent = expires > time ? tr(message) : ''
-  subtitle(time < until ? line : '')
   record(dt)
   updateHUD()
   let threat = ai.state === 'chasing' || ai.state === 'attacking'
@@ -931,7 +933,7 @@ function drive(dt, ending) {
   subtitle(
     (ending ? 'out' : 'intro') + (ending ? Math.min(3, Math.floor(t / 3.5)) : Math.floor(t / 4.5)),
   )
-  friend.speaking = talk.talking && (ending ? t > 3.5 && t < 7 : Math.floor(t / 4.5) % 2 === 1)
+  friend.speaking = talk.speakingAsArman
   friend.animate(time, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
   camera.position.set(p.x + 0.455 * sign, 1.35 + Math.sin(t * 8) * 0.005, z + 0.217 * sign)
   let left = ending
@@ -983,7 +985,7 @@ function frame(now) {
   let { camera, friend, foe } = world
   if (mode === 'parting') {
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
-    friend.speaking = talk.talking && (sceneTime < 3.4 || sceneTime > 6.8)
+    friend.speaking = talk.speakingAsArman
     if (sceneTime >= 10.2) {
       depart()
       return

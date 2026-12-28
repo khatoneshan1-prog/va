@@ -177,7 +177,10 @@ export function audioLayout(layout) {
 }
 export function murmur(k, voice) {
   if (!ctx) return
-  const fear = /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|chairReply/.test(k)
+  const fear =
+    /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|chairReply|musicSecond|paperPromise/.test(
+      k,
+    )
   const eerie = voice === 'The Witness' || voice === 'شاهد'
   const arman = voice === 'Arman' || voice === 'آرمان'
   let channel = gain(fx, 1)
@@ -186,11 +189,14 @@ export function murmur(k, voice) {
   shade.frequency.value = eerie ? 2800 : fear ? 1700 : 870
   shade.connect(channel)
   let speed = (arman ? 0.79 : 1.04) * rand(0.91, 1.08)
-  if (eerie) clip('whisper', shade, 0.57, 6.8, 2.27, 0.83)
-  else if (fear) {
+  if (eerie) {
+    const offset = k === 'birdReply' ? 0.28 : k === 'atticWhisper' ? 6.64 : 6.84
+    clip('whisper', shade, 0.54, offset, k === 'out3' ? 2.35 : 1.64, k === 'out3' ? 0.74 : 0.89)
+    if (k === 'out3') clip('whisper', shade, 0.23, 0.42, 1.84, 0.87, 0.19)
+  } else if (fear) {
     clip('fear', shade, 0.36, arman ? 1.87 : 0.93, 1.29, speed)
     if (arman && /^go/.test(k)) clip('throat7', shade, 0.14, 4.89, 1.13, 0.91, 0.68)
-  } else if (arman && /^(intro1|chat.|fuseReply|gateEnd)$/.test(k))
+  } else if (arman && /^(intro1|intro3|chat.|fuseReply|gateEnd|paperAnswer|secondCamera)$/.test(k))
     clip('throat7', shade, 0.22, k === 'intro1' ? 1.04 : 4.19, 1.13, rand(0.91, 1.03))
   else clip('breath', shade, 0.14, rand(0.3, 4), 1.24, speed)
   return () => fade(channel, 0, 0.03)

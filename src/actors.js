@@ -316,8 +316,22 @@ export function actor(scene, monster = false) {
       [0.492, 0.133, 0.095],
       [0.522, 0.116, 0.111],
       [0.567, 0.104, 0.091],
-      [0.591, 0.092, 0.081],
+      [0.592, 0.105, 0.093],
+      [0.615, 0.094, 0.091],
+      [0.619, 0.084, 0.087],
+      [0.603, 0.071, 0.081],
     ])
+    for (const j of [0, 1, 2]) {
+      patch(body, [0x777975, 13], 36, 2, (u, v) => {
+        const a = turn * u,
+          r = 0.101 + 0.004 * Math.sin(a * 4 + j)
+        return [
+          r * Math.sin(a),
+          0.574 + 0.013 * j + 0.005 * v + 0.008 * Math.sin(a * 2),
+          r * Math.cos(a) * 0.94 + 0.007,
+        ]
+      })
+    }
     // A soft hood gathered around the back of the jacket.
     patch(body, [0x607676, 13], 40, 10, (u, v) => {
       const a = turn * u,
@@ -490,9 +504,13 @@ export function actor(scene, monster = false) {
       skirt.rotation.z = gait * 0.074
     }
     if (!monster) {
+      if (!drive && stride < 0.18) {
+        head.rotation.y *= 0.66
+        head.rotation.x += stress * 0.046
+      }
       for (const pupil of hairpiece.userData.eyes) {
         pupil.rotation.y = glance * 0.32
-        pupil.scale.y = 1 - uniforms.blink.value * 0.92
+        pupil.scale.y = (0.883 + 0.102 * stress) * (1 - uniforms.blink.value * 0.92)
       }
       uniforms.nerve.value = stress
       uniforms.jaw.value = model.speaking ? 0.52 + 0.43 * Math.sin(t * 18) : stress * 0.44

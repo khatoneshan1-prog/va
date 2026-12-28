@@ -61,4 +61,4 @@ let page = text('index.html')
     () =>
       '<template id="licenses">' + licenses.join('\n').replaceAll('<', '&lt;') + '</template></body>',
   )
-writeFileSync(process.argv[2] || '../Abandoned-Villa-6.0.html', page)
+writeFileSync(process.argv[2] || '../Abandoned-Villa-7.0-dev.html', page)

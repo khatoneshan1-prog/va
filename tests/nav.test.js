@@ -41,10 +41,10 @@ test('Interactable route from the gate to both bases, through all floors and bac
     [2.5, -3.6, -7.2],
     [-7.8, 0, 6.83],
     [5, 0, 4.27],
-    [-1.75, 0, -4.32],
+    [-1.35, 0, -4.32],
     [0.55, 0, 7.44],
     [-6, 3.6, 4.01],
-    [1.75, 3.6, 4.22],
+    [1.35, 3.6, 5.55],
     [0, 7.2, -6.14],
     [0, -3.6, 3.68],
     [0, -3.6, 6.78],
@@ -158,18 +158,18 @@ test('Locks, obstructions and restored swings respect the actual panel', () => {
   assert.ok(!d.open)
   d.locked = false
   setDoor(d, true)
-  tickDoor(d, 1, [at(1.75, 3.6, 2.1)])
-  assert.ok(d.angle < Math.PI / 2)
+  tickDoor(d, 1, [at(1.35, 3.6, 4.84)])
+  assert.ok(Math.abs(d.angle) < Math.PI / 2 && d.motion.blocked)
   tickDoor(d, 1, [])
-  assert.equal(d.angle, Math.PI * 0.506)
+  assert.equal(d.angle, -Math.PI * 0.506)
   restoreDoor(d, true, -1)
   assert.equal(d.leaf.rotation.y, -Math.PI * 0.506)
   restoreDoor(d, true)
 })
 
 test('Pathfinding can start at the stair landing itself in both directions', () => {
-  const low = at(-1.75, 0, 3.6),
-    high = at(-1.75, 3.6, -3.6)
+  const low = at(-1.35, 0, 3.6),
+    high = at(-1.35, 3.6, -3.6)
   follow(low, high)
-  follow(high, at(-1.75, 0, 3.6))
+  follow(high, at(-1.35, 0, 3.6))
 })

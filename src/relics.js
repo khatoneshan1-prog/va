@@ -24,6 +24,8 @@ export function relics(w) {
   const brass = [0xca9f65, 8, 0.08, 0.54],
     porcelain = [0xe6d6b7, 0, 0, 0.8]
   // The hands stick at the time the stream ends. The pendulum keeps swinging.
+  layout.add(0, 2.38, 8.74, 0.81, 0.39, 'tall')
+  layout.add(1, -3.12, -3.65, 0.43, 1.38, 'tall')
   const clock = group(geo, 2.38, 1.97, 8.74)
   clock.rotation.y = pi
   b(clock, 0, -0.214, 0, 0.66, 1.57, 0.156, oak, 0.037)
@@ -92,7 +94,8 @@ export function relics(w) {
     const r = 0.301 - 0.012 * i
     b(bellows, 0, 0.155, 0.037 + i * 0.028, r, r * 0.79, 0.04, i % 2 ? black : [0x673932, 14], 0.01)
   }
-  for (let i of [-1, 1]) rod(bellows, [0.179 * i, 0.027, 0], [0.179 * i, 0.027, 0.319], 0.012, brass)
+  for (let i of [-1, 1])
+    rod(bellows, [0.179 * i, 0.027, 0], [0.179 * i, 0.027, 0.319], 0.012, brass)
   c(bellows, 0, 0.158, 0.285, 0.087, 0.139, brass, 0.093, 18).rotation.x = pi / 2
   c(bellows, 0, 0.158, 0.359, 0.067, 0.017, black).rotation.x = pi / 2
   o(bellows, 0, 0.158, 0.369, 0.05, 0.05, 0.013, glass)
@@ -169,7 +172,8 @@ export function relics(w) {
     const t = j * 0.196,
       x = 1.98 + Math.cos(t) * (0.26 + 0.066 * t),
       z = 6.9 + Math.sin(t) * (0.26 + 0.066 * t)
-    b(geo, x, -3.579 + 0.001 * Math.sin(t * 2), z, 0.154, 0.007, 0.039, black).rotation.y = -t - pi / 2
+    b(geo, x, -3.579 + 0.001 * Math.sin(t * 2), z, 0.154, 0.007, 0.039, black).rotation.y =
+      -t - pi / 2
   }
   // A contact print glows on the wall as long as the reel runs.
   const print = group(scene, -2.36, -1.92, 5.37)

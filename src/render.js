@@ -105,6 +105,7 @@ export async function renderWorld(progress) {
     rain.position.y = -((t * 8) % 5)
     let street = eye.z > 22,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
+    world.shell.visible = eye.z < 64
     for (let m of chunks) {
       let bounds = m.geometry.boundingBox
       let tooHigh = indoor && bounds.min.y > eye.y + 5.25

@@ -27,6 +27,17 @@ export function details(w) {
   w.ornaments = []
   w.mirrors = []
   function portrait(x, y, z, a, width, height, tex, tilt = 0) {
+    const vertical = Math.abs(Math.sin(a)) > 0.8
+    const span = width * Math.cos(tilt) + height * Math.abs(Math.sin(tilt))
+    const block = layout.add(
+      Math.floor(y / 3.6),
+      x + 0.04 * Math.sin(a),
+      z + 0.04 * Math.cos(a),
+      vertical ? 0.16 : span,
+      vertical ? span : 0.16,
+      'frame',
+    )
+    ;(w.frames ??= []).push({ x, y, z, a, width, height, block })
     let q = group(geo, x, y, z)
     q.rotation.set(0, a, tilt, 'YXZ')
     b(q, 0, 0, 0, width, height, 0.088, oak)
@@ -105,9 +116,10 @@ export function details(w) {
       }
     }
     for (let j of [-1, 1]) {
-      for (let z of [2.26, 8.74])
+      for (let z of [2.14, 8.802])
         for (let i = 0; i < 6; i++)
-          b(geo, j * (4.14 + 1.26 * i), y + 0.572, z, 1.04, 0.56, 0.05, oak, 0.016)
+          if (!(j === 1 && l === 0 && z < 3 && i >= 3))
+            b(geo, j * (4.14 + 1.26 * i), y + 0.572, z, 1.04, 0.56, 0.05, oak, 0.016)
       for (let z of [-8.28, -3.84, 1.51, 8.22]) {
         let x = j * 10.91
         for (let i = 0; i < 4; i++)
@@ -160,11 +172,11 @@ export function details(w) {
     return (i * 2 * pi) / n
   }
   portrait(-11.209, 2, 5.42, pi / 2, 2.71, 1.63, 18, 0.04)
-  portrait(10.03, 1.96, 2.19, 0, 1.43, 1.82, 19, -0.18)
+  portrait(6.96, 1.97, 2.14, 0, 1.43, 1.61, 19, -0.037)
   portrait(-11.2, 5.59, 5.39, pi / 2, 2.56, 1.73, 19, -0.025)
   portrait(7.7, 5.61, 2.19, 0, 1.49, 1.57, 18)
   portrait(-5.42, 5.48, -8.78, 0, 1.03, 1.29, 19, 0.07)
-  portrait(10.67, 5.26, -3.16, pi, 1.27, 1.19, 18, 0.19)
+  portrait(10.39, 5.26, -3.16, pi, 1.27, 1.19, 18, 0.19)
   candles(-7.66, 0.86, -6.8, 3)
   candles(6.88, 1.07, -4.51, 2)
   stand(-5.51, 4.91, 2.69, 0.06)
@@ -195,7 +207,8 @@ export function details(w) {
       let x = -4.5 + i * 0.562,
         y = 2.69 - (x + 5) * 0.039
       b(q, x, y - 0.204, 0, 0.33, 0.417, 0.016, cream).rotation.z = 0.055
-      b(q, x, y - 0.204, 0.014, 0.292, 0.36, 0.011, [0xc0ad9a, i % 3 === 0 ? 19 : 9]).rotation.z = 0.055
+      b(q, x, y - 0.204, 0.014, 0.292, 0.36, 0.011, [0xc0ad9a, i % 3 === 0 ? 19 : 9]).rotation.z =
+        0.055
       b(q, x, y, 0, 0.033, 0.097, 0.05, wood)
     }
   }
@@ -233,7 +246,12 @@ export function details(w) {
       }
     }
     for (let j = 0; j < 18; j++)
-      paper(sign * (0.81 + rand() * 3.32), 7.235 + 0.003 * (j % 4), -5.3 - rand() * 3.42, j % 2 ? 9 : 0)
+      paper(
+        sign * (0.81 + rand() * 3.32),
+        7.235 + 0.003 * (j % 4),
+        -5.3 - rand() * 3.42,
+        j % 2 ? 9 : 0,
+      )
     let x0 = sign * 1.35
     for (let k = 0; k < 4; k++) {
       let z = -7.65 + rand() * 0.45

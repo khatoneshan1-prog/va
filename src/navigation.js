@@ -1,15 +1,17 @@
 import { doorHit } from './doors.js'
 export const H = 3.6
+export const stairHalf = 0.81,
+  run = 2.8
 export const flights = [
-  { x: 1.75, l: -1 },
-  { x: -1.75, l: 0 },
-  { x: 1.75, l: 1 },
+  { x: 1.35, l: -1 },
+  { x: -1.35, l: 0 },
+  { x: 1.35, l: 1 },
 ]
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z, (a.y ?? 0) - (b.y ?? 0))
 export const floorOf = (p) => Math.round(p.y / H)
 export function elevation(x, z, y) {
   for (let f of flights) {
-    if (Math.abs(x - f.x) > 0.91 || Math.abs(y - (f.l + 0.5) * H) > 1.9) continue
+    if (Math.abs(x - f.x) > stairHalf || Math.abs(y - (f.l + 0.5) * H) > 1.9) continue
     if (Math.abs(z) <= 2.8) return (f.l + (2.8 - z) / 5.6) * H
   }
   return Math.round(y / H) * H
@@ -44,7 +46,9 @@ export class Layout {
       }
       if (doorHit(d, x, z, r)) return d.block
     }
-    let list = this.buckets.get(Math.round(y / H) * 10000 + (Math.floor(x) + 40) * 100 + Math.floor(z))
+    let list = this.buckets.get(
+      Math.round(y / H) * 10000 + (Math.floor(x) + 40) * 100 + Math.floor(z),
+    )
     if (!list) return false
     for (let b of list) {
       if (b.door || (vision && b.kind === 'low')) continue
@@ -91,7 +95,12 @@ export class Layout {
       start = a,
       points = []
     for (let f of flights)
-      if (Math.abs(a.x - f.x) < 0.91 && Math.abs(a.z) < 2.8 && a.y > f.l * H && a.y < (f.l + 1) * H) {
+      if (
+        Math.abs(a.x - f.x) < stairHalf &&
+        Math.abs(a.z) < 2.8 &&
+        a.y > f.l * H &&
+        a.y < (f.l + 1) * H
+      ) {
         let up = b.y > a.y
         l = f.l + (up ? 1 : 0)
         start = { x: f.x, z: up ? -3.6 : 3.6, y: l * H }
@@ -149,7 +158,11 @@ export class Layout {
         for (let dz = -1; dz <= 1; dz++) {
           let i = n.i + dx,
             j = n.j + dz
-          if (!seen.has(i * 200 + j) && valid(i, j) && (!dx || !dz || (valid(i, n.j) && valid(n.i, j))))
+          if (
+            !seen.has(i * 200 + j) &&
+            valid(i, j) &&
+            (!dx || !dz || (valid(i, n.j) && valid(n.i, j)))
+          )
             open.push(node(i, j, n.g + Math.hypot(dx, dz), n))
         }
     }

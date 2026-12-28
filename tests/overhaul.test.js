@@ -174,7 +174,7 @@ test('Broken or incomplete checkpoints recover the previous valid V5 format save
 test('The hunter can select a new patrol midway up a flight, even with no random detours', () => {
   const h = reset()
   h.reset(7)
-  position(w.foe, -1.75, 1.8, 0)
+  position(w.foe, -1.35, 1.8, 0)
   const random = Math.random
   try {
     Math.random = () => 0.95

@@ -1,3 +1,4 @@
+import { staircase } from './stairs.js'
 import { relics } from './relics.js'
 import { details } from './detail.js'
 import { restoreDoor } from './doors.js'
@@ -22,7 +23,7 @@ import {
   gold,
   glass,
 } from './mesh.js'
-import { Layout, H, flights } from './navigation.js'
+import { Layout, H, flights, stairHalf } from './navigation.js'
 import { lamp, furnish } from './furniture.js'
 export function villa(scene) {
   let geo = group(scene),
@@ -34,7 +35,8 @@ export function villa(scene) {
     items.push(item)
     return item
   }
-  let world = { scene, geo, layout, add, items, lights }
+  const shell = group(scene)
+  let world = { scene, geo, layout, add, items, lights, shell }
   function door(l, x, z, w, a = 0, id = 'door', opened = false) {
     let y = l * H,
       vert = !!a,
@@ -59,6 +61,8 @@ export function villa(scene) {
     block.door = item
     layout.doors.push(item)
     item.defaultSign = a ? -Math.sign(x) : id === 'vault' ? -1 : 1
+    if (a && Math.abs(z) < 2) item.fixedSign = item.defaultSign
+    if (!a && id === 'door') item.fixedSign = item.defaultSign = z > 0 ? -1 : 1
     if (id === 'gate') {
       p.position.x = w * 0.25
       w *= 0.5
@@ -114,7 +118,8 @@ export function villa(scene) {
       if (item.locked) {
         const z = id === 'vault' ? -0.11 : 0.11
         b(p, 0, 1.4, z, 0.3, 0.39, 0.095, iron, 0.019)
-        for (let i of [-1, 0, 1]) c(p, i * 0.084, 1.4, z * 1.52, 0.038, 0.058, gold).rotation.x = pi / 2
+        for (let i of [-1, 0, 1])
+          c(p, i * 0.084, 1.4, z * 1.52, 0.038, 0.058, gold).rotation.x = pi / 2
       }
     }
     freeze(leaf)
@@ -129,7 +134,7 @@ export function villa(scene) {
   }
   function wall(l, x, z, w, d, m, trim = true, base = 0, h = H) {
     let y = l * H + base
-    b(geo, x, y + h / 2, z, w, h, d, m, 0, 3.55)
+    b(shell, x, y + h / 2, z, w, h, d, m, 0, 3.55)
     if (base === 0) layout.add(l, x, z, w, d)
     if (trim)
       for (let [e, t] of [
@@ -143,7 +148,7 @@ export function villa(scene) {
     if (trim) b(geo, x, l * H + 0.596, z, w + 0.035, 0.813, d + 0.036, wood, 0, 1.4)
   }
   function slab(l, x1, x2, z1, z2, m) {
-    b(geo, (x1 + x2) / 2, l * H - 0.089, (z1 + z2) / 2, x2 - x1, 0.178, z2 - z1, m, 0, 3.7)
+    b(shell, (x1 + x2) / 2, l * H - 0.089, (z1 + z2) / 2, x2 - x1, 0.178, z2 - z1, m, 0, 3.7)
   }
   for (let l = -1; l <= 2; l++) {
     let M = l === -1 ? [0xdddddf, 5] : l === 2 ? wood : [0xc3b5a2, l === 0 ? 1 : 0],
@@ -152,10 +157,10 @@ export function villa(scene) {
     if (!hole) slab(l, -11.4, 11.4, -9, 9, F)
     else {
       let x = hole.x
-      slab(l, -11.4, x - 0.96, -9, 9, F)
-      slab(l, x + 0.96, 11.4, -9, 9, F)
-      slab(l, x - 0.96, x + 0.96, -9, -2.8, F)
-      slab(l, x - 0.96, x + 0.96, 2.8, 9, F)
+      slab(l, -11.4, x - stairHalf, -9, 9, F)
+      slab(l, x + stairHalf, 11.4, -9, 9, F)
+      slab(l, x - stairHalf, x + stairHalf, -9, -2.8, F)
+      slab(l, x - stairHalf, x + stairHalf, 2.8, 9, F)
     }
     for (let i of [-1, 1]) wall(l, i * 11.4, 0, 0.25, 18.3, M, l === 0 || l === 1)
     wall(l, 0, -9, 22.8, 0.22, M, l >= 0 && l < 2)
@@ -189,51 +194,14 @@ export function villa(scene) {
     for (let X of l === -1 ? [0] : [-7.4, 0, 7.4])
       for (let Z of [-6, -0.5, 5.5]) {
         if (l === -1 && Z > 0) continue
+        if (X === 0 && Z === -0.5) continue
         if ((l === 0 || l === 1) && X === 0 && Z === 5.5) continue // Chandelier in the stair hall.
         lamp(geo, X, l * H + 2.61, Z)
         o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
       }
   }
   slab(3, -11.65, 11.65, -9.25, 9.25, oak)
-  for (let { l, x } of flights) {
-    for (let i = 0; i < 18; i++)
-      b(
-        geo,
-        x,
-        l * H + i * 0.2 + 0.091,
-        2.8 - ((i + 0.5) * 5.6) / 18,
-        1.91,
-        0.222,
-        0.33,
-        l === -1 ? [0xb3aea7, 5] : wood,
-      )
-    for (let i of [-1, 1]) {
-      let X = x + 0.956 * i
-      for (let L of [l, l + 1]) layout.add(L, X, 0, 0.102, 5.74)
-      rod(geo, [X, l * H + 1, 2.87], [X, (l + 1) * H + 1, -2.8], 0.066, oak)
-      for (let j = 0; j <= 14; j++) {
-        let Y = l * H + (j * H) / 14,
-          Z = 2.8 - j * 0.4
-        c(geo, X, Y + 0.51, Z, 0.032, 1, wood)
-        c(geo, X, Y + 0.57, Z, 0.057, 0.27, gold)
-      }
-      b(geo, X, (l + 1) * H + 1, 0, 0.092, 0.104, 5.6, wood)
-      for (let j = -7; j <= 7; j++) c(geo, X, (l + 1) * H + 0.5, j * 0.4, 0.031, 1, iron)
-    }
-    layout.add(l, x, -2.85, 1.89, 0.1)
-    layout.add(l + 1, x, 2.85, 1.89, 0.1)
-    b(geo, x, l * H + 1.72, -2.814, 1.84, 3.42, 0.09, l === -1 ? iron : oak)
-    b(geo, x, (l + 1) * H + 0.56, 2.814, 1.86, 1.12, 0.09, oak)
-    if (l === 0) {
-      b(geo, x, 1.73, -2.889, 1.69, 1.88, 0.124, gold)
-      b(geo, x, 1.73, -2.96, 1.52, 1.72, 0.04, [0xf1dfd3, 9])
-      add('portrait', x, 1.71, -3.02)
-    }
-    if (l === 1) {
-      door(1, x, 3.02, 1.79, 0, 'attic')
-      for (let j of [-1, 1]) b(geo, x + j * 0.9, 5.25, 0.04, 0.055, 3.32, 5.48, oak, 0, 2)
-    }
-  }
+  staircase(world, door)
   for (let i of [-1, 1]) wall(-1, i * 6.22, 5.18, 10.36, 0.3, [0xaaaaaa, 5], false)
   door(-1, 0, 5.18, 2.08, 0, 'vault')
   for (let i = -1; i <= 1; i++)
@@ -241,6 +209,30 @@ export function villa(scene) {
   for (let j = -4; j <= 4; j++) {
     b(geo, 0, 10.39, 2 * j, 22.68, 0.37, 0.31, oak, 0, 2)
     for (let i of [-1, 1]) rod(geo, [i * 11, 8.02, j * 2], [i * 8.46, 10.36, j * 2], 0.131, oak)
+  }
+  // Continuous plaster soffits and mouldings above the inhabited rooms.
+  for (let level of [0, 1]) {
+    let Y = (level + 1) * H - 0.188
+    for (let i of [-1, 1]) {
+      for (let [a, z] of [
+        [-6, 5.78],
+        [-0.5, 4.78],
+        [5.5, 6.76],
+      ]) {
+        let X = i * 7.4
+        b(shell, X, Y, a, 7.88, 0.035, z, [0xafa08b, 0], 0, 3.48)
+        for (let q of [-1, 1]) {
+          b(geo, X + q * 3.68, Y - 0.043, a, 0.115, 0.084, z - 0.42, wood)
+          b(geo, X, Y - 0.043, a + q * (z / 2 - 0.24), 7.37, 0.084, 0.115, wood)
+        }
+        for (let j of [-1, 1]) b(geo, X + j * 1.24, Y - 0.025, a, 0.072, 0.054, z - 0.48, oak)
+      }
+    }
+    for (let z of [-8.66, -3.21, 4.55, 8.62]) {
+      if (level === 1 && z === 4.55) continue
+      b(geo, 0, Y - 0.085, z, 6.66, 0.16, 0.148, wood)
+      b(geo, 0, Y - 0.162, z, 6.66, 0.064, 0.186, oak)
+    }
   }
   function windowAt(x, y, z, a, out, warm) {
     let p = group(geo, x, y, z)
@@ -309,13 +301,15 @@ export function villa(scene) {
     lamp(geo, j * 1.59, 2.71, 9.55)
   }
   b(geo, 0, 3.64, 10.54, 6.65, 0.24, 3.12, cream)
-  for (let i = 0; i < 29; i++) b(geo, 0, 10.86 + i * 0.114, 9, 23.78 - i * 0.802, 0.121, 0.46, oak, 0, 2)
+  for (let i = 0; i < 29; i++)
+    b(geo, 0, 10.86 + i * 0.114, 9, 23.78 - i * 0.802, 0.121, 0.46, oak, 0, 2)
   for (let x of [-7, 6, 0]) {
     let q = group(geo, x, 0, 9.77),
       Y = x ? 7.19 : 3.71
     for (let i = 0; i < 19; i++)
       b(q, 0, Y + i * 0.168, 0, 6.58 - i * 0.34, 0.17, 1.38, [0xaab4bc, 0], 0, 2)
-    for (let i of [-1, 1]) b(q, i * 1.72, Y + 1.68, 0, 5.12, 0.23, 2.02, iron).rotation.z = -i * 0.786
+    for (let i of [-1, 1])
+      b(q, i * 1.72, Y + 1.68, 0, 5.12, 0.23, 2.02, iron).rotation.z = -i * 0.786
     ring(q, 0, Y + 1.3, 0.73, 0.604, 0.095, wood)
     c(q, 0, Y + 1.3, 0.715, 0.56, 0.08, glass, 0.56, 22).rotation.x = pi / 2
   }
@@ -374,6 +368,7 @@ export function villa(scene) {
   furnish(world)
   details(world)
   relics(world)
+  freeze(shell, 10)
   freeze(geo, 6)
   freeze(lights)
   return world

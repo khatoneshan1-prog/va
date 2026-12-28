@@ -1,4 +1,4 @@
-import { setDoor, tickDoor, restoreDoor, reachDoor, doorAim, doorHit } from './doors.js'
+import { setDoor, tickDoor, restoreDoor, reachDoor, panelDistance, doorHit } from './doors.js'
 import { gait } from './surfaces.js'
 import { haunting } from './haunting.js'
 let haunt,
@@ -13,7 +13,20 @@ import { V, pi } from './mesh.js'
 import { dist, floorOf, elevation } from './navigation.js'
 import { hunter, position } from './ai.js'
 import { renderWorld } from './render.js'
-import { prefs, read, save, tr, translate, home, dialog, note, page, rain, $, settings } from './ui.js'
+import {
+  prefs,
+  read,
+  save,
+  tr,
+  translate,
+  home,
+  dialog,
+  note,
+  page,
+  rain,
+  $,
+  settings,
+} from './ui.js'
 import { audioStart, audioSettings, mix, sound, footstep } from './audio.js'
 import { controls } from './input.js'
 import { chapter } from './text.js'
@@ -50,7 +63,8 @@ function change(next) {
   input.reset()
   if (['menu', 'panel', 'loading'].includes(next)) mix(0, next, p, 0, false, false)
   if (next !== 'panel') sceneTime = 0
-  for (let k of ['hud', 'menu', 'loading', 'finder', 'skip', 'sub', 'blind', 'overlay']) show(k, false)
+  for (let k of ['hud', 'menu', 'loading', 'finder', 'skip', 'sub', 'blind', 'overlay'])
+    show(k, false)
   show('hud', playing())
   show('loading', mode === 'loading')
   show('skip', ['intro', 'ending', 'parting'].includes(mode))
@@ -389,6 +403,7 @@ function keypad() {
 }
 function use() {
   if (!playing()) return
+  if (!shelter) findTarget()
   if (hidden) {
     hidden = null
     exitAngle = p.yaw
@@ -555,20 +570,45 @@ function findTarget() {
     if (d > a.range || d < 0.04) return
     let dot = dir.dot(v.normalize())
     let factor = dot - d * 0.038 + (a.leaf && !a.open ? 0.065 : 0) - (a.leaf && a.open ? 0.082 : 0)
-    if (dot < (a.leaf ? (d < 0.93 ? 0.22 : 0.74) : a.hide ? 0.8 : 0.83) || factor <= score) return
+    const radius = a.hide
+      ? 0.58
+      : a.id === 'friend'
+        ? 0.31
+        : a.rig
+          ? 0.44
+          : a.id === 'portrait'
+            ? 0.65
+            : 0.335
+    if (
+      dot <= 0 ||
+      (!a.leaf && d * Math.sqrt(Math.max(0, 1 - dot * dot)) > radius) ||
+      factor <= score
+    )
+      return
     if (!layout.see(p, { x: target.x, y: p.y, z: target.z }, a.block)) return
     best = a
     score = factor
   }
   for (let a of items) {
     if (a.leaf) {
-      if (a.twin) check(a, doorAim(a, 0.82, true))
-      check(a, doorAim(a, 0.82))
-      check(a, doorAim(a, 0.42))
-      if (a.open && Math.hypot(p.x - a.x, p.z - a.z) < 0.55 && !(a.id === 'entry' && state.stage === 6))
+      if (a.id === 'vault' && state.stage < 10 && p.z > 5) continue
+      if (
+        a.id === 'entry' &&
+        state.stage === 6 &&
+        p.z < 9 &&
+        p.z > 6.8 &&
+        Math.abs(p.x) < 1.22 &&
+        dir.z > 0.94
+      ) {
+        // The meeting point at the threshold is a story trigger, not a close action.
+        check(a)
         continue
+      }
+      if (!reachDoor(a, p)) continue
+      const t = panelDistance(a, pos, dir)
+      if (Number.isFinite(t)) check(a, pos.clone().addScaledVector(dir, t))
+      continue
     }
-    if (a.id === 'vault' && state.stage < 10 && p.z > 5) continue
     check(a)
   }
   if (friend.root.visible) {
@@ -608,17 +648,20 @@ function updateObjects(dt) {
   world.clock.weight.rotation.z = n < 7 ? 0.255 * Math.sin(time * 3.14) : 0
   world.print.visible = n === 11
   world.print.scale.y = prefs.gentle ? 1 : 0.994 + 0.006 * Math.sin(time * 21)
-  if (n === 11) for (let [i, spool] of world.spools.entries()) spool.rotation.z += dt * (i ? 0.7 : 0.89)
+  if (n === 11)
+    for (let [i, spool] of world.spools.entries()) spool.rotation.z += dt * (i ? 0.7 : 0.89)
   for (let a of world.items) {
     if (a.leaf) {
       tickDoor(a, dt, bodies)
     }
     if (a.cupboard)
       a.cupboard.rotation.y += ((a.out ? -2.94 : 0) - a.cupboard.rotation.y) * Math.min(1, dt * 6)
-    if (a.slide) a.slide.position.z += ((a.out ? 0.42 : 0) - a.slide.position.z) * Math.min(1, dt * 9)
+    if (a.slide)
+      a.slide.position.z += ((a.out ? 0.42 : 0) - a.slide.position.z) * Math.min(1, dt * 9)
     if (a.rig) a.rig.visible = a.id === state.base
   }
-  world.switch.rotation.x += ((n >= 4 ? -0.76 : 0.76) - world.switch.rotation.x) * Math.min(1, dt * 7)
+  world.switch.rotation.x +=
+    ((n >= 4 ? -0.76 : 0.76) - world.switch.rotation.x) * Math.min(1, dt * 7)
   world.screen.visible = spook > 1.1
   if (world.screen.visible) {
     spook -= dt
@@ -657,7 +700,8 @@ function record(dt) {
   let id = current?.id
   if ((id === 'portrait' && state.stage === 5) || (id === 'plate' && state.stage === 9)) {
     capture += dt
-    $('rec').textContent = '● ' + tr('recording') + ' ' + Math.min(100, Math.floor(capture * 64)) + '%'
+    $('rec').textContent =
+      '● ' + tr('recording') + ' ' + Math.min(100, Math.floor(capture * 64)) + '%'
     $('prompt').textContent = ''
     if (capture > 1.56) {
       state.notes.push(id)
@@ -732,14 +776,15 @@ function play(dt) {
   }
   updateObjects(dt)
   if (time >= until && subtitleQueue.length) say(...subtitleQueue.shift())
-  friend.speaking = time < until && /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
+  friend.speaking =
+    time < until && /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
-    let active = film && floorOf(p) === 0 && p.z < -3 && Math.hypot(p.x + 1.75, p.z + 3) < 4
+    let active = film && floorOf(p) === 0 && p.z < -3 && Math.hypot(p.x + 1.35, p.z + 3) < 4
     foe.root.visible = active
     if (active) {
       let turn = Math.min(1, capture / 1.26)
-      position(foe, -1.75, -0.25, -3.12 - 0.12 * turn, pi - 0.42 * (1 - turn))
+      position(foe, -1.35, -0.25, -3.12 - 0.12 * turn, pi - 0.42 * (1 - turn))
       foe.animate(time, dt, 0, false, 0.68, 'stalking')
     }
     if (spook === 0 && p.z < 4) {
@@ -763,7 +808,8 @@ function play(dt) {
   let threat = ai.state === 'chasing' || ai.state === 'attacking'
   let interference =
     film &&
-    ((foe.root.visible && dist(p, foe.root.position) < 6) || (world.marks.visible && floorOf(p) === 2))
+    ((foe.root.visible && dist(p, foe.root.position) < 6) ||
+      (world.marks.visible && floorOf(p) === 2))
   $('view').style.filter = film
     ? 'saturate(.32) contrast(1.12) brightness(' +
       (interference && !prefs.gentle ? 1.055 + Math.sin(time * 19) * 0.113 : 1.08) +

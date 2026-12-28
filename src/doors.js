@@ -29,7 +29,7 @@ export function poseDoor(d, a) {
   if (d.twin) d.twin.rotation.y = -a
 }
 export function restoreDoor(d, opened, sign = 0) {
-  d.sign = sign || d.defaultSign
+  d.sign = d.fixedSign || sign || d.defaultSign
   d.open = opened
   d.motion = null
   poseDoor(d, opened ? d.sign * swing : 0)
@@ -44,11 +44,12 @@ export function setDoor(d, open, actor, style = 'hand', emit = () => {}) {
     let side = actor && sideOf(d, actor.x, actor.z)
     d.sign = side ? Math.sign(side) : d.defaultSign
     // Stairs and cellar doors have space on only one side of the jamb.
-    if (d.id === 'attic') d.sign = 1
+    if (d.fixedSign) d.sign = d.fixedSign
   }
   d.open = open
   let material = d.id === 'gate' || d.id === 'vault' ? 'iron' : 'hinge'
-  let duration = style === 'slow' ? 3.55 : style === 'slam' ? 0.36 : material === 'iron' ? 1.36 : 0.94
+  let duration =
+    style === 'slow' ? 3.55 : style === 'slam' ? 0.36 : material === 'iron' ? 1.36 : 0.94
   let end = open ? d.sign * swing : 0
   d.motion = {
     from: d.angle,
@@ -101,4 +102,40 @@ export function doorAim(d, amount = 0.84, twin = false) {
     z: d.z - x * Math.sin(d.a) + z * Math.cos(d.a),
     y: d.y - 0.145,
   }
+}
+
+// Reticle hit in the local coordinates of the *moving* panel. Both halves of
+// the gate use their own hinge. A ray through the open frame hits neither.
+export function panelDistance(d, origin, ray) {
+  let nearest = Infinity
+  for (const leaf of d.twin ? [d.leaf, d.twin] : [d.leaf]) {
+    const right = leaf === d.twin
+    const width = right ? d.w / 2 : d.twin ? d.w / 2 : d.w
+    const angle = d.a + (right ? -d.angle : d.angle)
+    const s = Math.sin(angle),
+      c = Math.cos(angle)
+    const hinge = ((right ? 1 : -1) * d.w) / 2
+    const x = origin.x - d.x - hinge * Math.cos(d.a)
+    const z = origin.z - d.z + hinge * Math.sin(d.a)
+    const u = x * c - z * s - ((right ? -1 : 1) * width) / 2
+    const v = x * s + z * c
+    let lo = 0,
+      hi = d.range
+    for (const [a, b, r] of [
+      [u, ray.x * c - ray.z * s, width / 2 + 0.015],
+      [v, ray.x * s + ray.z * c, halfThickness],
+      [origin.y - d.y, ray.y, d.twin ? 1.35 : 1.218],
+    ]) {
+      if (Math.abs(b) < 1e-7) {
+        if (Math.abs(a) > r) hi = -1
+        continue
+      }
+      const t = (-r - a) / b,
+        k = (r - a) / b
+      lo = Math.max(lo, Math.min(t, k))
+      hi = Math.min(hi, Math.max(t, k))
+    }
+    if (hi >= lo) nearest = Math.min(nearest, lo)
+  }
+  return nearest
 }

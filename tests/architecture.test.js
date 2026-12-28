@@ -1,0 +1,67 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { Scene, Raycaster, Vector3 } from 'three'
+import { villa } from '../src/world.js'
+import { flights, H, run, elevation } from '../src/navigation.js'
+import { panelDistance, restoreDoor, doorAim } from '../src/doors.js'
+const w = villa(new Scene())
+w.scene.updateMatrixWorld(true)
+const up = new Vector3(0, 1, 0)
+const origin = (x, y, z) => new Vector3(x, y, z)
+function roof(x, y, z) {
+  const ray = new Raycaster(origin(x, y + 0.21, z), up, 0, 10.8)
+  return ray.intersectObjects(w.shell.children)[0]?.point.y - y
+}
+test('Continuous shell over all floors, independent of decorative batch culling', () => {
+  for (let l = -1; l <= 2; l++)
+    for (let x = -11; x <= 11; x += 0.49)
+      for (let z = -8.65; z <= 8.65; z += 0.42) {
+        if (w.layout.hit(x, z, l * H, 0.02)) continue
+        let h = roof(x, l * H, z)
+        assert.ok(h > 2.18 && h <= 7.21, JSON.stringify({ l, x, z, h }))
+      }
+})
+test('All twenty rises have full standing clearance and the attic has a clear level landing', () => {
+  for (let { x, l } of flights)
+    for (let j = 0; j <= 40; j++) {
+      let z = run * (1 - j / 20),
+        y = elevation(x, z, l * H)
+      for (let dx of [-0.47, 0, 0.47]) {
+        assert.ok(roof(x + dx, y, z) > 2.17, [x, y, z])
+        const hit = new Raycaster(origin(x + dx, y + 0.22, z), up, 0, 2.0).intersectObjects(
+          w.geo.children,
+        )[0]
+        assert.ok(!hit, JSON.stringify({ x, y, z, at: hit?.point }))
+      }
+    }
+  const d = w.layout.doors.find((d) => d.id === 'attic')
+  assert.ok(d.z - run >= d.w)
+})
+test('Frames have backing walls, physical bounds and no overlap with passage openings', () => {
+  for (const f of w.frames) {
+    const u = Math.sin(f.a),
+      v = Math.cos(f.a)
+    for (const s of [-1, 0, 1]) {
+      let pos = origin(f.x + s * f.width * 0.48 * v, f.y, f.z - s * f.width * 0.48 * u)
+      let hit = new Raycaster(pos, origin(-u, 0, -v), 0, 0.14).intersectObjects(w.shell.children)
+      assert.ok(hit.length, JSON.stringify(pos))
+      assert.ok(w.layout.hit(pos.x, pos.z, f.block.l * H, 0.03))
+    }
+  }
+  for (const z of [-3, 2]) {
+    const ray = new Raycaster(origin(9.27, 0.56, z + 1), origin(0, 0, -1), 0, 2)
+    assert.equal(ray.intersectObjects(w.geo.children).length, 0)
+  }
+})
+test('A reticle through an open doorway cannot select the absent panel', () => {
+  for (let d of w.layout.doors) {
+    let n = origin(Math.sin(d.a), 0, Math.cos(d.a))
+    let p = origin(d.x, d.y, d.z).addScaledVector(n, 0.64)
+    restoreDoor(d, false)
+    assert.ok(Number.isFinite(panelDistance(d, p, n.clone().negate())))
+    restoreDoor(d, true)
+    assert.equal(panelDistance(d, p, n.clone().negate()), Infinity)
+    const t = doorAim(d, 0.45)
+    assert.ok(Number.isFinite(panelDistance(d, p, origin(t.x, t.y, t.z).sub(p).normalize())))
+  }
+})

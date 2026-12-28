@@ -176,7 +176,7 @@ export function audioLayout(layout) {
 }
 export function murmur(k, voice) {
   if (!ctx) return
-  const fear = /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film/.test(k)
+  const fear = /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|chairReply/.test(k)
   const eerie = voice === 'The Witness' || voice === 'شاهد'
   const arman = voice === 'Arman' || voice === 'آرمان'
   let channel = gain(fx, 1)
@@ -334,6 +334,9 @@ export function sound(k, pos) {
       break
     case 'startProjector':
       clip('projector7', to, 0.75, 0.66, 2.58)
+      break
+    case 'filmBreak':
+      clip('filmtear7', to, 0.82, 2.635, 2.59, 0.82)
       break
     case 'projector':
       clip('projector7', to, 0.75, 3.35, 2.58)

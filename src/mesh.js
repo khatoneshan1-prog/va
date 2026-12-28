@@ -38,6 +38,8 @@ export const uniforms = {
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
+  chair: { value: null },
+  occupied: { value: null },
   vehicle: { value: V() },
   contactA: { value: V(0, -50, 0) },
   contactB: { value: V(0, -50, 0) },
@@ -264,11 +266,22 @@ export async function textures(progress) {
   let loader = new T.TextureLoader(),
     i = 0
   await Promise.all(
-    ['atlas', 'photo', 'face', 'witness', 'fabric', 'props', 'sky', 'relief'].map(async (name) => {
+    [
+      'atlas',
+      'photo',
+      'face',
+      'witness',
+      'fabric',
+      'props',
+      'sky',
+      'relief',
+      'chair',
+      'occupied',
+    ].map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
       tex.anisotropy = 2
       uniforms[name].value = tex
-      progress(++i / 8)
+      progress(++i / 10)
     }),
   )
 }

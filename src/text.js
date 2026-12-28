@@ -78,7 +78,7 @@ obj7|Upstairs, search the drawer in the front left bedroom.|برو طبقهٔ ب
 obj8|Unlock the attic stairwell on the right, upstairs.|طبقهٔ بالا، سمت راست، قفل درِ زیرشیروانی را باز کن.
 obj9|Film the black plate at the far end of the attic.|از صفحهٔ سیاه ته زیرشیروانی فیلم بگیر.
 obj10|Enter the three counts opposite the basement fuse box.|سه عدد را روی قفل روبه‌روی جعبه‌فیوز زیرزمین بزن.
-obj11|Check the projector inside the screening room.|دستگاه نمایش داخل اتاق را بررسی کن.
+obj11|Watch the screen. Take the reel.|پرده را نگاه کن. حلقهٔ فیلم را بردار.
 obj12|Load the reel at your camera case.|حلقهٔ فیلم را کنار کیف دوربین جا بزن.
 obj13|Run out the front door. Get to the car!|از درِ اصلی بزن بیرون. خودت را به ماشین برسان!
 salon|Lounge|پذیرایی
@@ -162,6 +162,7 @@ aloneReply|Me — That noise again. The bedroom just above me.|من — باز �
 letterReply|Me — Mina hid the key here. She knew someone would come.|من — مینا کلید رو اینجا قایم کرده. می‌دونسته یکی میاد.
 atticWhisper|The Witness — How long did you promise?|شاهد — قول دادی چقدر بمونی؟
 counts|Me — Three groups. Left to right. That’s the lock downstairs.|من — سه دسته خط، از چپ به راست. رمز قفل پایینه.
+chairReply|Me — That’s the same chair.|من — این همون صندلیه.
 lastFilm|Me — She left me a way out. I need our camera.|من — مینا یه راه فرار برام گذاشته. باید برگردم پیش دوربینمون.
 vow|Me — I take it back. I’m going home.|من — قولم رو پس می‌گیرم. دارم می‌رم خونه.
 out0|Me — Drive, Arman. Don’t look back.|من — برو آرمان. پشت سرت رو نگاه نکن.

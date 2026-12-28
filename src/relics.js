@@ -1,3 +1,4 @@
+import { projector } from './projector.js'
 import {
   box as b,
   orb as o,
@@ -155,9 +156,9 @@ export function relics(w) {
     o(pegs, x, 0.08, 0.26, 0.095, 0.07, 0.186, [0x554544, 12]).rotation.y = i * 0.33
   }
   // The empty chair in the newspaper clipping, surrounded by the projectionist's film.
-  const chair = group(geo, 2.13, -3.6, 6.99)
+  const chair = group(scene, 2.13, -3.6, 6.99)
   chair.rotation.y = -1.05
-  layout.add(-1, 2.13, 6.99, 0.86, 0.86, 'low')
+  layout.add(-1, 2.13, 6.99, 1.074, 1.074, 'low')
   b(chair, 0, 0.528, 0, 0.658, 0.109, 0.613, [0x8c4c48, 14], 0.042)
   for (let i of [-1, 1]) {
     for (let j of [-1, 1])
@@ -175,10 +176,6 @@ export function relics(w) {
     b(geo, x, -3.579 + 0.001 * Math.sin(t * 2), z, 0.154, 0.007, 0.039, black).rotation.y =
       -t - pi / 2
   }
-  // A contact print glows on the wall as long as the reel runs.
-  const print = group(scene, -2.36, -1.92, 5.37)
-  b(geo, -2.36, -1.92, 5.355, 2.13, 1.82, 0.044, [0x968b74, 0])
-  b(print, 0, 0, 0.013, 2.01, 1.71, 0.017, [0xeed4b5, 9, 0.73])
-  w.print = freeze(print)
-  w.print.visible = false
+  w.chair = freeze(chair)
+  projector(w)
 }

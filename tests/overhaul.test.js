@@ -301,3 +301,34 @@ test('A visitor at the wardrobe yields to pursuit or leaving and never moves the
   advance(hide, 'chasing')
   assert.ok(!a.active && !w.echo.root.visible)
 })
+
+test('The projection requires looking, waits out pursuit and changes only once', () => {
+  reset()
+  const movie = w.projector
+  movie.reset()
+  w.camera = { position: new Vector3(1.08, -2.05, 7.55) }
+  const p = { ...pos(1.08, -3.6, 7.55), yaw: 0.57, pitch: 0 }
+  const advance = (dt, busy = false, record = false, stage = 11) =>
+    movie.update(dt, 11, p, stage, false, busy, record)
+  p.yaw = Math.PI
+  assert.ok(!advance(2))
+  p.yaw = 0.57
+  assert.ok(!advance(0.6))
+  p.yaw = Math.PI
+  assert.ok(!advance(0.3, true))
+  assert.ok(advance(0.3))
+  assert.ok(!advance(0.3))
+  p.yaw = 2.1
+  movie.swivel(0.5, p)
+  assert.equal(w.chair.rotation.y, -1.05)
+  p.yaw = -1.04
+  movie.swivel(0.5, p)
+  assert.equal(w.chair.rotation.y, -2.315)
+  movie.reset()
+  assert.ok(!movie.changed && !w.print.visible)
+  assert.equal(w.chair.rotation.y, -1.05)
+  p.yaw = 0.57
+  assert.ok(advance(1.4, false, true))
+  advance(0.1, false, true, 12)
+  assert.ok(!w.print.visible)
+})

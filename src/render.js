@@ -189,11 +189,13 @@ export async function renderWorld(progress) {
       sky.visible = rain.visible = false
       for (let mirror of world.mirrors) mirror.visible = false
       motes.visible = false
+      world.projectionShaft.visible = false
       scene.overrideMaterial = depth
       renderer.setRenderTarget(rt)
       renderer.render(scene, beam)
       renderer.setRenderTarget(null)
       scene.overrideMaterial = null
+      world.projectionShaft.visible = true
       sky.visible = outdoors || (eye.z > 2 && Math.abs(eye.x) < 3.47)
       rain.visible = outdoors && !drive && prefs.quality > 0
       for (let mirror of world.mirrors)

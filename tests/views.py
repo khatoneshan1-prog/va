@@ -32,6 +32,27 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'glass' in sys.argv:
+  ev('w.marks.visible=true')
+  view('scratches',[0,8.8,-6.27],[0,8.76,-7.86],.97,.27)
+  view('black-glass',[1.17,8.7,-5.48],[0,8.76,-7.86],.54,.23)
+  ev('w.marks.visible=false')
+ if 'film' in sys.argv:
+  ev('qa.stageSet(11);qa.pose(0,-3.6,6.25,3.14,0);qa.settle()')
+  view('reel-beam',[.07,-2,5.88],[.09,-2.13,8.13],.34,.157)
+  view('reel-side',[-.365,-2.1,7.35],[1.9,-2.1,6.1],.32,.157)
+  view('first-print',[1.08,-2.05,7.55],[2.42,-1.92,5.372],.35,.157)
+  ev('w.projector.update(.61,11,{x:1.08,y:-3.6,z:7.55,yaw:.57,pitch:0},11,false,false,false);w.projector.update(.1,11.1,{x:1.08,y:-3.6,z:7.55,yaw:3.12,pitch:0},11,false,false,false)')
+  assert ev('w.projector.changed')
+  view('other-print',[1.08,-2.05,7.55],[2.42,-1.92,5.372],.35,.157)
+  view('projected',[2.2,-2,6.13],[.05,-2.21,7.91],.35,.157)
+ if 'evidence' in sys.argv:
+  ev('w.friend.root.visible=w.foe.root.visible=false')
+  view('chair-reel',[-.21,-2.43,7.35],[2.13,-2.78,6.97],.6,.14)
+  ev('qa.stageSet(2);qa.aim("drawer",7.45,0,-3.39,"fuse");qa.use();qa.settle()')
+  view('fuse-open',[7.49,1.545,-3.39],[7.45,.815,-3.956],1,0)
+  ev('qa.stageSet(7);qa.aim("drawer",-6.07,3.6,3.89,"key");qa.use();qa.settle()')
+  view('letter-open',[-6.01,5.122,3.86],[-6.07,4.44,3.21],.84,.21)
  if 'lamp' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   view('torch-shadow',[-.17,1.53,4.35],[-1.64,.93,1.34],1,0)

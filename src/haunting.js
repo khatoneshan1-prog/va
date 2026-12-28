@@ -45,6 +45,7 @@ export function haunting(world) {
     return { x: p.x - r * x + side * z, y: p.y + 1.5, z: p.z + r * z + side * x }
   }
   function reset() {
+    world.projector.reset()
     lastStage = -1
     remaining = still = steps = phase = hiding = stress = stared = 0
     kind = previous = ''
@@ -219,6 +220,7 @@ export function haunting(world) {
         projector = 2.26
       }
     } else projector = null
+    if (n === 11 && floorOf(p) === -1 && p.z > 5.3 && Math.abs(p.x) < 5) next = Math.max(next, 4.5)
     const portrait = film && n === 5 && world.foe.root.visible
     if (
       kind === 'visitor' &&

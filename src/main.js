@@ -695,8 +695,7 @@ function updateObjects(dt) {
   for (let m of [world.friend, world.foe]) if (m.root.visible) bodies.push(m.root.position)
   world.clock.hand.rotation.z = n < 7 ? 0 : 0.314
   world.clock.weight.rotation.z = n < 7 ? 0.255 * Math.sin(time * 3.14) : 0
-  world.print.visible = n === 11
-  world.print.scale.y = prefs.gentle ? 1 : 0.994 + 0.006 * Math.sin(time * 21)
+
   if (n === 11)
     for (let [i, spool] of world.spools.entries()) spool.rotation.z += dt * (i ? 0.7 : 0.89)
   for (let a of world.items) {
@@ -856,6 +855,13 @@ function play(dt) {
   } else if (n >= 7) ai.tick(dt, time, p, duck, torch, !!hidden, n, die)
   if (!playing()) return
   let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state)
+  const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
+  if (world.projector.update(dt, time, p, n, prefs.gentle, busy, film)) {
+    sound('filmBreak', world.spools[0].position)
+    sound('scrape', world.chair.position)
+    if (time >= until && !subtitleQueue.length) say('chairReply')
+  }
+  if (n === 11) world.projector.swivel(dt, p)
   if (prefs.gentle) {
     dread.lamps = Math.max(0.82, dread.lamps)
     dread.beam = 1

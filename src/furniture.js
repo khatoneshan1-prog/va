@@ -509,7 +509,7 @@ export function furnish(world) {
   p = place(0, -7.79, 2, 0.81)
   table(p, 2, 0.81)
   b(p, 0, 1.57, -0.19, 1.81, 1.41, 0.115, wood)
-  b(p, 0, 1.57, -0.123, 1.63, 1.26, 0.045, black)
+  b(p, 0, 1.57, -0.123, 1.63, 1.26, 0.045, [0x333336, 5, 0.05, 0.69])
   action(p, 'plate', 0, 1.58, 0)
   for (let i of [-1, 1]) lamp(p, 0.85 * i, 0.853, 0.25, true)
   let marks = group(scene, 0, 8.76, -7.86)
@@ -518,9 +518,45 @@ export function furnish(world) {
     [0, 1],
     [1, 7],
   ])
-    for (let k = 0; k < num; k++)
-      b(marks, 0.54 * i + (k - (num - 1) / 2) * 0.052, 0, 0, 0.023, 0.32, 0.021, lit).rotation.z =
-        -0.117
+    for (let k = 0; k < num; k++) {
+      // Distinct incisions in the emulsion. Keep the three groups legible
+      // even when the viewfinder is downscaled on a phone.
+      const phase = 17 * i + k * 2.31
+      const x = 0.499 * i + (k - (num - 1) / 2) * 0.055
+      const h = 0.312 + 0.066 * Math.sin(phase * 4.3)
+      const slope = 0.042 + 0.018 * Math.sin(phase)
+      const stroke = (u, v) => {
+        const width =
+          0.002 +
+          0.021 *
+            Math.pow(Math.max(0, Math.sin(pi * v)), 0.48) *
+            (0.86 + 0.17 * Math.cos(48 * v + phase))
+        return [
+          x + slope * (v - 0.5) + 0.003 * Math.sin(v * 27 + phase) + (u - 0.5) * width,
+          (v - 0.5) * h + 0.024 * Math.cos(phase * 1.7),
+          0,
+        ]
+      }
+      patch(marks, [0xffe2a4, 0, 1.64], 1, 21, stroke)
+      for (let n = 1; n <= 6; n++) {
+        const [sx, sy] = stroke(n % 2, 0.14 + n * 0.106)
+        rod(
+          marks,
+          [sx, sy, 0.0008],
+          [sx + 0.007 * Math.sin(phase + n), sy - 0.016, 0.001],
+          0.003,
+          [0xb48460, -1, 0.86],
+          0.0001,
+          4,
+        )
+      }
+    }
+  for (const side of [-1, 1]) {
+    b(p, 0, 1.57 + side * 0.647, -0.091, 1.71, 0.028, 0.017, gold)
+    b(p, side * 0.832, 1.57, -0.091, 0.028, 1.31, 0.017, gold)
+    for (const top of [-1, 1])
+      o(p, side * 0.82, 1.57 + top * 0.633, -0.079, 0.026, 0.026, 0.017, iron)
+  }
   world.marks = freeze(marks)
   for (let i of [-1, 1])
     for (let j of [-1, 1])
@@ -571,6 +607,8 @@ export function furnish(world) {
   b(p, -0.35, 1.275, 0.352, 0.163, 0.08, 0.008, cream)
   rod(p, [-0.35, 1.246, 0.36], [-0.316, 1.306, 0.36], 0.005, black)
   let lens = group(p, -0.048, 1.214, 0.356)
+  lens.rotation.set(-0.13, -0.74, 0, 'YXZ')
+  world.lens = lens.localToWorld(lens.position.clone().set(0, 0, 0.21))
   for (let i = 0; i < 5; i++)
     c(
       lens,

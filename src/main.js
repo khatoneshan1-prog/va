@@ -219,7 +219,7 @@ function progress(n) {
     sound('hiss', world.friend.root.position)
   }
   if (n === 7) {
-    ai.reset(7)
+    ai.reset(7, p)
     exchange('alone', 'aloneReply')
   }
   if (n === 13) {
@@ -289,7 +289,7 @@ function reset(saved) {
   if (saved && saved.stage > 1 && saved.stage <= 6) position(world.friend, 1.45, 0, 7.26, pi)
   position(world.vehicle, -1.88, 0, 25.61)
   world.vehicle.root.rotation.y = 0
-  ai.reset(state.stage)
+  ai.reset(state.stage, p)
   progress(state.stage)
   world.friend.root.visible = state.stage < 7
   for (let d of world.layout.doors) {
@@ -461,7 +461,8 @@ function use() {
     else exchange(n === 6 ? 'panic' : 'chat' + (n < 2 ? 0 : n < 4 ? 1 : n === 4 ? 2 : 3))
     return
   }
-  ai.hear(p, 7)
+  // Working the latch slowly while crouched carries less than a slam.
+  ai.hear(p, duck && (a.leaf || a.slide) ? 3.4 : 7)
   if (id === 'entry' && n === 6) {
     parting()
     return

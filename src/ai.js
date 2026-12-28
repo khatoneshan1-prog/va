@@ -113,7 +113,7 @@ export function hunter(world) {
     get state() {
       return state
     },
-    reset(stage) {
+    reset(stage, player) {
       noise = null
       unseen = 0
       friend.startle = 0
@@ -121,7 +121,16 @@ export function hunter(world) {
       cooldown = 0
       watchCooldown = searchPhase = 0
       grace = 4
-      position(foe, -0.05, 3.6, -6)
+      // Start a room away from the only stair exit. On a retry, never
+      // materialize within arm’s reach of the saved position.
+      const marks = [at(7.23, 3.6, -6.14), at(-5.3, 0, -5.95), at(5.3, 3.6, 5.1)]
+      const start =
+        marks.find(
+          (q) =>
+            !layout.hit(q.x, q.z, q.y, 0.37) &&
+            (!player || (dist(q, player) > 6 && !layout.see(player, q))),
+        ) || marks[0]
+      position(foe, start.x, start.y, start.z, Math.PI)
       enter(stage >= 7 ? 'observing' : 'dormant', null, 4)
       foe.root.visible = stage >= 7
       if (stage === 13) this.final()
@@ -139,7 +148,10 @@ export function hunter(world) {
     hear(p, radius) {
       if (state === 'dormant') return
       const separation = dist(m, p)
-      const reach = layout.see(m, p) ? radius : radius * (floorOf(m) === floorOf(p) ? 0.78 : 0.89)
+      // A wall muffles a footstep. A full floor slab costs substantially
+      // more, but a shout or sprint still carries through the stairwell.
+      const rise = Math.abs(m.y - p.y)
+      const reach = radius * (layout.see(m, p) ? 1 : rise > 5.4 ? 0.33 : rise > 2.2 ? 0.54 : 0.78)
       // A closer footfall takes precedence over another noise in the same frame.
       if (separation < reach && (!noise || separation < dist(m, noise))) noise = copy(p)
     },

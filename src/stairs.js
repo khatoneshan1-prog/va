@@ -79,7 +79,9 @@ export function staircase(w, door) {
       const z = 4.18,
         width = 1.3
       const d = door(l, x, z, width, 0, 'attic')
-      d.fixedSign = d.defaultSign = -1
+      // Swing inward along the left wall of the 1.38 m clear landing.
+      // An outward swing traps a visitor standing at the centre of the lock.
+      d.fixedSign = d.defaultSign = 1
       for (let i of [-1, 1]) {
         let X = x + i * half
         b(g, X, y + 1.72, 0.69, 0.122, 3.44, 6.98, [0x948275, 0], 0, 2.4)

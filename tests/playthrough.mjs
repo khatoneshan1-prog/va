@@ -6,8 +6,11 @@ await build({
     contents:
       "import {audioReport} from './audio.js';import {uniforms} from './mesh.js'\n" +
       readFileSync('src/main.js', 'utf8') +
+      '\n;\n' +
+      readFileSync('tests/walk.js', 'utf8') +
       `
 window.qa={
+ restart(){reset()},
  get lighting(){return uniforms},get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
  set auto(v){prefs.autoTalk=v},
  stageSet(n){state.base="salon";progress(n)},

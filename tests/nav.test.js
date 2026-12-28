@@ -82,7 +82,7 @@ test('Witness hears noise, loses sight across a wall and remembers a witnessed h
   let h = cast(),
     p = at(0, 0, 7)
   h.reset(7)
-  h.hear(p, 22)
+  h.hear(p, 30)
   h.tick(0.02, 0, p, false, false, false, 7, () => {})
   assert.equal(h.state, 'investigating')
   position(w.foe, 0, 0, 4)
@@ -162,12 +162,12 @@ test('Locks, obstructions and restored swings respect the actual panel', () => {
   assert.ok(!d.open)
   d.locked = false
   setDoor(d, true)
-  tickDoor(d, 1, [at(1.35, 3.6, 4.84)])
+  tickDoor(d, 1, [at(1.35, 3.6, 3.52)])
   assert.ok(Math.abs(d.angle) < Math.PI / 2 && d.motion.blocked)
   tickDoor(d, 1, [])
-  assert.equal(d.angle, -Math.PI * 0.506)
+  assert.equal(d.angle, Math.PI * 0.506)
   restoreDoor(d, true, -1)
-  assert.equal(d.leaf.rotation.y, -Math.PI * 0.506)
+  assert.equal(d.leaf.rotation.y, Math.PI * 0.506)
   restoreDoor(d, true)
 })
 
@@ -200,4 +200,35 @@ test('Every actual bed and wardrobe has a walkable approach and a clear view out
     assert.ok(group.length > 0, JSON.stringify(b))
     follow(at(0, b.l * 3.6, -4.74), group[0])
   }
+})
+
+test('Attic unlock clears a centred approach and both directions across its landing', () => {
+  const d = nav.doors.find((d) => d.id === 'attic')
+  d.locked = false
+  for (const z of [4.67, 5.25, 5.63]) {
+    restoreDoor(d, false)
+    const p = at(1.35, 3.6, z)
+    setDoor(d, true, p)
+    tickDoor(d, 1.25, [p])
+    assert.equal(d.motion, null)
+    nav.move(p, 0, 3.22 - z)
+    assert.ok(Math.abs(p.z - 3.22) < 0.015)
+    nav.move(p, 0, z - 3.22)
+    assert.ok(Math.abs(p.z - z) < 0.015)
+  }
+})
+test('Hunter starts off the stair exit and a footstep above is muffled by the slab', () => {
+  const h = cast(),
+    p = at(0, 0, 6.49)
+  h.reset(7, p)
+  const q = w.foe.root.position
+  assert.ok(Math.abs(q.x) > 3.8 && !nav.hit(q.x, q.z, q.y, 0.37))
+  position(w.foe, 0, 0, 6)
+  const overhead = at(0, 3.6, 6)
+  h.hear(overhead, 4.7)
+  h.tick(0.03, 0, p, false, false, false, 7, () => assert.fail())
+  assert.equal(h.state, 'observing')
+  h.hear(overhead, 12)
+  h.tick(0.03, 0.03, p, false, false, false, 7, () => assert.fail())
+  assert.equal(h.state, 'investigating')
 })

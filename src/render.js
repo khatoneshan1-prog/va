@@ -1,3 +1,4 @@
+import { bakeOcclusion } from './occlusion.js'
 import * as T from 'three'
 import { uniforms as u, textures, rand, clearGeometryCache } from './mesh.js'
 import { villa } from './world.js'
@@ -25,6 +26,7 @@ export async function renderWorld(progress) {
   let pause = () => new Promise(requestAnimationFrame)
   await pause()
   let world = villa(scene)
+  u.roomAO.value = bakeOcclusion(world.layout)
   progress(0.63)
   await pause()
   let vehicle = car(scene),
@@ -104,6 +106,7 @@ export async function renderWorld(progress) {
     let aspect = innerWidth / innerHeight
     let eye = camera.position
     u.vehicle.value.copy(vehicle.root.position)
+    u.heading.value = Math.cos(vehicle.root.rotation.y)
     if (prefs.gentle) u.lightning.value = 0
     let outdoors = eye.z > 8.3
     sky.position.copy(eye)

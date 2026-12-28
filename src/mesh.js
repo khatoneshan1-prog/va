@@ -32,6 +32,9 @@ export const uniforms = {
   alarm: { value: 0 },
   blink: { value: 0 },
   lightning: { value: 0 },
+  relief: { value: null },
+  roomAO: { value: null },
+  heading: { value: 1 },
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
@@ -79,8 +82,8 @@ export const mat = new T.ShaderMaterial({
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
- uniform sampler2D atlas,face,photo,shadow,witness,fabric,props;
- uniform float lightning,blink,alarm;
+ uniform sampler2D relief,roomAO,sky,atlas,face,photo,shadow,witness,fabric,props;
+ uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle;
  float contact(vec3 v){
    return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
@@ -90,11 +93,33 @@ export const mat = new T.ShaderMaterial({
  }
  uniform float beam,power,shade,time,drive;
  varying vec3 P,N,C,S;varying vec2 U;varying vec4 L;
+ // Reconstruct tangent-space normals from room UVs without a tangent buffer.
+ vec3 detail(vec3 N,vec2 slopes) {
+   vec3 x=dFdx(P), y=dFdy(P);
+   vec2 u=dFdx(U), v=dFdy(U);
+   vec3 a=cross(y,N),b=cross(N,x);
+   vec3 T=a*u.x+b*v.x,B=a*u.y+b*v.y;
+   float m=inversesqrt(max(1.e-14,max(dot(T,T),dot(B,B))));
+   return normalize(N+(T*slopes.x+B*slopes.y)*m);
+ }
+ // Cook-Torrance, GGX with Schlick Fresnel and Smith masking.
+ vec3 highlight(vec3 n,vec3 v,vec3 l,vec3 f0,float roughness){
+   vec3 h=normalize(l+v+vec3(.00001));
+   float a=roughness*roughness, aa=a*a;
+   float nl=max(dot(n,l),0.), nv=max(dot(n,v),.001), nh=max(dot(n,h),0.);
+   float d=1.+nh*nh*(aa-1.);
+   float D=aa/(3.14159*d*d);
+   float k=.125*(roughness+1.)*(roughness+1.);
+   float G=.25/(mix(nl,1.,k)*mix(nv,1.,k));
+   vec3 F=mix(f0,vec3(1.),pow(clamp(1.-dot(v,h),0.,1.),5.));
+   return nl*F*min(8.,D*G);
+ }
  float occ(vec2 p,float d){return step(d,texture2D(shadow,p).x);}
  void main(){
  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
  vec3 base=C;
- float rough=.85;
+ float metal=S.x<9.?S.z:0.;
+ float rough=.82-metal*.61;
  if(S.x>-.5){
  if(S.x>15.5){base*=texture2D(props,quarter(U,floor(S.x+.5)-16.)).rgb;}
  else if(S.x>11.5){base*=texture2D(fabric,quarter(U,floor(S.x+.5)-12.)).rgb;}
@@ -115,9 +140,9 @@ export const mat = new T.ShaderMaterial({
  vec2 uv=(offset+.013+.974*fract(U))/3.;
  vec3 tex=texture2DGradEXT(atlas,uv,dFdx(U)*.325,dFdy(U)*.325).rgb;
  base*=tex;
- rough=tex.g;
- vec3 bump=dFdx(tex.g)*normalize(dFdx(P)+vec3(.000001))+dFdy(tex.g)*normalize(dFdy(P)+vec3(.000001));
- n=normalize(n-bump*.58);
+ vec3 map=textureGrad(relief,uv,dFdx(U)*.325,dFdy(U)*.325).rgb;
+ rough=max(.2,map.b-.23*metal);
+ n=detail(n,(map.rg*2.-1.)*1.35);
  }}
  vec3 v=cameraPosition-P;
  float dist=length(v);v/=max(.001,dist);
@@ -125,60 +150,97 @@ export const mat = new T.ShaderMaterial({
  float floorY=3.6*floor((P.y+.12)/3.6);
  float level=P.y-floorY;
  vec3 moon=normalize(vec3(-.43,.68,.56));
- float ao=.60+.40*smoothstep(.0,.52,abs(level))+.18*abs(n.y);
- vec3 light=vec3(.34,.405,.48)*(.91+.25*n.y)*ao;
- if(outside)light+=vec3(.33,.46,.59)*max(0.,dot(n,moon));
+ float ao=1.;
  float nearWindow=min(abs(8.9-abs(P.z)),abs(11.25-abs(P.x)));
- if(!outside&&P.y>=0.)light+=vec3(.13,.22,.33)*max(0.,1.-nearWindow*.35);
- vec3 bulb=vec3(abs(P.x)<3.4?0.:sign(P.x)*7.4,floorY+2.7,P.z>2.?5.5:(P.z< -3.?-6.:-.5));
- float watts=power;
- if(outside){
- bulb=vec3(sign(P.x)*2.4,2.4,9.65);
- watts=1.;
- if(P.z>18.)bulb=vec3(sign(P.x)*3.9,4.7,25.+floor((P.z-15.)/20.)*20.);
+ float rim=1.-smoothstep(.0,3.8,nearWindow);
+ if(!outside){
+   float room=clamp(floorY/3.6+1.,0.,3.);
+   vec2 origin=vec2(mod(room,2.),floor(room*.5));
+   vec3 local=texture2D(roomAO,.5*(origin+clamp(.5+(P.xz+.115*n.xz)/24.,.002,.998))).rgb;
+   float feet=1.-smoothstep(.01,.83,level);
+   ao=(1.-.41*feet*(1.-abs(n.y)))*(1.-.31*smoothstep(2.85,3.44,level));
+   ao*=mix(1.,local.r,.32+.54*abs(n.y));
+   ao*=mix(1.,local.g,feet)*mix(1.,local.b,1.-smoothstep(.09,2.38,level));
  }
- if(drive>.5&&dist<2.8){watts=.55+.47*sin(P.z*.315);bulb=cameraPosition+vec3(-1.,1.,-.6);}
+ vec3 light=(outside?vec3(.066,.099,.149):vec3(.041,.062,.088))*(.87+.34*n.y)*ao;
+ if(outside)light+=vec3(.155,.239,.36)*max(0.,dot(n,moon));
+ else if(P.y>=0.&&P.y<7.2)light+=vec3(.046,.108,.205)*rim*ao;
+ vec3 bulb=vec3(abs(P.x)<3.4?0.:sign(P.x)*7.4,floorY+2.55,P.z>2.?5.5:(P.z< -3.?-6.:-.5));
+ float watts=power;
+ if(!outside){
+   if(abs(P.x)<3.4&&P.z<=2.&&P.z>=-3.)watts*=.14;
+   if(P.y<0.&&abs(P.x)>3.4)watts*=.17;
+ }else{
+   bulb=vec3(sign(P.x)*1.59,2.55,9.65);
+   watts=.93;
+   if(P.z>18.)bulb=vec3(sign(P.x)*3.65,5.48,36.5+17.*floor((P.z-28.)/17.));
+   vec3 offset=P-vehicle;
+   float forward=-offset.z*heading-2.28;
+   if(forward>.0&&forward<17.){
+     float x=abs(offset.x)-.56;
+     float y=offset.y-.67+.055*forward;
+     float spread=1.-smoothstep(.27,.58,length(vec2(x,y*1.42))/(.65+forward));
+     light+=vec3(1.,.819,.556)*spread*3.3/(1.+forward*forward*.13);
+   }
+   if(P.y<.18&&P.z>21.)rough*=.73;
+ }
+ if(drive>.5&&dist<2.8){watts=.37+.29*sin(P.z*.37);bulb=cameraPosition+vec3(-.72,.69,-.61);}
  vec3 delta=bulb-P;
- light+=vec3(1.,.72,.44)*(.09+watts)*(.28+max(0.,dot(n,normalize(delta))))*3.1/(1.+dot(delta,delta)*.34);
+ vec3 l=normalize(delta+vec3(.0001));
+ vec3 warm=vec3(1.,.564,.256)*watts*5.18/(1.+dot(delta,delta)*.64);
+ light+=warm*(.134+.91*max(0.,dot(n,l)))*(.42+.58*ao);
  vec3 q=L.xyz/max(.0001,L.w)*.5+.5;
  float r=length(q.xy-.5);
  float cone=(1.-smoothstep(.15,.49,r))*(.7+.3*(1.-smoothstep(.05,.18,r)))*step(.0,L.w);
  float visibility=1.;
  if(shade>.5&&cone>.001&&q.z<1.){
- float z=q.z-.0008-.00035*(1.-abs(dot(v,n)));
+ float z=q.z-.00052-.00049*(1.-abs(dot(v,n)));
  vec2 a=vec2(.0009,.0009);
  visibility=.18+.205*(occ(q.xy-a,z)+occ(q.xy+a,z)+occ(q.xy+vec2(a.x,-a.y),z)+occ(q.xy+vec2(-a.x,a.y),z));}
- float flash=beam*visibility*cone*2.35/(1.+dist*dist*.086);
+ float flash=beam*visibility*cone*3.23/(1.+dist*dist*.086);
  flash*=.62+.38*smoothstep(.22,1.45,dist);
- if(S.x>9.5&&S.x<11.5)flash*=.66;
+ if(S.x>9.5&&S.x<11.5)flash*=.51;
  if(S.x>8.5&&S.x<9.5)flash*=.43;
- light+=vec3(.48,.66,.92)*lightning*(outside?1.:.63*max(0.,1.-nearWindow*.28));
- light+=vec3(1.,.93,.78)*flash*(.38+.66*abs(dot(n,v)));
- float spec=pow(max(0.,dot(reflect(-v,n),v)),14.)*flash*.09+pow(max(0.,dot(reflect(-v,n),moon)),12.)*.19;
- vec3 rgb=base*(light+vec3(S.y))+spec*(.19+S.z)*(.5+rough);
+ light+=vec3(.43,.64,.91)*lightning*(outside?1.:.42*rim);
+ vec3 beamLight=vec3(.96,.866,.69)*flash;
+ light+=beamLight*(.15+.92*max(.0,dot(n,v)));
+ vec3 albedo=base*base;
+ vec3 f0=mix(vec3(.035),albedo,metal);
+ vec3 spec=highlight(n,v,l,f0,rough)*warm;
+ if(flash>.001)spec+=highlight(n,v,v,f0,max(.38,rough))*beamLight*.39;
+ if(outside)spec+=highlight(n,v,moon,f0,rough)*.34;
+ if(outside && rough<.57){
+   vec3 R=reflect(-v,n);
+   vec3 skyLight=texture2D(sky,vec2(.5+atan(R.z,R.x)*.159,.55+.359*R.y),rough*5.).rgb;
+   vec3 facing=mix(f0,vec3(.8),pow(1.-clamp(dot(n,v),0.,1.),4.));
+   spec+=(skyLight*skyLight+.036)*facing*(1.-rough)*1.85;
+ }
+ float emissive=S.y<0.?-S.y*(outside?1.:power):S.y;
+ vec3 linear=albedo*(light*(1.-.53*metal)+vec3(emissive*emissive))+spec;
+ vec3 rgb=sqrt(max(linear,vec3(0.)));
  if(outside&&P.y<.14){
   vec2 car=abs(P.xz-vehicle.xz);
   rgb*=.34+.66*smoothstep(-.24,.49,max(car.x-.9,car.y-2.12));
  }
  if(n.y>.72 && drive<.5)rgb*=1.-.53*max(contact(P-contactA),contact(P-contactB));
- rgb=rgb/(1.+max(vec3(0.),rgb-.70)*.71);
+ rgb=rgb/(1.+max(vec3(0.),rgb-.62)*.81);
  rgb*=vec3(.97,1.,1.03);
  rgb=mix(rgb,rgb*rgb*(3.-2.*rgb),.14);
  if(S.x>10.5&&S.x<11.5)rgb+=vec3(.51,.56,.58)*(1.-smoothstep(.019,.046,length(vec2(abs(U.x-.5)-.225,(U.y-.704)*1.91))))*base;
  float fog=1.-exp(-dist*(outside?.025:.009));
  fog+=outside?.14*exp(-abs(P.y-.64)*1.3)*smoothstep(1.,10.,dist):0.;
- gl_FragColor=vec4(mix(rgb,vec3(.123,.193,.236),fog),1.);
+ gl_FragColor=vec4(mix(rgb,vec3(.078,.132,.178),fog),1.);
  }`.replace('texture2DGradEXT', 'textureGrad'),
 })
 export async function textures(progress) {
   let loader = new T.TextureLoader(),
     i = 0
   await Promise.all(
-    ['atlas', 'photo', 'face', 'witness', 'fabric', 'props', 'sky'].map(async (name) => {
+    ['atlas', 'photo', 'face', 'witness', 'fabric', 'props', 'sky', 'relief'].map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
       tex.anisotropy = 2
       uniforms[name].value = tex
-      progress(++i / 7)
+      progress(++i / 8)
     }),
   )
 }

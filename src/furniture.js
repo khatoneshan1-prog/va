@@ -29,8 +29,8 @@ export function lamp(p, x, y, z, stand = false) {
     c(p, x, y + 0.48, z, 0.012, 0.7, iron)
     c(p, x, y + 0.81, z, 0.14, 0.05, oak)
   }
-  c(p, x, y + (stand ? 0.62 : 0), z, 0.145, 0.27, [0xeabb82, 0, 0.62], 0.26, 16)
-  o(p, x, y + (stand ? 0.55 : -0.09), z, 0.102, 0.127, 0.102, lit)
+  c(p, x, y + (stand ? 0.62 : 0), z, 0.145, 0.27, [0xeabb82, 0, -0.62], 0.26, 16)
+  o(p, x, y + (stand ? 0.55 : -0.09), z, 0.102, 0.127, 0.102, [0xffd690, -1, -1.6])
 }
 function legs(p, w, h, d) {
   for (let i of [-1, 1])

@@ -871,7 +871,7 @@ function drive(dt, ending) {
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  vehicle.move(t, z)
+  const sweep=vehicle.move(t, z, time)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   friend.speaking = ending ? t > 3.5 && t < 7 : Math.floor(t / 4.5) % 2 === 1
@@ -908,7 +908,7 @@ function drive(dt, ending) {
   )
   $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
   world.draw(time, dt, 0.09, false, 0, true)
-  mix(dt, mode, p, 0, false, false)
+  mix(dt, mode, p, 0, false, false,{sweep})
 }
 function frame(now) {
   fitScreen()

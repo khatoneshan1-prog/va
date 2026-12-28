@@ -13,7 +13,11 @@ function follow(p, end) {
     for (let i = 0; i < 180; i++) {
       let len = Math.hypot(next.x - p.x, next.z - p.z)
       if (len < 0.024) break
-      nav.move(p, (next.x - p.x) * Math.min(1, 0.08 / len), (next.z - p.z) * Math.min(1, 0.08 / len))
+      nav.move(
+        p,
+        (next.x - p.x) * Math.min(1, 0.08 / len),
+        (next.z - p.z) * Math.min(1, 0.08 / len),
+      )
     }
   assert.ok(
     dist(p, end) < 0.54,
@@ -172,4 +176,28 @@ test('Pathfinding can start at the stair landing itself in both directions', () 
     high = at(-1.35, 3.6, -3.6)
   follow(low, high)
   follow(high, at(-1.35, 0, 3.6))
+})
+test('Every actual bed and wardrobe has a walkable approach and a clear view out', () => {
+  cast()
+  const options = new Map()
+  for (const a of w.items.filter((q) => q.hide)) {
+    const group = options.get(a.block) || []
+    options.set(a.block, group)
+    for (let r = 0.56; r <= 1.51; r += 0.2) {
+      const x = a.x + r * Math.sin(a.yaw),
+        z = a.z - r * Math.cos(a.yaw),
+        y = a.block.l * 3.6
+      if (nav.hit(x, z, y, 0.262) || !nav.see(at(x, y, z), { x: a.x, y, z: a.z }, a.block)) continue
+      const dest = at(x, y, z)
+      const path = nav.path(at(0, y, -4.74), dest)
+      if (!path.length || dist(path.at(-1), dest) > 0.42) continue
+      group.push(dest)
+      break
+    }
+  }
+  assert.equal(options.size, 10)
+  for (const [b, group] of options) {
+    assert.ok(group.length > 0, JSON.stringify(b))
+    follow(at(0, b.l * 3.6, -4.74), group[0])
+  }
 })

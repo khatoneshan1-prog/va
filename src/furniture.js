@@ -441,7 +441,7 @@ export function furnish(world) {
     shelf(10.82, -7 + i * 4, -pi / 2, false)
   }
   sofa(-6, 4, 0.0)
-  wardrobe(7, -6, pi)
+  wardrobe(7, -5.76, 0)
   rug(0, -6.2, 3.35, 3.24)
   p = place(0, -7.79, 2, 0.81)
   table(p, 2, 0.81)

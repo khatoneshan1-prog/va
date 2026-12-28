@@ -455,12 +455,13 @@ export function car(scene) {
     rod(blade, [0.14, 0.029, 0], [0.741, 0.029, 0], 0.012, rubber)
     wipers.push(freeze(blade))
   }
-  function move(t, z) {
-    const sweep = 0.076 + 1.23 * Math.pow(0.5 - 0.5 * cos(t * 3.4), 1.37)
+  function move(t, z, weather=t) {
+    const sweep = 0.076 + 1.23 * Math.pow(0.5 - 0.5 * cos(weather * 3.4), 1.37)
     for (const blade of wipers) blade.rotation.z = sweep
     glass.uniforms.sweep.value = sweep
     for (const [j, tire] of wheels.entries()) tire.rotation.z = ((j < 2 ? 1 : -1) * z) / 0.34
     wheel.rotation.z = 0.057 * sin(t * 0.917)
+    return Math.floor(weather*3.4/pi)
   }
   move(0, 0)
   return { root, wheel, wheels, wipers, move, glass }

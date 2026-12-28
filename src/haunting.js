@@ -58,7 +58,8 @@ export function haunting(world) {
       o.mesh.rotation.y = o.initial
     }
     pending = null
-    music = projector = note = 0
+    music = note = 0
+    projector = null
     world.bird.rotation.y = pi
   }
   reset()
@@ -177,12 +178,11 @@ export function haunting(world) {
       !hidden &&
       !(remaining > 0 && kind === 'silence')
     ) {
-      projector -= dt
-      if (projector <= 0) {
-        sound('projector', world.spools[0].position)
-        projector += 0.432
+      if (projector===null || (projector-=dt)<=0) {
+        sound(projector===null?'startProjector':'projector', world.spools[0].position)
+        projector = 2.26
       }
-    }
+    } else projector=null
     const portrait = film && n === 5 && world.foe.root.visible
     if (portrait || (hidden && (echo.root.visible || kind === 'negative'))) remaining = 0
     if (chase || !indoors || n === 13) {

@@ -1,6 +1,6 @@
 """Open the exported HTML in a fresh offline browser without the source tree."""
 from pathlib import Path
-import os
+import os, sys
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     external = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda m: errors.append(m.text[:360]) if m.type == 'error' else None)
-    root = Path('build-preview/Abandoned-Villa-Preview.html').resolve().as_uri()
+    root = Path(sys.argv[1] if len(sys.argv)>1 else 'build-preview/Abandoned-Villa-Preview.html').resolve().as_uri()
     page.on('request', lambda r: external.append(r.url[:120]) if r.url != root and not r.url.startswith(('data:', 'blob:')) else None)
     page.goto(root)
     page.locator('#new').click()

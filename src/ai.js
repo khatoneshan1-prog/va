@@ -1,6 +1,7 @@
-import { setDoor } from './doors.js'
 import { dist, floorOf } from './navigation.js'
-import { sound, foot } from './audio.js'
+import {gait} from './surfaces.js'
+import {setDoor,along,sideOf} from './doors.js'
+import { footstep,sound } from './audio.js'
 const at = (x, y, z) => ({ x, y, z })
 const copy = (p) => at(p.x, p.y, p.z)
 export function position(model, x, y, z, yaw = 0) {
@@ -9,12 +10,13 @@ export function position(model, x, y, z, yaw = 0) {
   model.root.visible = true
   model.path = []
   model.replan = 0
-  model.step = 0
+  model.phase=0
 }
 function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
   let root = m.root,
     p = root.position
   m.replan -= dt
+  let old=copy(p)
   if (dest && dist(p, dest) > stop) {
     if (m.replan <= 0) {
       m.path = world.layout.path(p, dest)
@@ -27,21 +29,14 @@ function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
       let diff = a - root.rotation.y
       root.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * Math.min(1, dt * 9)
       let s = Math.min(Math.hypot(target.x - p.x, target.z - p.z), speed * dt)
-      for (let d of world.layout.doors)
-        if (!d.open && !d.locked && Math.hypot(p.x - d.x, p.z - d.z, p.y + 1.35 - d.y) < 1.17) {
-          setDoor(d,true,p,speed>3)
-          sound(d.id==='gate'?'metal':'door', d)
-        }
-      const x=p.x,z=p.z
-      world.layout.move(p, s * Math.sin(a), s * Math.cos(a))
-      const moved=Math.hypot(p.x-x,p.z-z)
-      if(moved<.0005){m.animate(t,dt,0,false,fear);return}
-      speed=moved/Math.max(.001,dt)
-      m.step-=moved
-      if (m.step <= 0) {
-        m.step = speed>3 ? 1.14 : .86
-        foot(p,m===world.foe?'hunter':'friend',speed>3)
+      for(let d of world.layout.doors){
+        if(d.locked||Math.abs(d.block.l*3.6-p.y)>.48||Math.abs(along(d,p.x,p.z))>d.w/2+.24||Math.abs(sideOf(d,p.x,p.z))>1.17)continue
+        let crosses=m.path.slice(0,5).some(q=>sideOf(d,p.x,p.z)*sideOf(d,q.x,q.z)<=0 && Math.abs(along(d,q.x,q.z))<d.w*.53)
+        if(!crosses)continue
+        if(!d.open)setDoor(d,true,p,'hand',sound)
+        if(d.motion&&Math.abs(d.angle)<1.17)s=0
       }
+      world.layout.move(p,s*Math.sin(a),s*Math.cos(a))
     } else speed = 0
   } else {
     speed = 0
@@ -50,7 +45,10 @@ function walk(world, m, dest, speed, t, dt, stop = 0.36, fear = 0) {
       root.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 5)
     }
   }
-  m.animate(t, dt, speed, false, fear)
+  let traveled=dist(old,p)
+  if(gait(m,traveled,speed))footstep(p,m===world.foe?'foe':'friend',speed)
+  m.animate(t,dt,traveled/Math.max(dt,.001),false,fear,m.behavior)
+
 }
 const patrol = [
   [0, 0, 6],
@@ -77,6 +75,7 @@ export function hunter(world) {
     grace = 0
   function enter(s, goal, duration = 0) {
     if (s === 'chasing' && state !== s) sound('ghost', m)
+    foe.behavior=s
     state = s
     target = goal && copy(goal)
     timer = duration
@@ -125,6 +124,12 @@ export function hunter(world) {
     friend(dt, t, p, stage, leaving) {
       let dest = leaving ? at(0, 0, 25) : stage === 6 ? at(1.48, 0, 7.7) : p
       let d = dist(friend.root.position, dest)
+      friend.behavior=leaving||stage===6?'panic':stage===5?'afraid':'following'
+      if(friend.startle>0&&stage<6){
+        friend.startle-=dt
+        friend.animate(t,dt,0,false,.95,'afraid')
+        return
+      }
       walk(
         world,
         friend,
@@ -150,7 +155,7 @@ export function hunter(world) {
         attack()
         return
       }
-      if (sight || witness || stage === 13) {
+      if (sight || witness || (stage===13&&!hidden)) {
         if (state !== 'chasing' && state !== 'stalking' && d > 5 && stage !== 13)
           enter('stalking', p, 1.9)
         else if (state !== 'stalking' || timer <= 0 || d < 4) {

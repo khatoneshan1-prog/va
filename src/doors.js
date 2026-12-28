@@ -1,69 +1,74 @@
-// The same two endpoints drive rendering, collision, picking and visibility.
-// All coordinates are in metres. The panel rotates around its left edge.
-export function setDoor(d, open, who, fast = false) {
-  if (open && d.locked) return false
-  if (open && d.angle < 0.02) {
-    const side = who && ((who.x-d.x)*Math.sin(d.a)+(who.z-d.z)*Math.cos(d.a))
-    d.sign = d.id === 'attic' ? 1 : d.id === 'vault' ? -1 : side < 0 ? -1 : 1
-  }
-  d.open = open
-  d.fast = fast
-  return true
+// The same centreline and thickness drive hinge rotation, sight, and swept movement.
+const halfThickness=.078
+const swing=Math.PI*.506
+export const sideOf=(d,x,z)=>(x-d.x)*Math.sin(d.a)+(z-d.z)*Math.cos(d.a)
+export const along=(d,x,z)=>(x-d.x)*Math.cos(d.a)-(z-d.z)*Math.sin(d.a)
+export function doorHit(d,x,z,r,angle=d.angle){
+ let u=along(d,x,z)+d.w*.5, v=sideOf(d,x,z)
+ if(d.id==='gate')u=Math.min(u,d.w-u)
+ let c=Math.cos(angle),s=Math.sin(angle)
+ let width=d.id==='gate'?d.w*.5:d.w
+ let f=u*c-v*s,across=u*s+v*c
+ let excess=Math.max(-f,0,f-width)
+ return excess*excess+across*across<(r+halfThickness)**2
 }
-
-function orient(d) {
-  d.leaf.rotation.y = d.sign*d.angle
-  if (d.twin) d.twin.rotation.y = -d.leaf.rotation.y
+export function reachDoor(d,p){
+ let u=Math.abs(along(d,p.x,p.z)),v=Math.abs(sideOf(d,p.x,p.z))
+ return Math.abs(p.y-d.block.l*3.6)<.7&&(Math.hypot(Math.max(0,u-d.w*.5),v)<1.9||doorHit(d,p.x,p.z,1.53))
 }
-
-const turn = Math.PI / 2
-export function restoreDoor(d, open, sign) {
-  d.open = open
-  d.sign = sign === -1 ? -1 : sign === 1 ? 1 : d.id === 'vault' ? -1 : 1
-  d.angle = open ? turn : 0
-  d.fast = false
-  orient(d)
+export function poseDoor(d,a){
+ d.angle=a;d.leaf.rotation.y=a
+ if(d.twin)d.twin.rotation.y=-a
 }
-
-function segment(d, side, angle, t) {
-  const x = side*d.w/2
-  const length = -side*t*d.w/(d.twin ? 2 : 1)
-  const a = d.a-side*d.sign*angle
-  return {x:d.x+x*Math.cos(d.a)+length*Math.cos(a),
-    z:d.z-x*Math.sin(d.a)-length*Math.sin(a)}
+export function restoreDoor(d,opened,sign=0){
+ d.sign=sign||d.defaultSign;d.open=opened;d.motion=null
+ poseDoor(d,opened?d.sign*swing:0)
 }
-
-export function doorAim(d, side = -1) {
-  return {...segment(d,side,d.angle,0.73), y:d.y}
+export function setDoor(d,open,actor,style='hand',emit=()=>{}){
+ if(open&&d.locked){emit('locked',d);return false}
+ if(open===d.open)return false
+ if(open&&Math.abs(d.angle)<.05){
+ let side=actor&&sideOf(d,actor.x,actor.z)
+ d.sign=side?Math.sign(side):d.defaultSign
+ // Stairs and cellar doors have space on only one side of the jamb.
+ if(d.id==='attic')d.sign=1
+ }
+ d.open=open
+ let material=d.id==='gate'||d.id==='vault'?'iron':'hinge'
+ let duration=style==='slow'?3.55:style==='slam'?.36:material==='iron'?1.36:.94
+ let end=open?d.sign*swing:0
+ d.motion={from:d.angle,to:end,t:0,duration:Math.max(.26,duration*Math.abs(end-d.angle)/swing),style,emit}
+ emit(style==='slow'?'creep':material,d)
+ return true
 }
-
-const single = [-1], double = [-1,1]
-export function doorHit(d,x,z,radius,angle=d.angle) {
-  if (Math.abs(d.x-x)>d.w+radius || Math.abs(d.z-z)>d.w+radius) return false
-  const reach=radius+.062
-  for (const side of d.twin?double:single) {
-    const a=segment(d,side,angle,0),b=segment(d,side,angle,1)
-    const vx=b.x-a.x,vz=b.z-a.z
-    const t=Math.max(0,Math.min(1,((x-a.x)*vx+(z-a.z)*vz)/(vx*vx+vz*vz)))
-    if ((x-a.x-t*vx)**2+(z-a.z-t*vz)**2<reach*reach) return true
-  }
-  return false
+export function tickDoor(d,dt,bodies){
+ let motion=d.motion
+ if(!motion)return
+ motion.blocked=false
+ let {from,to,style,duration,emit}=motion
+ let t=Math.min(1,motion.t+dt/duration)
+ let f=style==='slam'?t*t:t*t*(3-2*t)
+ let goal=from+(to-from)*f
+ let count=Math.max(1,Math.ceil(Math.abs(goal-d.angle)*d.w/.045))
+ let delta=(goal-d.angle)/count
+ for(let j=0;j<count;j++){
+ let next=d.angle+delta
+ for(let q of bodies){
+ if(!q||Math.abs(q.y-d.block.l*3.6)>.82)continue
+ if(doorHit(d,q.x,q.z,.235,next)){
+ // Reopen a blocked closer. Pause an opening leaf until the path clears.
+ if(!d.open)setDoor(d,true,null,'hand',emit)
+ else motion.blocked=true
+ return
+ }}
+ poseDoor(d,next)
+ }
+ motion.t=t
+ if(t===1){d.motion=null;poseDoor(d,to);if(!d.open)emit(style==='slam'?'slam':'latch',d)}
 }
-
-export function tickDoor(d,dt,bodies) {
-  const target=d.open ? turn : 0
-  if (d.angle === target) return
-  const length=d.fast?.26:d.twin?1.39:d.open?.79:.65
-  const delta=Math.sign(target-d.angle)*Math.min(Math.abs(target-d.angle),dt*turn/length)
-  const steps=Math.max(1,Math.ceil(Math.abs(delta)*d.w/.054))
-  for(let i=0;i<steps;i++){
-    const next=i===steps-1 && Math.abs(target-d.angle)<=Math.abs(delta/steps)+1e-8
-      ? target : d.angle+delta/steps
-    if(bodies.some(p=>p && Math.abs(d.y-1.35-p.y)<1.72 && doorHit(d,p.x,p.z,.232,next))) {
-      if(!d.open){d.open=true;d.fast=false}
-      break
-    }
-    d.angle=next
-  }
-  orient(d)
+export function doorAim(d,amount=.84,twin=false){
+ let length=d.id==='gate'?d.w/2:d.w
+ let x=-d.w*.5+length*amount*Math.cos(d.angle),z=-length*amount*Math.sin(d.angle)
+ if(twin)x=-x
+ return {x:d.x+x*Math.cos(d.a)+z*Math.sin(d.a),z:d.z-x*Math.sin(d.a)+z*Math.cos(d.a),y:d.y-.145}
 }

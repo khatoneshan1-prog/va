@@ -23,14 +23,12 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
-  legacy: { value: null },
-  sky: { value: null },
-  grimace: { value: 0 },
-  reveal: { value: 0 },
-  voice: { value: 0 },
+  witness:{value:null},fabric:{value:null},props:{value:null},sky:{value:null},
+  nerve:{value:0},jaw:{value:0},alarm:{value:0},blink:{value:0},lightning:{value:0},
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
+  contactA:{value: V(0,-50,0)},contactB:{value: V(0,-50,0)},
   time: { value: 0 },
   beam: { value: 1 },
   power: { value: 0 },
@@ -46,14 +44,35 @@ export const mat = new T.ShaderMaterial({
  attribute vec3 pigment;attribute vec3 surface;
  varying vec3 P,N,C,S;varying vec2 U;varying vec4 L;
  uniform mat4 lightMatrix;
+ uniform float nerve,jaw,alarm,blink;
  void main(){
- vec4 w=modelMatrix*vec4(position,1.);
+ vec3 local=position;
+ if(surface.x>9.5&&surface.x<11.5){
+   float center=uv.x-.5;
+   if(surface.x<10.5){
+    float brow=exp(-pow(abs(uv.y-.688)*18.,2.))*exp(-pow(abs(abs(center)-.155)*9.,2.));
+    local.y+=brow*(.009*nerve+.002);
+    local.y+=exp(-pow(abs(uv.y-.614)*27.,2.))*exp(-pow(abs(abs(center)-.159)*10.,2.))*nerve*.0038;
+    local.y-=jaw*.009*(1.-smoothstep(.15,.26,uv.y))*exp(-center*center*38.);
+   }else{
+    local.y-=alarm*.065*(1.-smoothstep(.175,.29,uv.y))*exp(-center*center*19.);
+    local.z+=alarm*.011*exp(-center*center*36.);
+   }
+ }
+ vec4 w=modelMatrix*vec4(local,1.);
  P=w.xyz;N=mat3(modelMatrix)*normal;C=pigment;S=surface;U=uv;L=lightMatrix*w;
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
- uniform sampler2D atlas,face,photo,shadow,legacy;
- uniform float grimace,reveal,voice;
+ uniform sampler2D atlas,face,photo,shadow,witness,fabric,props;
+ uniform float lightning,blink,alarm;
+ uniform vec3 contactA,contactB;
+ float contact(vec3 v){
+   return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
+ }
+ vec2 quarter(vec2 uv,float i){
+  return .5*(vec2(mod(i,2.),1.-floor(i*.5))+.014+.972*clamp(uv,0.,1.));
+ }
  uniform float beam,power,shade,time,drive;
  varying vec3 P,N,C,S;varying vec2 U;varying vec4 L;
  float occ(vec2 p,float d){return step(d,texture2D(shadow,p).x);}
@@ -62,27 +81,19 @@ export const mat = new T.ShaderMaterial({
  vec3 base=C;
  float rough=.85;
  if(S.x>-.5){
- if(S.x>10.5){
-   float cell = floor(S.x-10.5);
-   vec2 st = clamp(U,0.,1.);
-   if(cell<.5) {
-     float lips = exp(-48.*pow(abs(st.x-.5),2.));
-     st.y+=lips*(1.-grimace)*.115*sin(clamp((st.y-.04)*6.,0.,3.14159)*2.);
-   }
-   vec2 tile = vec2(mod(cell,2.),1.-floor(cell*.5));
-   base*=texture2D(legacy,(tile+.009+.982*st)*.5).rgb;
- } else if(S.x>9.5){
-   vec2 uv=U;
-   uv.y+=voice*.025*exp(-52.*pow(abs(uv.x-.5),2.)-80.*pow(abs(uv.y-.245),2.));
-   float blink = smoothstep(.972,.999,cos(time*1.41))*exp(-300.*pow(abs(uv.y-.56),2.));
-   uv.y+=blink*.061;
-   base*=texture2D(face,uv).rgb;
- } else if(S.x>8.5) {
-   vec3 portrait=texture2D(photo,U).rgb;
-   vec2 uv=(vec2(0.,1.)+.01+.98*clamp(U,0.,1.))*.5;
-   vec3 haunting=texture2D(legacy,uv).rgb;
-   base*=mix(portrait,haunting,reveal*smoothstep(0.,.16,min(min(U.x,1.-U.x),min(U.y,1.-U.y))));
+ if(S.x>15.5){base*=texture2D(props,quarter(U,floor(S.x+.5)-16.)).rgb;}
+ else if(S.x>11.5){base*=texture2D(fabric,quarter(U,floor(S.x+.5)-12.)).rgb;}
+ else if(S.x>10.5){
+  vec3 skin=texture2D(witness,U).rgb;
+  float eyes=1.-smoothstep(.016,.052,length(vec2(abs(U.x-.5)-.225,(U.y-.704)*1.86)));
+  base*=skin*(1.+eyes*.42);
  }
+ else if(S.x>9.5){
+ vec2 uv=U;
+ float lid=(1.-smoothstep(.018,.056,abs(uv.y-.604)))*(1.-smoothstep(.01,.107,abs(abs(uv.x-.5)-.168)));
+ uv.y+=lid*blink*.07;
+ base*=texture2D(face,uv).rgb;
+ }else if(S.x>8.5)base*=texture2D(photo,U).rgb;
  else{
  vec2 offset=vec2(mod(floor(S.x+.5),3.),2.-floor((S.x+.5)/3.));
  vec2 uv=(offset+.013+.974*fract(U))/3.;
@@ -121,25 +132,32 @@ export const mat = new T.ShaderMaterial({
  float z=q.z-.0008-.00035*(1.-abs(dot(v,n)));
  vec2 a=vec2(.0009,.0009);
  visibility=.18+.205*(occ(q.xy-a,z)+occ(q.xy+a,z)+occ(q.xy+vec2(a.x,-a.y),z)+occ(q.xy+vec2(-a.x,a.y),z));}
- float flash=beam*visibility*cone*3.35/(1.+dist*dist*.085);
+ float flash=beam*visibility*cone*2.35/(1.+dist*dist*.086);
+ flash*=.62+.38*smoothstep(.22,1.45,dist);
+ if(S.x>9.5&&S.x<11.5)flash*=.66;
+ light+=vec3(.48,.66,.92)*lightning*(outside?1.:.63*max(0.,1.-nearWindow*.28));
  light+=vec3(1.,.93,.78)*flash*(.38+.66*abs(dot(n,v)));
  float spec=pow(max(0.,dot(reflect(-v,n),v)),14.)*flash*.09+pow(max(0.,dot(reflect(-v,n),moon)),12.)*.19;
  vec3 rgb=base*(light+vec3(S.y))+spec*(.19+S.z)*(.5+rough);
+ if(n.y>.72 && drive<.5)rgb*=1.-.53*max(contact(P-contactA),contact(P-contactB));
  rgb=rgb/(1.+max(vec3(0.),rgb-.70)*.71);
- float fog=1.-exp(-dist*(outside?.028:.014));
- gl_FragColor=vec4(mix(rgb,vec3(.115,.177,.22),fog),1.);
+ rgb*=vec3(.97,1.,1.03);
+ rgb=mix(rgb,rgb*rgb*(3.-2.*rgb),.14);
+ if(S.x>10.5&&S.x<11.5)rgb+=vec3(.51,.56,.58)*(1.-smoothstep(.019,.046,length(vec2(abs(U.x-.5)-.225,(U.y-.704)*1.91))))*base;
+ float fog=1.-exp(-dist*(outside?.025:.009));
+ fog+=outside?.14*exp(-abs(P.y-.64)*1.3)*smoothstep(1.,10.,dist):0.;
+ gl_FragColor=vec4(mix(rgb,vec3(.123,.193,.236),fog),1.);
  }`.replace('texture2DGradEXT', 'textureGrad'),
 })
 export async function textures(progress) {
-  const layers = ['atlas', 'photo', 'face', 'legacy', 'sky']
   let loader = new T.TextureLoader(),
     i = 0
   await Promise.all(
-    layers.map(async (name) => {
-      let tex = await loader.loadAsync('assets/' + name + (['legacy', 'sky'].includes(name) ? '.png' : '.webp'))
+    ['atlas','photo','face','witness','fabric','props','sky'].map(async (name) => {
+      let tex = await loader.loadAsync('assets/' + name + '.webp')
       tex.anisotropy = 2
       uniforms[name].value = tex
-      progress(++i / layers.length)
+      progress(++i / 7)
     }),
   )
 }
@@ -151,10 +169,10 @@ function geometry(key, fn, m, repeat) {
   let a = fn()
   if (a.index) a = a.toNonIndexed()
   let count = a.attributes.position.count
-  let c = new Uint8Array(count * 3),
+  let c = new Float32Array(count * 3),
     s = new Float32Array(count * 3),
     uv = a.attributes.uv
-  let rgb = [color >> 16, (color >> 8) & 255, color & 255]
+  let rgb = [color >> 16, (color >> 8) & 255, color & 255].map((n) => n / 255)
   for (let i = 0; i < count; i++) {
     c.set(rgb, i * 3)
     s.set([t, g, r], i * 3)
@@ -165,7 +183,7 @@ function geometry(key, fn, m, repeat) {
       uv.setXY(i, uv.getX(i) * W, uv.getY(i) * H)
     }
   }
-  a.setAttribute('pigment', new T.BufferAttribute(c, 3, true))
+  a.setAttribute('pigment', new T.BufferAttribute(c, 3))
   a.setAttribute('surface', new T.BufferAttribute(s, 3))
   if (cache.size < 1600) cache.set(id, a)
   return a
@@ -245,6 +263,14 @@ export function freeze(root, chunk = 0) {
   if (chunk) root.clear()
   for (let batch of batches.values()) {
     let mesh = add(root, 0, 0, 0, mergeGeometries(batch))
+    // Static batches no longer need float RGB and XYZ normals on the GPU.
+    for(let key of ['normal','pigment']){
+      let a=mesh.geometry.attributes[key]
+      const signed=key==='normal'
+      let values=signed?new Int8Array(a.array.length):new Uint8Array(a.array.length)
+      for(let j=0;j<values.length;j++)values[j]=Math.round(a.array[j]*(signed?127:255))
+      mesh.geometry.setAttribute(key,new T.BufferAttribute(values,3,true))
+    }
     mesh.geometry.computeBoundingSphere()
     mesh.userData.baked = true
   }
@@ -254,76 +280,18 @@ export function clearGeometryCache() {
   cache.clear()
 }
 
-// Cross sections describe the jaw, cheeks, brow and forehead in metres.
-export function armanFace(parent, witness = false) {
-  const profile = [
-    [0, 0.019, 0.082, 0.022],
-    [0.044, 0.049, 0.066, 0.049],
-    [0.12, 0.071, 0.04, 0.074],
-    [0.23, 0.081, 0.017, 0.101],
-    [0.31, 0.087, 0.009, 0.106],
-    [0.39, 0.092, 0.002, 0.111],
-    [0.49, 0.098, 0, 0.115],
-    [0.55, 0.098, 0, 0.11],
-    [0.61, 0.098, 0, 0.112],
-    [0.677, 0.099, 0, 0.12],
-    [0.78, 0.099, 0, 0.118],
-    [0.89, 0.093, 0, 0.111],
-    [1, 0.082, 0, 0.092],
-  ]
-  let pos = [],
-    uv = [],
-    indices = [],
-    n = 48
-  for (let [j, [v, r, z, d]] of profile.entries()) {
-    for (let i = 0; i <= n; i++) {
-      let a = (i / n - 0.5) * pi,
-        u = Math.sin(a)
-      let nose = (witness ? 0.021 : 0.032) * Math.exp(-u * u * 61 - Math.pow((v - (witness ? 0.53 : 0.393)) / 0.144, 2))
-      let cheeks = 0.013 * Math.exp(-Math.pow((Math.abs(u) - 0.56) * 4, 2) - Math.pow((v - 0.48) * 6, 2))
-      pos.push(u * r, -0.083 + v * 0.266, z + d * Math.cos(a) + nose + cheeks)
-      uv.push(0.5 + (u * 0.396 * r) / 0.098, v)
-      if (j && i) {
-        let k = j * (n + 1) + i
-        indices.push(k - n - 2, k - n - 1, k, k - n - 2, k, k - 1)
-      }
-    }
-  }
-  let g = new T.BufferGeometry()
-  g.setIndex(indices)
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  g.computeVertexNormals()
-  add(
-    parent,
-    0,
-    0,
-    0,
-    geometry(witness ? 'witness' : 'arman', () => g, witness ? [0xfcefee, 11, 0.2] : [0xfff9f6, 10]),
-  )
-}
-
-// Elliptic sections with a consistent seam along the spine.
-export function tailor(parent, sections, material, folds = 0, fray = 0) {
-  const count = 32
-  const p = [], uv = [], indices = []
-  sections.forEach(([height, radius, depth, offset = 0], j) => {
-    for (let i = 0; i <= count; i++) {
-      const u = i / count, a = (u - 0.5) * 2 * pi
-      const drape = 1 + folds * (Math.cos(a * 11 + height) + Math.sin(a * 6 - height))
-      const hem = j === 0 ? fray * (Math.cos(7*a) - Math.sin(12*a)) : 0
-      p.push(Math.sin(a)*radius*drape, height + hem, offset + depth*Math.cos(a)*drape)
-      uv.push(u,(height-sections[0][0])/(sections[sections.length-1][0]-sections[0][0]))
-      if (j && i) {
-        const k = j * (count + 1) + i
-        indices.push(k-count-2, k-count-1, k, k-count-2, k, k-1)
-      }
-    }
-  })
-  const g = new T.BufferGeometry()
-  g.setIndex(indices)
-  g.setAttribute('position', new T.Float32BufferAttribute(p,3))
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv,2))
-  g.computeVertexNormals()
-  return add(parent,0,0,0,geometry('tailor' + [sections,folds,fray],()=>g,material))
+let customId=0
+// Parametric patches support continuous profiles, ragged hems and hand-authored UVs.
+export function patch(parent,material,cols,rows,point){
+ let positions=[],uv=[],indices=[]
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+ let u=i/cols,v=j/rows
+ let [x,y,z,s=u,t=v]=point(u,v,i,j)
+ positions.push(x,y,z);uv.push(s,t)
+ if(i&&j){let k=j*(cols+1)+i;indices.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1)}
+ }
+ let g=new T.BufferGeometry()
+ g.setIndex(indices);g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
+ return add(parent,0,0,0,geometry('patch'+customId++,()=>g,material))
 }

@@ -4,3 +4,12 @@ node_modules/
 *.p12
 android/out/
 android/out.*/
+
+*.keystore
+*.idsig
+*.pem
+*.key
+*.pfx
+.env*
+signing/
+build-preview/

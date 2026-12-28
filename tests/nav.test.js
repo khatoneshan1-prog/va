@@ -1,9 +1,8 @@
-import { setDoor, doorHit, tickDoor, doorAim } from '../src/doors.js'
-import { restoreDoor } from '../src/doors.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
 import { villa } from '../src/world.js'
+import {restoreDoor,setDoor,tickDoor,doorAim,doorHit} from '../src/doors.js'
 import { dist } from '../src/navigation.js'
 const w = villa(new Scene()),
   nav = w.layout
@@ -32,7 +31,7 @@ test('Closed gate, walls, locked door and furniture stop movement', () => {
 test('Interactable route from the gate to both bases, through all floors and back to the car', () => {
   let p = at(0, 0, 24.27)
   for (let d of nav.doors) {
-    restoreDoor(d, true)
+    restoreDoor(d,true)
     d.locked = false
   }
   let route = [
@@ -59,7 +58,7 @@ import { Group } from 'three'
 import { dict, chapter } from '../src/text.js'
 function cast() {
   for (let d of nav.doors) {
-    restoreDoor(d, true)
+    restoreDoor(d,true)
     d.locked = false
   }
   for (let name of ['friend', 'foe']) w[name] = { root: new Group(), animate() {} }
@@ -125,7 +124,7 @@ test('The two gate leaves turn away from the visitor and keep their own collider
   assert.ok(d.angle>0 && d.angle<Math.PI/2)
   assert.equal(d.leaf.rotation.y,-d.twin.rotation.y)
   for(const side of [-1,1]){
-    const target=doorAim(d,side)
+    const target=doorAim(d,.84,side===1)
     assert.ok(doorHit(d,target.x,target.z,.05))
   }
   tickDoor(d,2,[])
@@ -137,7 +136,7 @@ test('The two gate leaves turn away from the visitor and keep their own collider
 test('Closing reverses when blocked. An obstruction on another floor has no effect',()=>{
   const d=nav.doors.find(d=>d.id==='entry')
   restoreDoor(d,true)
-  setDoor(d,false,null,true)
+  setDoor(d,false,null,'slam')
   tickDoor(d,.4,[at(0,0,9)])
   assert.ok(d.angle>0 && d.open)
   tickDoor(d,1,[])
@@ -162,9 +161,9 @@ test('Locks, obstructions and restored swings respect the actual panel',()=>{
   tickDoor(d,1,[at(1.75,3.6,2.1)])
   assert.ok(d.angle<Math.PI/2)
   tickDoor(d,1,[])
-  assert.equal(d.angle,Math.PI/2)
+  assert.equal(d.angle,Math.PI*.506)
   restoreDoor(d,true,-1)
-  assert.equal(d.leaf.rotation.y,-Math.PI/2)
+  assert.equal(d.leaf.rotation.y,-Math.PI*.506)
   restoreDoor(d,true)
 })
 

@@ -4,11 +4,9 @@ import { readFileSync } from 'node:fs'
 await build({
   stdin: {
     contents:
-      readFileSync('src/main.js', 'utf8') +
+      "import {audioReport} from './audio.js'\n"+readFileSync('src/main.js', 'utf8') +
       `
-import { audioReport } from './audio.js'
 window.qa={
- audioReport,
  get stage(){return state.stage},get mode(){return mode},
  simulate(d){sceneTime=d;frame(performance.now()+16)},
  aim(id,x,y,z,variant){
@@ -20,6 +18,14 @@ window.qa={
  if(current!==a&&!(id==='entry'&&current?.id==='friend'))throw Error(id+' not targeted, got '+current?.id+' '+$('prompt').textContent)
  },
  use,play,
+ get audio(){return audioReport()},
+ finishHide(){entering=hidden?1:0;play(.016)},
+ languages(index){prefs.lang=index;translate();play(.016)},
+ trigger(name){haunt.trigger(name,p);play(.014)},
+ settle(){for(let i=0;i<60;i++)updateObjects(.035);time+=6.4;until=expires=0;subtitleQueue=[];play(.01)},
+ get camera(){return world.camera.position.toArray()},
+ get inGlass(){return world.inGlass},
+ 
  film(){film=true;for(let i=0;i<18;i++)record(.09)},
  get hunter(){return ai.state},
  sight(){position(world.foe,p.x,p.y,p.z+.59,Math.PI);ai.tick(5,time,p,false,true,false,state.stage,die)},

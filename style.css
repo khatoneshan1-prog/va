@@ -707,26 +707,39 @@ html[lang='fa'] nav button:before {
 #panel:has(#replay) p {
   font-size: clamp(14px, 2.8dvh, 18px);
 }
-
-#blind { z-index: 1; pointer-events: none; animation: shelter .28s ease-out both; }
-#blind.wardrobe {
-  background: linear-gradient(90deg, #020304 1%, transparent 36% 64%,#020304 99%),
-    repeating-linear-gradient(178deg,#050402fa 0 6.1dvh,#251b13 6.3dvh,#0e0b08cc 6.45dvh,transparent 6.6dvh 9dvh);
+/* Only the view and its lens effects sit beneath the slats. All player UI stays above. */
+#view{z-index:0}
+#vignette{z-index:1}
+#blind{z-index:2;pointer-events:none;transition:opacity .13s ease-out}
+#blind:not(.bed){background:linear-gradient(90deg,rgba(0,0,0,.79) 0%,#030302 30%,#100c09 36%,#211811 37%,#010101e0 37.5%,transparent 40% 60%,#080504e6 62%,#211811 62.5%,#0d0a08 64%,#010101 72%,#000e 100%)}
+#blind:not(.bed):before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(2deg,#2c190e22 1px,transparent 4px 12px);box-shadow:inset 0 0 16dvh #000}
+#blind.bed{background:linear-gradient(#000 14%,#0c0907 27%,transparent 32% 71%,#090603ee 79%,#000 89%)}
+#finder{z-index:3}
+#hud,#skip,#sub,#menu,#loading{z-index:4}
+#overlay{z-index:7}
+#blind:not([hidden])~#hud #controls,#blind:not([hidden])~#hud #joystick{opacity:1}
+#blind:not([hidden])~#hud #controls button{border-color:#e4d7c09c;background:#1f2426aa}
+#blind:not([hidden])~#hud #use{box-shadow:0 0 0 3px #a95a3844;color:#ffddc3}
+#mission{background:linear-gradient(100deg,#030608bb,transparent);border-inline-start:2px solid #bb5543;padding:4px 12px}
+#mission:lang(fa){font-family:Fa;text-align:right}
+#mission:lang(fa) small,#rec:lang(fa),#notice:lang(fa){font-family:Fa;letter-spacing:normal}
+#prompt{border:1px solid #f1e0cc66;background:#080b0fdf;letter-spacing:.035em}
+#prompt:lang(fa){letter-spacing:normal}
+#sub:lang(fa),#panel:lang(fa) p{font-family:Fa;line-height:1.75;letter-spacing:normal}
+#sub{border-inline-start:2px solid #c3926c}
+#controls button.on{outline:1px solid #d5af76;outline-offset:2px}
+#sub b{font:600 .92em Mono;text-transform:uppercase;letter-spacing:.045em;color:#eabb94;margin-inline-end:.85em}
+#sub b:lang(fa){font:700 1em Fa;letter-spacing:normal}
+#sub{text-wrap:balance;background:linear-gradient(90deg, #090908e6,#080909c7 85%,#0007)}
+#mission{background:linear-gradient(110deg,#090b0ddd 10%,#06090a93 76%,transparent)}
+#task{text-wrap:pretty}
+#hud:not([hidden]) ~ #finder #counter{right:21%;top:6%;width:auto}
+#hud:not([hidden]) ~ #finder #rec{left:auto;right:21%;top:11.5%;width:auto}
+@media (max-aspect-ratio:11/10){
+#hud:not([hidden]) ~ #sub{bottom:22%}
+#hud:not([hidden]) ~ #finder #counter{right:6%;top:15%}
+#hud:not([hidden]) ~ #finder #rec{right:6%;top:18%}
+#rec,#counter{font-size:10px}
+#hud[hidden] ~ #finder #counter{top:10%;right:5%}
+#version{letter-spacing:.025em;font-size:9px}
 }
-#blind.bed { background: linear-gradient(#010101 0 28%,transparent 42% 70%,#050302 92%); }
-#hud { z-index:2; }
-#finder { z-index:3; }
-#sub, #skip { z-index:4; }
-#hud #task,#prompt { max-width: 39vw; }
-#hud #task:lang(fa),#sub:lang(fa),#panel:lang(fa),#prompt:lang(fa) { font-family:Fa,sans-serif; line-height:1.75; }
-#prompt { top:60%; }
-#blind:not([hidden]) ~ #hud #prompt { background:#080706e8; }
-@keyframes shelter { from {opacity:0} to {opacity:1} }
-@media (prefers-reduced-motion: reduce) { #blind { animation:none } }
-
-#hud.capturing #prompt { top:70%; }
-#hud.capturing #notice { display:none; }
-#hud.capturing ~ #sub { bottom:7%; }
-#sub strong {color:#ebcbb6;font:600 .85em Cond,Fa;letter-spacing:.06em}
-#sub strong:lang(fa) {letter-spacing:normal}
-#hud.capturing #mission {top:8%; }

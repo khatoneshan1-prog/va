@@ -1,3 +1,5 @@
+import { validCheckpoint as validSave } from './checkpoint.js'
+export { validSave }
 import { dict, chapter } from './text.js'
 export const $ = (id) => document.getElementById(id)
 const shapes = {
@@ -25,32 +27,19 @@ const icon = (name) =>
   '" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   shapes[name] +
   '"/></svg>'
-import { validCheckpoint } from './checkpoint.js'
 export function read(k) {
-  try {
-    const parse = key => {
-      try { return JSON.parse(localStorage.getItem('villa5.'+key)) } catch { return null }
-    }
-    const value=parse(k)
-    if (k!=='game') return value
-    if (validCheckpoint(value)) return value
-    const older=parse('previous')
-    return validCheckpoint(older)?older:null
-  } catch {
-    return null
+  const keys = k === 'game' ? ['game', 'backup', 'previous'] : [k]
+  for (const key of keys) {
+    try {
+      const v = JSON.parse(localStorage.getItem('villa5.' + key))
+      if (['game','backup','previous'].includes(key) && !validSave(v)) continue
+      return v
+    } catch { /* Missing storage or damaged JSON. Try the earlier checkpoint. */ }
   }
+  return null
 }
 export function save(k, v) {
   try {
-    if(k==='game'){
-      if(!validCheckpoint(v)) return false
-      const last=read('game')
-      if (v.stage===0 && last && last.stage>0) {
-        try {localStorage.removeItem('villa5.previous')} catch {}
-      } else if(last && last.stage!==v.stage){
-        try {localStorage.setItem('villa5.previous',JSON.stringify(last))} catch {}
-      }
-    }
     localStorage.setItem('villa5.' + k, JSON.stringify(v))
     return true
   } catch {
@@ -137,7 +126,7 @@ export function settings(back, onlyLang, change) {
     return
   }
   let html = ''
-  for (let key of ['quality', 'sensitivity', 'volume', 'music', 'fx', 'language', 'subtitles', 'gentle']) {
+  for (let key of ['quality', 'sensitivity', 'volume', 'music', 'fx', 'language', 'subtitles','gentle']) {
     let select =
       key === 'language' ? ['English', 'فارسی'] : key === 'quality' ? ['low', 'medium', 'high'] : null
     let value = key === 'language' ? prefs.lang : prefs[key]
@@ -159,14 +148,14 @@ export function settings(back, onlyLang, change) {
             )
             .join('') +
           '</select>'
-        : key === 'subtitles' || key === 'gentle'
+        : key === 'subtitles'||key==='gentle'
           ? '<input type="checkbox" ' + (value ? 'checked' : '') + '>'
           : '<input type="range" min="0" max="100" value="' + value + '">') +
       '</label>'
   }
   dialog('settings', html, [['back', back]])
   Array.from($('panel').querySelectorAll('input,select')).forEach((el, i) => {
-    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles', 'gentle'][i]
+    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles','gentle'][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)
       apply()

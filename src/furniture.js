@@ -405,34 +405,51 @@ export function furnish(world) {
   action(p, 'breaker', 0, 1.54, 0.35)
   p = place(0, 8.3, 2.6, 0.95, pi)
   table(p, 2.6, 0.95)
-  b(p, 0, 1.172, 0, 1.04, 0.63, 0.61, iron, 0.03)
-  world.spools=[]
-  for(let side of [-1,1]){
-    const x=side*.336
-    const spool=group(scene,-x,-1.96,7.946)
-    spool.rotation.y=pi
-    c(spool,0,0,0,.261,.084,black,.261,32).rotation.x=pi/2
-    for(const rad of [.157,.201,.24,.254])ring(spool,0,0,.045,rad,.005,[0x948674,8])
-    ring(spool,0,0,.058,.248,.019,iron)
-    ring(spool,0,0,.071,.061,.009,gold)
-    c(spool,0,0,.063,.043,.039,iron).rotation.x=pi/2
-    for(let i=0;i<6;i++) {
-      const spoke=group(spool)
-      spoke.rotation.z=pi*i/3
-      b(spoke,0,.145,.06,.045,.18,.015,[0xb19c79,8],.005)
-      o(spoke,0,.206,.07,.009,.009,.005,black)
-    }
-    freeze(spool)
-    world.spools.push(spool)
-    b(p,x,1.127,.316,.257,.397,.036,oak,.016)
-    for(let i=0;i<7;i++) b(p,x,.997+.046*i,.339,.219,.014,.032,black,.004)
-    for(let y of [.96,1.374]) c(p,x*.61,y,.345,.034,.064,gold).rotation.x=pi/2
-    c(p,.83*side,.877,.02,.203,.09,iron,.203,32)
-    ring(p,.83*side,.926,.02,.164,.006,gold).rotation.x=pi/2
+  // Davoud's hand-threaded projector. The two spools turn on independent shafts.
+  let enamel=[0x566162,8,0,.4], brass=[0x9b805a,8,0,.58]
+  b(p,0,.903,0,1.26,.084,.712,enamel,.02)
+  b(p,0,1.172,0,1.08,.544,.605,enamel,.043)
+  b(p,0,1.181,.312,1.014,.482,.022,iron,.019)
+  b(p,.291,1.176,.341,.364,.396,.052,enamel,.018)
+  for(let i=0;i<8;i++)b(p,.294,1.051+i*.035,.369,.27,.016,.018,black,.004)
+  for(let i of [-1,1]) for(let j of [-1,1])o(p,i*.482,1.18+j*.21,.336,.013,.013,.008,brass)
+  for(let x of [-.44,-.346,-.252]){
+   c(p,x,1.039,.365,.036,.065,black).rotation.x=pi/2
+   b(p,x,1.054,.4,.007,.024,.004,gold)
   }
-  for(const [z,r,m] of [[.36,.147,black],[.412,.134,iron],[.461,.118,black],[.482,.099,glass],[.487,.047,[0xffd48d,-1,.54]]])
-    c(p,0,1.16,z,r,.064,m,r,32).rotation.x=pi/2
-  ring(p,0,1.16,.52,.094,.008,gold)
-  o(p,.03,1.187,.525,.021,.021,.005,lit)
+  b(p,-.35,1.273,.34,.188,.113,.013,brass)
+  b(p,-.35,1.275,.352,.163,.08,.008,cream)
+  rod(p,[-.35,1.246,.36],[-.316,1.306,.36],.005,black)
+  let lens=group(p,-.048,1.214,.356)
+  for(let i=0;i<5;i++)c(lens,0,0,i*.037,.158-i*.008,.038,i%2?brass:black,undefined,24).rotation.x=pi/2
+  ring(lens,0,0,.181,.113,.009,gold)
+  o(lens,0,0,.172,.102,.102,.026,[0x97b1b8,8,.6,.92],18)
+  o(lens,.031,.028,.193,.026,.026,.007,lit)
+  world.spools=[]
+  for(let i of [-1,1]){
+    let x=i*.376,h=i===1?1.82:1.75,r=i===1?.325:.267
+    rod(p,[.088*i,1.345,.195],[x,h,.195],.042,iron)
+    c(p,x,h,.282,r-.028,.089,black,undefined,32).rotation.x=pi/2
+    for(let n=0;n<6;n++)ring(p,x,h,.328,r-.035-.022*n,.004,0x42372c)
+    rod(p,[x-i*(r-.04),h,.335],[.127*i,1.39,.335],.012,0x302320)
+    let spindle=group(scene,-x,-3.6+h,8.3-.35)
+    spindle.rotation.y=pi
+    ring(spindle,0,0,0,r,.017,brass)
+    ring(spindle,0,0,0,r-.021,.011,iron)
+    for(let j=0;j<6;j++){
+      let arm=group(spindle)
+      arm.rotation.z=pi*j/3
+      b(arm,0,.49*r,0,.053,r-.03,.021,brass,.01)
+      o(arm,0,.223*r,.012,.008,.008,.006,black)
+    }
+    c(spindle,0,0,.007,.067,.042,iron,undefined,16).rotation.x=pi/2
+    c(spindle,0,0,.039,.025,.039,gold).rotation.x=pi/2
+    world.spools.push(freeze(spindle))
+    // Spare film canisters lying beside the machine.
+    for(let k=0;k<(i===1?2:3);k++){
+      c(p,.91*i,.875+k*.063,-.08,.232,.057,iron,.23,24)
+      c(p,.91*i,.899+k*.063,-.08,.238,.013,brass,.238,24)
+    }
+  }
   action(p, 'reel', 0, 1.4, 0.48)
 }

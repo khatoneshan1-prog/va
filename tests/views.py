@@ -1,5 +1,5 @@
 """Inspect high quality frame grabs at authored marks. Requires the private QA bundle."""
-import sys,os
+import sys,os,base64
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 base=Path(__file__).resolve().parents[2]/'scratch'
@@ -28,8 +28,49 @@ with sync_playwright() as pw:
  print('skip',errors);ev('document.querySelector("#skip").click();qa.settle()')
  print('ready',errors);ev('document.getElementById("hud").style.display="none";document.getElementById("view").style.filter="none"; window.w=qa.world')
  def view(name,pos,look,torch=.65,power=0):
-  ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false)}''',[pos,look,torch,power])
-  snap(name)
+  raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
+  (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
+  print(name,errors,flush=True)
+ if 'rooms' in sys.argv:
+  ev('w.friend.root.visible=w.foe.root.visible=false')
+  for level in [0,1]:
+   y=level*3.6
+   for x,label in [(-1,'west'),(1,'east')]:
+    for row,z in enumerate([5.5,-.5,-6]):
+     view(f'{level}-{label}-{row}',[x*4.11,1.56+y,z+.73],[x*8.15,1.32+y,z-.29],.65,.53)
+  for level,x in [(-1,1.35),(0,-1.35),(1,1.35)]:
+   y=level*3.6
+   view(f'up{level}',[x,1.58+y,3.8],[x,3.37+y,-1.12],.81,.35)
+   view(f'down{level}',[x,5.18+y,-3.82],[x,2.4+y,1.52],.69,.55)
+   view(f'soffit{level}',[.09,1.59+y,-3.13],[x,3.78+y,1.43],.64,.32)
+  view('cellar',[-.22,-2.02,3.65],[-4,-2.4,-5.7],.78,.33)
+  view('workshop',[.17,-2.02,-4.43],[8,-2.4,1.43],.78,.33)
+  view('loft',[.05,8.8,-4.55],[-5,8.6,4.23],.81,.5)
+  view('pantry',[8.17,1.53,1.18],[8.49,1.54,-2.88],.69,.42)
+  view('hall-off',[.14,1.56,7.63],[-.37,1.95,.85],0,0)
+  view('hall-on',[.14,1.56,7.63],[-.37,1.95,.85],.54,.81)
+  view('hall-dark',[.14,1.56,7.63],[-.37,1.95,.85],1,.07)
+  view('hall-ceiling',[-1.28,1.58,4.02],[-1.31,5.,.53],.71,.32)
+  view('car-close',[.074,1.16,22.17],[-1.76,.86,25.08],.39)
+  view('rear-road',[-.35,1.55,21.58],[-2.08,1.41,31.89],.36)
+  view('entry-steps',[2.63,1.58,19.65],[-.61,3.6,8.95],.4)
+ if 'doors' in sys.argv:
+  for i,d in enumerate(ev('w.layout.doors.map(a=>[a.x,a.y,a.z,a.a])')):
+   import math
+   x,y,z,a=d
+   sx,sz=math.sin(a),math.cos(a)
+   sign=-1 if x>0 and abs(x)<4 and a or z==9 else 1
+   if z>5 and y<0: sign=-1
+   view(f'door-{i:02}',[x+sx*sign*1.76,y+.26,z+sz*sign*1.76],[x,y-.11,z],.57,.43)
+ if 'spirit' in sys.argv:
+  ev('w.foe.root.visible=true; w.foe.root.position.set(0,0,5.25);w.foe.root.rotation.y=0;w.foe.animate(2,.5,0,false,.12,"watching")')
+  view('still',[.08,1.55,7.86],[0,1.26,5.25],.57,.14)
+  ev('w.foe.animate(2.16,.33,1.24,false,.7,"stalking")')
+  view('follow',[.54,1.58,7.2],[0,1.38,5.25],.82,.18)
+  ev('w.foe.animate(4,.3,0,false,1,"attacking");w.foe.root.updateMatrixWorld()')
+  ev('''()=>{let m=w.foe.head;const h=m.position.clone().set(0,.045,.02);m.localToWorld(h);w.camera.position.copy(h);w.camera.position.z+=.38;w.camera.position.y-=.04;w.camera.lookAt(h);w.draw(11,.016,.73,false,0,false)}''')
+  snap('attack')
+  ev('w.foe.root.visible=false')
  if 'car' in sys.argv:
   view('bonnet',[.86,1.31,21.5],[-1.88,.75,25.61],.25)
   view('boot',[-4.7,1.46,29.52],[-1.88,.8,25.61],.25)

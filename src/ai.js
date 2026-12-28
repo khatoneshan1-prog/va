@@ -83,7 +83,9 @@ export function hunter(world) {
     witness = false,
     cooldown = 0,
     noise,
-    grace = 0
+    grace = 0,
+    watchCooldown = 0,
+    searchPhase = 0
   function enter(s, goal, duration = 0) {
     if (s === 'chasing' && state !== s) sound('ghost', m)
     foe.behavior = s
@@ -117,6 +119,7 @@ export function hunter(world) {
       friend.startle = 0
       witness = false
       cooldown = 0
+      watchCooldown = searchPhase = 0
       grace = 4
       position(foe, -0.05, 3.6, -6)
       enter(stage >= 7 ? 'observing' : 'dormant', null, 4)
@@ -134,7 +137,11 @@ export function hunter(world) {
       if (witness) enter('chasing', p)
     },
     hear(p, radius) {
-      if (state !== 'dormant' && dist(m, p) < radius) noise = copy(p)
+      if (state === 'dormant') return
+      const separation = dist(m, p)
+      const reach = layout.see(m, p) ? radius : radius * (floorOf(m) === floorOf(p) ? 0.78 : 0.89)
+      // A closer footfall takes precedence over another noise in the same frame.
+      if (separation < reach && (!noise || separation < dist(m, noise))) noise = copy(p)
     },
     friend(dt, t, p, stage, leaving) {
       let dest = leaving ? at(0, 0, 25) : stage === 6 ? at(1.48, 0, 7.7) : p
@@ -160,6 +167,7 @@ export function hunter(world) {
       if (stage < 7) return
       if (state === 'dormant') this.reset(stage)
       grace -= dt
+      watchCooldown -= dt
       cooldown -= dt
       timer -= dt
       let d = dist(m, p),
@@ -169,6 +177,31 @@ export function hunter(world) {
         enter('attacking', p)
         attack()
         return
+      }
+      // Mutual eye contact sometimes arrests the approach. This never grants
+      // immunity near the player, after a witnessed hide or during the escape.
+      const far = sight && !witness && d > 4.65 && stage !== 13
+      const facing =
+        (Math.sin(p.yaw || 0) * (m.x - p.x) - Math.cos(p.yaw || 0) * (m.z - p.z)) / Math.max(0.1, d)
+      if (
+        far &&
+        facing > 0.81 &&
+        state !== 'chasing' &&
+        state !== 'watching' &&
+        watchCooldown <= 0
+      ) {
+        enter('watching', p, 2.4 + Math.random() * 2.9)
+        watchCooldown = 20 + Math.random() * 22
+      }
+      if (state === 'watching') {
+        if (far && facing > 0.52 && timer > 0 && (!noise || dist(noise, m) > 5)) {
+          const a = Math.atan2(p.x - m.x, p.z - m.z) - foe.root.rotation.y
+          foe.root.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 6)
+          foe.animate(t, dt, 0, false, 0.12, 'watching')
+          noise = null
+          return
+        }
+        enter('stalking', target, 1.3)
       }
       if (sight || witness || (stage === 13 && !hidden)) {
         if (state !== 'chasing' && state !== 'stalking' && d > 5 && stage !== 13)
@@ -188,14 +221,28 @@ export function hunter(world) {
         (state === 'lost' && timer <= 0) ||
         (state === 'investigating' && (timer <= 0 || dist(m, target) < 0.68))
       ) {
-        enter('searching', null, 3.4)
+        // Sweep out from the last known point. Never sample the hidden player's location.
+        let check = null
+        const base = target || m
+        searchPhase += 2.39996
+        for (let i = 0; i < 8; i++) {
+          let a = searchPhase + i * 0.7854
+          let q = at(base.x + 2.35 * Math.cos(a), base.y, base.z + 2.35 * Math.sin(a))
+          if (!layout.hit(q.x, q.z, q.y, 0.37) && layout.see(m, q) && dist(m, q) > 1.1) {
+            check = q
+            break
+          }
+        }
+        enter('searching', check, 4.3)
         sound('hiss', m)
       } else if (state === 'searching' && timer <= 0) enter('returning', patrolPoint(), 8)
       else if (state === 'patrolling' || state === 'returning' || state === 'observing') {
         if (timer <= 0 || (target && dist(m, target) < 0.55)) enter('patrolling', patrolPoint(), 14)
       }
       noise = null
-      if (state === 'searching' || state === 'observing') foe.root.rotation.y += dt * 1.35
+      if (state === 'searching' && target && dist(m, target) < 0.37) target = null
+      if ((state === 'searching' && !target) || state === 'observing')
+        foe.root.rotation.y += dt * 1.35
       let speed =
         state === 'chasing'
           ? stage === 13

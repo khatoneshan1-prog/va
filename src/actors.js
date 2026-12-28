@@ -19,12 +19,11 @@ import {
   uniforms,
 } from './mesh.js'
 import { cameraModel } from './furniture.js'
-const skin = 0xb47c5a,
-  hair = 0x211c1b,
+const hair = 0x211c1b,
   canvas = [0x829694, 13],
   denim = [0x9898a5, 13],
-  silk = [0xfff6ea, 14],
-  linen = [0xe8dbc4, 15],
+  silk = [0x766761, 14],
+  linen = [0x9d8a78, 15],
   bone = [0xe8decf, 0],
   lining = [0x574f48, 5]
 const turn = 2 * pi
@@ -37,7 +36,7 @@ function tailor(parent, m, profile, fold = 0.0, N = 16) {
     return [x + w * Math.sin(angle) * crease, y, z + d * Math.cos(angle) * crease]
   })
 }
-function headModel(head, dead) {
+function witnessHead(head) {
   // Project the portrait onto a sculpt with separate eye wells, cheekbones, lips and nasal bridge.
   const skull = [
     [0, 0.025, 0.096, 0.014],
@@ -55,7 +54,7 @@ function headModel(head, dead) {
     [1, 0.082, 0, 0.092],
   ]
   const hill = (x, y) => Math.exp(-x * x - y * y)
-  patch(head, [0xfff9f5, dead ? 11 : 10], 44, 36, (u, v) => {
+  patch(head, [0xfff9f5, 11], 44, 36, (u, v) => {
     let j = 0
     while (skull[j + 1][0] < v) j++
     let f = (v - skull[j][0]) / (skull[j + 1][0] - skull[j][0])
@@ -63,12 +62,10 @@ function headModel(head, dead) {
     let a = (u - 0.5) * pi,
       k = Math.sin(a),
       s = Math.abs(k),
-      h = dead ? 0.25 : 0.263
-    let nose =
-      (dead ? 0.022 : 0.025) * hill(k * 7.7, (v - 0.397) * 7.5) +
-      0.011 * hill(k * 13, (v - 0.55) * 5)
+      h = 0.25
+    let nose = 0.017 * hill(k * 7.7, (v - 0.397) * 7.5) + 0.011 * hill(k * 13, (v - 0.55) * 5)
     let ridge = 0.012 * hill((s - 0.55) * 4, (v - 0.48) * 6)
-    let sockets = 0.009 * hill((s - 0.434) * 6, (v - (dead ? 0.7 : 0.605)) * 16)
+    let sockets = 0.017 * hill((s - 0.434) * 6, (v - 0.7) * 16)
     return [
       w * k,
       v * h - 0.084,
@@ -76,99 +73,152 @@ function headModel(head, dead) {
         d * Math.cos(a) +
         nose +
         ridge -
-        sockets +
-        (dead ? 0.002 : 0.005) * hill(k * 4, (v - 0.245) * 21),
-      0.5 + w * k * (dead ? 4.92 : 4.03),
+        sockets -
+        0.018 * hill(k * 2.83, (v - 0.203) * 17) +
+        0.002 * hill(k * 4, (v - 0.245) * 21),
+      0.5 + w * k * 4.92,
       v,
     ]
   })
   // A second shell closes the skull behind the temples, including behind the ears.
   for (let section of [0, 1])
-    patch(
-      head,
-      dead || section ? hair : 0x8c5c46,
-      22,
-      section ? skull.length - 6 : 5,
-      (u, v, i, j) => {
-        if (section) j += 5
-        let [q, w, z, d] = skull[j],
-          a = (u + 0.5) * pi
-        return [Math.sin(a) * w, q * (dead ? 0.25 : 0.263) - 0.084, z + Math.cos(a) * d]
-      },
-    )
+    patch(head, hair, 22, section ? skull.length - 6 : 5, (u, v, i, j) => {
+      if (section) j += 5
+      let [q, w, z, d] = skull[j],
+        a = (u + 0.5) * pi
+      return [Math.sin(a) * w, q * 0.25 - 0.084, z + Math.cos(a) * d]
+    })
+
+  // The lens in one orbit has gone opaque. Small brass sutures fastening the
+  // mandible stretch with the same jaw deformation as the emulsion.
   for (let i of [-1, 1]) {
-    let ear = group(head, i * 0.096, 0.034, -0.003)
-    o(ear, 0, 0, 0, 0.016, 0.034, 0.023, dead ? bone : skin)
-    o(ear, i * 0.01, 0.002, 0, 0.007, 0.022, 0.013, dead ? hair : 0x805241)
+    let eye = group(head, i * 0.044, 0.091, 0.092)
+    eye.rotation.y = i * 0.375
+    o(eye, 0, 0, 0, 0.019, 0.012, 0.014, 0x211c1a, 14)
+    o(eye, 0, 0, 0.008, 0.013, 0.01, 0.008, i > 0 ? [0x958974, -1, 0.17, 0.18] : 0x1a1614, 14)
+    o(eye, 0.002, 0, 0.015, 0.003, 0.006, 0.003, 0x1a1514, 12)
+    o(eye, 0.004, 0.002, 0.018, 0.0014, 0.0016, 0.001, [0xcac8ab, -1, 0.77])
+    for (let k = 0; k < 4; k++) {
+      const x = i * (0.033 + 0.005 * k),
+        y = -0.032 + k * 0.004
+      patch(head, [0x483a2d, -2, 0, 0.4], 3, 7, (u, v) => {
+        const z = 0.113 - 0.004 * k + 0.006 * Math.sin(v * pi)
+        return [
+          x + 0.0025 * u + i * 0.006 * (v - 0.5),
+          y + 0.029 * (v - 0.5),
+          z,
+          0.5 + x * 4.92,
+          (y + 0.084 + 0.029 * (v - 0.5)) * 4,
+        ]
+      })
+    }
   }
-  let crown = group(head)
-  o(crown, 0, 0.123, -0.004, 0.103, 0.096, 0.117, hair, 18)
-  if (dead) {
-    o(crown, 0, 0.135, 0.002, 0.107, 0.079, 0.119, 0x191514, 19)
+  // An actual recessed mouth, broken upper incisors and a second moving row.
+  const maw = group(head, 0, -0.031, 0.109)
+  o(maw, 0, 0, 0, 0.038, 0.016, 0.009, 0x100c0c, 22)
+  for (let i = -5; i <= 5; i++) {
+    const x = i * 0.006
+    const h = 0.005 + rand() * 0.009
+    c(head, x, -0.021 + 0.002 * Math.abs(i), 0.119 - x * x * 6, 0.0032, h, [0x967555, 0], 0.0018, 6)
+    c(
+      maw,
+      x,
+      -0.011 + Math.abs(i) * 0.0008,
+      0.011 - x * x * 6,
+      0.0014,
+      h * 0.58,
+      [0x664c39, 0],
+      0.0024,
+      5,
+    )
   }
-  patch(crown, hair, 32, 12, (u, v) => {
-    let a = turn * u,
-      front = Math.cos(a),
-      end = 1.95 - front * 0.81
-    let k = v * end
+  const crown = group(head)
+  crown.userData.maw = maw
+  const mourning = [0x302a29, 14],
+    dust = [0x65574b, 15]
+  // Torn darkroom cloth. A high broken ridge on the left gives her an
+  // asymmetric silhouette even in a completely backlit doorway.
+  function veil(u, v, layer) {
+    const a = pi * (0.198 + u * 1.6),
+      f = Math.sin(a),
+      z = Math.cos(a)
+    const pleat = 0.012 * Math.sin(29 * a + 5 * v) + 0.006 * Math.sin(13 * a - v)
+    const radius = 0.119 + 0.124 * v + 0.063 * Math.sin(v * pi) + pleat + 0.016 * layer
     return [
-      0.106 * Math.sin(k) * Math.sin(a),
-      0.068 + 0.151 * Math.cos(k),
-      -0.011 + 0.131 * Math.sin(k) * Math.cos(a),
+      f * radius - 0.071 * (1 - v) + v * 0.098,
+      0.207 +
+        0.023 * Math.sin(4 * a) -
+        0.06 * f -
+        v *
+          (0.708 +
+            0.115 * Math.sin(3 * a) +
+            0.113 * Math.sin(9 * a) +
+            0.123 * Math.cos(17 * a) -
+            layer * 0.172),
+      -0.032 + z * (radius + 0.048) - 0.078 * v + 0.029 * Math.sin(7 * v + a),
+      u * 2,
+      v,
+    ]
+  }
+  patch(crown, mourning, 56, 17, (u, v) => veil(u, v, 0))
+  patch(crown, [0x4c3b35, 14], 52, 12, (u, v) => veil(u, v, 1))
+  patch(crown, mourning, 56, 10, (u, v) => {
+    const [x, y, z] = veil(u, 0, 1)
+    return [
+      x * v - 0.048 * (1 - v),
+      y * v + 0.276 * (1 - v) + 0.03 * Math.sin(pi * v),
+      z * v + 0.051 * (1 - v),
     ]
   })
-  for (let j = 0; j < (dead ? 121 : 144); j++) {
-    let a = j * 2.399963,
-      cy = Math.cos(a),
-      sx = Math.sin(a),
-      s = Math.sign(sx)
-    let length = dead ? 0.34 + rand() * 0.41 : 0.11 + rand() * 0.076
-    let spread = dead ? 0.12 + rand() * 0.08 : 0.115
-    let root = rand() * 0.03,
-      colour = [0x191515, 0x211c1b, 0x312925, 0x171415][j % 4]
-    let width = dead ? 0.0018 + rand() * 0.009 : 0.005 + rand() * 0.012
-    patch(crown, colour, 3, dead ? 11 : 6, (u, v) => {
-      let k = (u - 0.5) * width * (1 - v * 0.85),
-        sweep = v * (dead ? 1.52 : 1.58 - cy * 0.55)
-      let curl = 0.006 * Math.cos(17 * v + a)
-      if (dead) {
-        let t = Math.sin(Math.min(1, v * 3) * 1.57),
-          f = cy > 0.42
-        return [
-          sx * (0.092 + v * 0.031) * t + s * (f ? 0.062 : 0.012) * t + curl + k,
-          0.216 - root - v * length,
-          0.124 * cy * t -
-            0.025 +
-            v * (f ? 0.14 : -0.079) +
-            k * 0.62 +
-            0.013 * Math.sin(v * 17 - a),
-        ]
-      }
-      let h = 0.069 + (0.155 + root * 0.44) * Math.cos(sweep)
+  // The bandage winds into the veil instead of terminating above the ears.
+  for (let i = 0; i < 5; i++)
+    patch(head, i === 0 ? dust : mourning, 36, 3, (u, v) => {
+      const a = turn * (u - 0.5),
+        r = 1 + 0.022 * i
       return [
-        (spread + curl) * Math.sin(sweep) * sx + 0.028 * (1 - v) + k,
-        h - 0.014 * v + curl,
-        0.132 * Math.sin(sweep) * cy + 0.037 * (1 - v) + k * 0.5,
+        Math.sin(a) * 0.12 * r - 0.004 * i,
+        0.121 + i * 0.019 + v * 0.035 - 0.024 * Math.sin(a) - 0.009 * Math.cos(a * 2 + i * 0.64),
+        0.144 * r * Math.cos(a) - 0.002,
+      ]
+    })
+  for (let j = 0; j < 68; j++) {
+    const i = j % 2 ? 1 : -1,
+      k = rand(),
+      drop = 0.153 + 0.446 * rand(),
+      width = 0.001 + rand() * 0.005
+    patch(crown, [0x161417, 0x201c1a, 0x42322b][j % 3], 2, 10, (u, v) => {
+      const sweep = 0.009 * Math.cos(10 * v + 13 * k)
+      return [
+        i * (0.061 + 0.063 * k + 0.03 * v) + sweep + width * u,
+        0.149 + 0.033 * k - drop * v,
+        0.139 - 0.113 * k + 0.028 * Math.sin(v * 7 + k * 12) + v * 0.059,
       ]
     })
   }
-  if (dead) {
-    // Crooked strips left from the photographic blindfold.
-    for (let i = 0; i < 4; i++)
-      patch(head, linen, 24, 2, (u, v) => {
-        let a = (u - 0.5) * turn
-        let radius = 1 - 0.075 * i
-        return [
-          0.109 * Math.sin(a) * radius,
-          0.122 + 0.014 * i + 0.027 * v + 0.011 * Math.sin(a + i * 0.73),
-          0.135 * Math.cos(a) * (1 - 0.03 * i) - 0.003,
-        ]
+  // Slivers of the missing film trail from the torn edge down one shoulder.
+  for (let k = 0; k < 5; k++) {
+    const strip = (u, v) => [
+      -0.133 - 0.042 * k - 0.043 * Math.sin(6 * v + 2 * k) + 0.027 * u,
+      0.184 - k * 0.037 - v * (0.67 + 0.12 * k),
+      -0.074 +
+        0.107 * Math.cos(6 * v + k) +
+        0.094 * Math.sin(pi * v) +
+        0.029 * u * Math.sin(11 * v),
+    ]
+    patch(crown, 0x191719, 3, 23, strip)
+    for (let j = 1; j < 21; j++) {
+      patch(crown, [0x9a8b76, 15], 1, 1, (u, v) => {
+        const q = strip(0.03 + u * 0.14, (j + 0.36 * v) / 22)
+        q[2] += 0.004
+        return q
       })
+    }
   }
+  freeze(maw)
   return freeze(crown)
 }
-function hand(p, i, dead, len) {
-  let material = dead ? bone : skin
+function hand(p, i, len) {
+  let material = bone
   let palm = group(p, 0, -len, 0)
   tailor(palm, material, [
     [-0.093, 0.017, 0.037, 0.006],
@@ -178,14 +228,14 @@ function hand(p, i, dead, len) {
   ])
   for (let j = 0; j < 4; j++) {
     let z = (1.5 - j) * 0.021,
-      h = (dead ? 1.93 : 1) * [0.075, 0.088, 0.08, 0.063][j]
+      h = 1.93 * [0.075, 0.088, 0.08, 0.063][j]
     let a = [0, -0.077, z],
       mid = [-i * 0.009, -0.077 - h * 0.53, z * 1.17],
       nail = [-i * 0.028, -0.076 - h * 0.93, z * 1.25]
     rod(palm, a, mid, 0.011, material, 0.009)
     o(palm, ...mid, 0.0097, 0.011, 0.01, material, 6)
     rod(palm, mid, nail, 0.009, material, 0.006)
-    if (dead) rod(palm, nail, [-i * 0.052, -0.083 - h, z], 0.007, 0x2d221b, 0.001)
+    rod(palm, nail, [-i * 0.052, -0.083 - h, z], 0.007, 0x2d221b, 0.001)
   }
   rod(palm, [0, -0.018, 0.031], [-i * 0.018, -0.054, 0.064], 0.015, material, 0.012)
   rod(palm, [-i * 0.018, -0.054, 0.064], [-i * 0.035, -0.086, 0.059], 0.012, material, 0.008)
@@ -195,7 +245,7 @@ export function actor(scene, monster = false) {
   let root = group(scene),
     body = makeBone(root, 0, 0.91),
     head = makeBone(body, 0, monster ? 0.685 : 0.696, monster ? 0.018 : 0.023)
-  let garment = monster ? silk : canvas,
+  let garment = monster ? [0x756960, 15] : canvas,
     legs = [],
     arms = []
   let shape = monster
@@ -230,7 +280,7 @@ export function actor(scene, monster = false) {
       [0.647, 0.06, 0.062, 0.015],
       [0.68, 0.071, 0.065, 0.016],
     ])
-  let hairpiece = monster ? headModel(head, true) : likeness(body, head)
+  let hairpiece = monster ? witnessHead(head) : likeness(body, head)
   let skirt
   if (monster) {
     skirt = group(body)
@@ -314,7 +364,7 @@ export function actor(scene, monster = false) {
       ],
       0.04,
     )
-    let palm = monster ? hand(fore, i, true, len) : fingers(fore, i, len)
+    let palm = monster ? hand(fore, i, len) : fingers(fore, i, len)
     tailor(
       fore,
       monster ? linen : canvas,
@@ -425,6 +475,16 @@ export function actor(scene, monster = false) {
       0.034 * Math.sin(t * 2.7)
     hairpiece.rotation.z = monster ? -0.056 * gait - 0.025 * breathe : -0.012 * gait
     if (skirt) {
+      const held = behavior === 'watching'
+      const jaw = hairpiece.userData.maw
+      jaw.scale.y = 1 + lean * 1.42 + 0.18 * jit
+      jaw.position.y = -0.031 - lean * 0.023
+      body.rotation.z = 0.074 + 0.053 * lean - 0.026 * gait
+      if (held) {
+        head.rotation.z = -0.49 + 0.004 * breathe
+        head.rotation.y *= 0.12
+        body.rotation.x = 0.114
+      }
       skirt.rotation.x = -body.rotation.x + 0.092 * stride
       skirt.rotation.y = -body.rotation.y * 0.87
       skirt.rotation.z = gait * 0.074
@@ -454,6 +514,19 @@ export function actor(scene, monster = false) {
         : monster
           ? -0.22 - 0.21 * Math.sin(t * 2 + i) - lean * 0.39
           : -0.31 - (running ? 0.82 : 0.13) * stride - raised
+      if (monster) {
+        const broken = i === -1 ? 0.68 : 0.12
+        a.rotation.z += i * (broken * 0.36 + lean * 0.27)
+        a.rotation.x -= 0.32 * broken + 0.14 * jit
+        q.rotation.z = i * broken * (0.6 + 0.28 * breathe)
+        palm.rotation.z = i * (0.19 + 0.167 * breathe)
+        if (behavior === 'watching' && i < 0) {
+          a.rotation.x = -0.48
+          q.rotation.x = -2.24
+          palm.rotation.x = -0.44
+          continue
+        }
+      }
       palm.rotation.x = drive
         ? 0.067
         : monster

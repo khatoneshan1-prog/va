@@ -60,9 +60,9 @@ export const mat = new T.ShaderMaterial({
  uniform float nerve,jaw,alarm,blink;
  void main(){
  vec3 local=position;
- if(surface.x>9.5&&surface.x<11.5){
+ if(surface.x< -1.5||(surface.x>9.5&&surface.x<11.5)){
    float center=uv.x-.5;
-   if(surface.x<10.5){
+   if(surface.x>9.5&&surface.x<10.5){
     float brow=exp(-pow(abs(uv.y-.688)*18.,2.))*exp(-pow(abs(abs(center)-.155)*9.,2.));
     local.y+=brow*(.009*nerve+.002);
     local.y+=exp(-pow(abs(uv.y-.614)*27.,2.))*exp(-pow(abs(abs(center)-.159)*10.,2.))*nerve*.0038;
@@ -126,7 +126,7 @@ export const mat = new T.ShaderMaterial({
  else if(S.x>10.5){
   vec3 skin=texture2D(witness,U).rgb;
   float eyes=1.-smoothstep(.016,.052,length(vec2(abs(U.x-.5)-.225,(U.y-.704)*1.86)));
-  base*=skin*(1.+eyes*.42);
+  base*=skin*(1.-eyes*.69);
  }
  else if(S.x>9.5){
  vec2 uv=U;
@@ -226,7 +226,6 @@ export const mat = new T.ShaderMaterial({
  rgb=rgb/(1.+max(vec3(0.),rgb-.62)*.81);
  rgb*=vec3(.97,1.,1.03);
  rgb=mix(rgb,rgb*rgb*(3.-2.*rgb),.14);
- if(S.x>10.5&&S.x<11.5)rgb+=vec3(.51,.56,.58)*(1.-smoothstep(.019,.046,length(vec2(abs(U.x-.5)-.225,(U.y-.704)*1.91))))*base;
  float fog=1.-exp(-dist*(outside?.025:.009));
  fog+=outside?.14*exp(-abs(P.y-.64)*1.3)*smoothstep(1.,10.,dist):0.;
  gl_FragColor=vec4(mix(rgb,vec3(.078,.132,.178),fog),1.);

@@ -242,3 +242,40 @@ test('The false rush advances with its own gait and vanishes on turning away', (
   assert.equal(a.active, null)
   assert.ok(!w.echo.root.visible)
 })
+test('Sustained eye contact halts a distant hunter until the player turns away', () => {
+  const h = reset(),
+    p = { ...pos(0, 3.6, 6), yaw: 0 }
+  h.reset(7)
+  position(w.foe, 0, 3.6, -0.6)
+  h.tick(4.01, 4, p, false, true, false, 7, () => {})
+  assert.equal(h.state, 'watching')
+  const start = w.foe.root.position.clone()
+  h.tick(0.1, 4.1, p, false, true, false, 7, () => {})
+  assert.deepEqual(w.foe.root.position, start)
+  p.yaw = Math.PI
+  h.tick(0.09, 4.19, p, false, true, false, 7, () => {})
+  assert.equal(h.state, 'stalking')
+  h.final()
+  h.tick(0.09, 4.3, p, false, true, false, 13, () => {})
+  assert.equal(h.state, 'chasing')
+})
+test('The negative only moves between exposures and clears on a pursuit', () => {
+  reset()
+  const a = haunting(w),
+    p = { ...pos(0, 0, 3.44), yaw: Math.PI }
+  const tick = (film, state = 'searching') => a.tick(0.04, 1, p, 8, film, false, 0, state)
+  a.trigger('negative', p)
+  tick(true)
+  assert.equal(a.active, 'negative')
+  const q = w.echo.root.position,
+    d = dist(p, q)
+  assert.ok(w.echo.root.visible)
+  tick(true)
+  assert.equal(dist(p, q), d)
+  tick(false)
+  assert.ok(!w.echo.root.visible && dist(p, q) < d)
+  tick(true)
+  assert.ok(w.echo.root.visible)
+  tick(true, 'chasing')
+  assert.ok(!w.echo.root.visible && !a.active)
+})

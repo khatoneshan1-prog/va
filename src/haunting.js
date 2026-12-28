@@ -16,7 +16,10 @@ export function haunting(world) {
     phase,
     steps,
     origin,
+    history,
     previous,
+    exposures,
+    recording,
     hiding,
     stress,
     mirrored,
@@ -42,6 +45,9 @@ export function haunting(world) {
     lastStage = -1
     remaining = still = steps = phase = hiding = stress = stared = 0
     kind = previous = ''
+    history = []
+    exposures = 0
+    recording = false
     next = 9
     mirrored = false
     heard = false
@@ -83,7 +89,11 @@ export function haunting(world) {
     if (id === 'door') {
       let doors = layout.doors.filter(
         (d) =>
-          d.id === 'door' && d.block.l === floorOf(p) && !d.motion && dist(p, d) > 2.7 && dist(p, d) < 8,
+          d.id === 'door' &&
+          d.block.l === floorOf(p) &&
+          !d.motion &&
+          dist(p, d) > 2.7 &&
+          dist(p, d) < 8,
       )
       if (doors.length) {
         let d = doors[Math.floor(Math.random() * doors.length)]
@@ -99,6 +109,15 @@ export function haunting(world) {
         sound(id === 'shape' ? 'inhale' : 'snarl', point)
       }
     }
+    if (id === 'negative') {
+      if (!point || dist(p, point) < 2.9) id = 'silence'
+      else {
+        exposures = 0
+        recording = false
+        echo.root.position.set(point.x, point.y, point.z)
+        echo.root.rotation.y = Math.atan2(p.x - point.x, p.z - point.z)
+      }
+    }
     if (id === 'mirror') {
       world.inGlass = true
       mirrored = true
@@ -108,12 +127,22 @@ export function haunting(world) {
     if (id === 'whisper') sound('hiss', behind(p, 1, Math.random() < 0.5 ? 2.45 : -2.45))
     if (id === 'breath') sound('inhale', behind(p, 0.31, -0.23))
     kind = id
+    history = [id, ...history.slice(0, 2)]
     phase = 0
     steps = 0
     origin = point || { x: p.x - 2 * Math.sin(p.yaw), y: p.y, z: p.z + 2 * Math.cos(p.yaw) }
     remaining =
-      { shape: 1.55, silence: 3.64, rush: 1.82, steps: 3.21, mirror: 2.6, knock: 1.6 }[id] || 2.45
-    next = remaining + 9 + Math.random() * 17
+      {
+        negative: 13.2,
+        shape: 1.55,
+        silence: 3.64,
+        rush: 1.82,
+        steps: 3.21,
+        mirror: 2.6,
+        knock: 1.6,
+      }[id] || 2.45
+    const respite = ['rush', 'negative', 'mirror'].includes(id) ? 17 : stress > 0.48 ? 12 : 6
+    next = remaining + respite + Math.random() * 16
     if (friend.root.visible) friend.startle = id === 'knock' ? 0.4 : 0.85
   }
   function tick(dt, t, p, n, film, hidden, speed, aiState) {
@@ -155,7 +184,7 @@ export function haunting(world) {
       }
     }
     const portrait = film && n === 5 && world.foe.root.visible
-    if (portrait || (hidden && echo.root.visible)) remaining = 0
+    if (portrait || (hidden && (echo.root.visible || kind === 'negative'))) remaining = 0
     if (chase || !indoors || n === 13) {
       remaining = 0
       next = Math.max(next, 4)
@@ -184,9 +213,13 @@ export function haunting(world) {
         let possible =
           n < 4 ? ['knock', 'steps'] : ['steps', 'door', 'whisper', 'silence', 'flicker', 'breath']
         if (n >= 5) possible.push('shape')
+        if (film && n >= 6 && !hidden && !history.includes('negative'))
+          possible.push('negative', 'negative', 'negative')
         if (n >= 7 && (still > 2.7 || film)) possible.push('rush')
         if (still > 5) possible.push('breath', 'steps')
-        possible = possible.filter((k) => k !== previous)
+        const fresh = possible.filter((k) => !history.includes(k))
+        possible = fresh.length ? fresh : possible.filter((k) => k !== previous)
+        if (!possible.length) possible = ['silence']
         const chosen =
           stared > 0.93
             ? 'mirror'
@@ -224,6 +257,38 @@ export function haunting(world) {
         let k = Math.pow(Math.max(0, Math.sin(phase * 14.8 + Math.cos(phase * 4))), 4)
         lamps = kind === 'silence' ? 0.08 : 1 - k
         beam = kind === 'silence' ? 0.65 : 1 - 0.63 * k
+      }
+      // A missing frame. It never advances while the player can see it.
+      // Re-exposing the same shot reveals a closer pose, followed by empty film.
+      if (kind === 'negative') {
+        const q = echo.root.position
+        const d = dist(q, p)
+        if (d < 1.04 || eyeLine(p, q) < 0.52 || !layout.see(p, q) || hidden) remaining = 0
+        else {
+          if (recording && !film) {
+            const step = Math.min(d - 1.08, 0.88 + exposures * 0.33)
+            const mark = {
+              x: q.x + ((p.x - q.x) * step) / d,
+              y: q.y,
+              z: q.z + ((p.z - q.z) * step) / d,
+            }
+            if (step > 0 && !layout.hit(mark.x, mark.z, mark.y, 0.26) && layout.see(q, mark))
+              q.set(mark.x, mark.y, mark.z)
+            if (++exposures >= 3) remaining = 0
+          }
+          if (!recording && film && exposures) sound('click', q)
+          echo.root.visible = film
+          recording = film
+          echo.root.rotation.y = Math.atan2(p.x - q.x, p.z - q.z)
+          echo.animate(t, dt, 0, false, 0.1, 'watching')
+          echo.head && (echo.head.rotation.z = -0.31 + exposures * 0.34)
+          hush = film && exposures > 0
+          if (exposures > 0 && film && dist(q, p) < 1.36 && steps === 0) {
+            steps++
+            sound('inhale', behind(p, 0.2))
+            remaining = Math.min(remaining, 0.49)
+          }
+        }
       }
       if (kind === 'shape' || kind === 'rush') {
         let q = echo.root.position

@@ -137,3 +137,54 @@ test('The hunter can select a new patrol midway up a flight, even with no random
   assert.ok(w.foe.path.length)
  }finally{Math.random=random}
 })
+test('The fifth chime hangs unanswered until a sixth, displaced note. A chase interrupts the box', () => {
+ reset()
+ let a=haunting(w),p={...pos(7.79,3.6,6.35),yaw:Math.PI}
+ const tick=(n,s='searching')=>{for(let i=0;i<n;i++)a.tick(.05,i*.05,p,7,false,false,0,s)}
+ assert.ok(a.wind())
+ assert.ok(!a.wind())
+ tick(70)
+ assert.equal(a.musicNote,5)
+ tick(21)
+ assert.equal(a.musicNote,6)
+ tick(49)
+ assert.ok(a.wind())
+ tick(3)
+ tick(1,'chasing')
+ tick(100,'chasing')
+ assert.equal(a.musicNote,1)
+})
+test('Stage changes clear earlier cues. The sealed hall goes quiet before any figure can appear', () => {
+ reset()
+ const a=haunting(w),p={...pos(.12,0,6.4),yaw:0}
+ for(let n of [4,5,6,7])a.tick(.01,0,p,n,false,false,0,'observing')
+ for(let i=0;i<32;i++)a.tick(.1,i*.1,p,7,false,false,0,'observing')
+ assert.equal(a.active,'silence')
+ assert.ok(!w.echo.root.visible)
+})
+test('The family picture turns only after being observed, and resets with the chapter',()=>{
+ reset()
+ const a=haunting(w),p={...pos(-5.51,3.6,4.4),yaw:0}
+ const frame=w.ornaments[0]
+ const tick=()=>a.tick(.04,1,p,7,false,false,0,'observing')
+ tick()
+ assert.ok(frame.seen)
+ assert.equal(frame.mesh.rotation.y,frame.initial)
+ p.yaw=Math.PI
+ tick()
+ assert.equal(frame.mesh.rotation.y,frame.initial+Math.PI)
+ a.reset()
+ assert.equal(frame.mesh.rotation.y,frame.initial)
+})
+test('The false rush advances with its own gait and vanishes on turning away',()=>{
+ reset()
+ const a=haunting(w),p={...pos(0,0,3.62),yaw:Math.PI}
+ a.trigger('rush',p)
+ const d=dist(w.echo.root.position,p)
+ for(let i=0;i<22;i++)a.tick(.05,i*.05,p,8,false,false,0,'searching')
+ assert.ok(d>dist(w.echo.root.position,p)&&w.echo.phase>0)
+ p.yaw=0
+ a.tick(.02,1.14,p,8,false,false,0,'searching')
+ assert.equal(a.active,null)
+ assert.ok(!w.echo.root.visible)
+})

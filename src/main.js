@@ -156,6 +156,7 @@ function progress(n) {
   subtitleQueue=[]
   until=expires=0
   state.stage = n
+  world.handle.visible=n<7||n===13
   if(n===3)exchange('fuseFound','fuseReply')
   if(n===8)exchange('letterReply')
   if(n===9) { exchange('atticWhisper');sound('hiss',p) }
@@ -457,6 +458,9 @@ function use() {
       progress(13)
       film = false
     } else notify(n < 4 ? 'needPower' : state.base || 'ready')
+  } else if (id === 'bird') {
+    if(!haunt.wind())return
+    exchange('birdSong','birdReply')
   } else if (id === 'tv') {
     sound('static', a)
     say('static')
@@ -546,6 +550,10 @@ function updateObjects(dt) {
   let { stage: n } = state
   const bodies=mode==='parting'?[]:[p]
   for(let m of [world.friend,world.foe])if(m.root.visible)bodies.push(m.root.position)
+  world.clock.hand.rotation.z=n<7?.314:0
+  world.clock.weight.rotation.z=n<7?.255*Math.sin(time*3.14):0
+  world.print.visible=n===11
+  world.print.scale.y=prefs.gentle?1:.994+.006*Math.sin(time*21)
   if(n===11)for(let [i,spool] of world.spools.entries())spool.rotation.z+=dt*(i?.7:.89)
   for (let a of world.items) {
     if (a.leaf) {
@@ -560,7 +568,7 @@ function updateObjects(dt) {
   world.screen.visible = spook > 1.1
   if (world.screen.visible) {
     spook -= dt
-    world.screen.scale.y = 0.74 + Math.random() * 0.23
+    world.screen.scale.y = prefs.gentle ? .94 : 0.74 + Math.random() * 0.23
   }
   world.marks.visible = film && n >= 9
 }

@@ -67,7 +67,7 @@ obj0|Open the iron gate.|درِ آهنی حیاط را باز کن.
 obj1|Go up the path and open the front door.|مسیر سنگی را دنبال کن و درِ ویلا را باز کن.
 obj2|Find a fuse in the kitchen drawer at the back right.|کشوی آشپزخانه را بگرد. آخر راهرو، سمت راست.
 obj3|Take the right stairs down. Fit the fuse on the back wall.|از پله‌های سمت راست پایین برو. جعبه‌فیوز روی دیوار پشتی است.
-obj4|Open the camera case in the lounge or dining room.|کیف دوربین را در پذیرایی یا ناهارخوری باز کن.
+obj4|Set up the camera in the lounge or dining room.|دوربین را در پذیرایی یا ناهارخوری کار بگذار.
 obj5|Film the family portrait behind the main stairs.|از عکس خانوادگی پشت راه‌پلهٔ اصلی فیلم بگیر.
 obj6|Meet Arman at the front door.|دم درِ ورودی پیش آرمان برو.
 obj7|Upstairs, search the drawer in the front left bedroom.|برو طبقهٔ بالا. کشوی اتاق جلویی سمت چپ را بگرد.
@@ -97,6 +97,9 @@ wardrobe|Hide in wardrobe|پنهان شدن داخل کمد
 bed|Hide under bed|پنهان شدن زیر تخت
 leave|Leave hiding place|بیرون آمدن
 tv|Switch on television|روشن کردن تلویزیون
+bird|Wind the music box|کوک کردن جعبهٔ موسیقی
+birdSong|Me — I know this tune. Mum used to hum it.|من — این آهنگ رو بلدم. مامانم همیشه زمزمه‌اش می‌کرد.
+birdReply|The Witness — You missed a note.|شاهد — یه نُت رو جا انداختی.
 static|The cable’s cut. Why is it still warm?|سیم قطع شده. پس چرا هنوز گرمه؟
 breaker|Repair breaker|تعمیر جعبه‌فیوز
 on|The circuit is live.|برق وصل است.

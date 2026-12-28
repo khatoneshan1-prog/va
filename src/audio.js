@@ -104,10 +104,30 @@ export function footstep(pos,who='player',speed=2.7){
  impact(to,who==='foe'?78:rand(106,141),level*(who==='foe'?.44:.077),.146)
  if(k==='wood'&&Math.random()<.34)clip('wood',to,.62,5.26,1.27,rand(.65,1.11),.097)
 }
+// The little brass bird plays a five-note phrase. The sixth note comes from behind the listener.
+export function chime(pos,note){
+ if(!ctx)return
+ const to=spatial(pos),hz=[659.25,783.99,987.77,880,783.99,622.25][note]
+ for(const [multiple,amplitude,decay] of [[1,.093,1.52],[2.012,.037,.82],[4.13,.016,.42]]){
+   const o=ctx.createOscillator(),t=ctx.currentTime,g=gain(to)
+   o.frequency.value=hz*multiple
+   g.gain.setValueAtTime(.0001,t)
+   g.gain.linearRampToValueAtTime(amplitude,t+.004)
+   g.gain.exponentialRampToValueAtTime(.0001,t+decay)
+   o.connect(g);o.onended=()=>{o.disconnect();g.disconnect()}
+   o.start(t);o.stop(t+decay)
+ }
+}
 export function sound(k,pos){
  if(!ctx)return
  let to=spatial(pos),r=rand(.82,1.13)
  switch(k){
+ case 'projector':
+ for(let j=0;j<4;j++){
+   impact(to,188,.053,.051,j*.108)
+   clip('hinge',to,.074,.42,.089,1.6,j*.108)
+ }
+ break
  case 'hiss':clip('ghost',to,.84,0,3.3,r);break
  case 'ghost':clip('ghost',to,.79,3.2,4.2,r);break
  case 'snarl':clip('rattle',to,1.07,.11,3.83,r);break

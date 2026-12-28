@@ -24,6 +24,18 @@ window.qa={
  trigger(name){haunt.trigger(name,p);play(.014)},
  settle(){for(let i=0;i<60;i++)updateObjects(.035);time+=6.4;until=expires=0;subtitleQueue=[];play(.01)},
  get camera(){return world.camera.position.toArray()},
+ get cue(){return haunt.active},
+ get handle(){return world.handle.visible},
+ get curtain(){return world.print.visible},
+ get chimes(){return haunt.musicNote},
+ get pane(){return world.litWindow.visible},
+ advanceCue(seconds){
+   for(let i=0;i<Math.round(seconds*40);i++){
+     time+=.025
+     haunt.tick(.025,time,p,state.stage,film,hidden,0,ai.state)
+   }
+   play(.016)
+ },
  get inGlass(){return world.inGlass},
  
  film(){film=true;for(let i=0;i<18;i++)record(.09)},

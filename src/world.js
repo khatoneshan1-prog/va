@@ -1,3 +1,4 @@
+import {relics} from "./relics.js"
 import {details} from './detail.js'
 import {restoreDoor} from './doors.js'
 import {
@@ -94,9 +95,11 @@ export function villa(scene) {
         }
       for (let j of [-1, 1]) {
         let X = w / 2 - 0.157
-        b(p, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
-        o(p, X, 1.19, j * 0.138, 0.065, 0.065, 0.063, gold)
-        o(p, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
+        const knob = id==='entry' && j===-1 ? group(p) : p
+        b(knob, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
+        o(knob, X, 1.19, j * 0.138, 0.065, 0.065, 0.063, gold)
+        o(knob, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
+        if(knob!==p)world.handle=freeze(knob)
       }
       if(item.locked){
         const z=id==='vault'?-.11:.11
@@ -367,7 +370,7 @@ export function villa(scene) {
         b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
       } else tree(geo, i * 5.2, z, 0.86)
     }
-  furnish(world); details(world)
+  furnish(world); details(world); relics(world)
   freeze(geo, 6)
   freeze(lights)
   return world

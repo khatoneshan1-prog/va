@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { uniforms as u, textures, rand, clearGeometryCache } from './mesh.js'
 import { villa } from './world.js'
-import { car, actor } from './actors.js'
+import { car } from './vehicle.js'
+import { actor } from './actors.js'
 import { $, prefs } from './ui.js'
 
 export async function renderWorld(progress) {
@@ -58,7 +59,12 @@ export async function renderWorld(progress) {
   rainGeo.setAttribute('position', new T.Float32BufferAttribute(lines, 3))
   let rain = new T.LineSegments(
     rainGeo,
-    new T.LineBasicMaterial({ transparent: true, opacity: 0.175, color: 0xaaccef, depthWrite: false }),
+    new T.LineBasicMaterial({
+      transparent: true,
+      opacity: 0.175,
+      color: 0xaaccef,
+      depthWrite: false,
+    }),
   )
   scene.add(rain)
 
@@ -97,13 +103,14 @@ export async function renderWorld(progress) {
     if (!innerWidth || !innerHeight) return
     let aspect = innerWidth / innerHeight
     let eye = camera.position
+    u.vehicle.value.copy(vehicle.root.position)
     if (prefs.gentle) u.lightning.value = 0
     let outdoors = eye.z > 8.3
     sky.position.copy(eye)
     sky.visible = outdoors || (eye.z > 2 && Math.abs(eye.x) < 3.47)
     rain.visible = outdoors && !drive && prefs.quality > 0
     rain.position.y = -((t * 8) % 5)
-    let street = eye.z > 22,
+    let street = eye.z > 8.3 || (eye.z > 2 && Math.abs(eye.x) < 3.47),
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     world.shell.visible = eye.z < 64
     for (let m of chunks) {
@@ -130,8 +137,10 @@ export async function renderWorld(progress) {
       else uniform.value.y = -50
     }
     let ratio =
-      Math.min(devicePixelRatio, [768, 1152, 1584][prefs.quality] / Math.max(innerWidth, innerHeight)) *
-      scale
+      Math.min(
+        devicePixelRatio,
+        [768, 1152, 1584][prefs.quality] / Math.max(innerWidth, innerHeight),
+      ) * scale
     let W = Math.max(1, Math.floor(innerWidth * ratio)),
       Y = Math.max(1, Math.floor(innerHeight * ratio))
     if (w !== W || h !== Y) {

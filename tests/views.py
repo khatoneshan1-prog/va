@@ -18,7 +18,7 @@ with sync_playwright() as pw:
  page.click('#new')
  page.wait_for_selector('#skip',timeout=60000)
  def snap(name):
-  page.screenshot(path=shots/(name+'.jpg'),quality=94,animations='disabled',timeout=18000)
+  page.screenshot(path=shots/(name+'.jpg'),quality=94,animations='disabled',timeout=90000)
   print(name,errors,flush=True)
  print('loaded',errors);ev('window.requestAnimationFrame=()=>0;qa.simulate(5)')
  if 'drive' in sys.argv:

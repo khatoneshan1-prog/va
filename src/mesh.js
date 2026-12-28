@@ -35,6 +35,7 @@ export const uniforms = {
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
+  vehicle: { value: V() },
   contactA: { value: V(0, -50, 0) },
   contactB: { value: V(0, -50, 0) },
   time: { value: 0 },
@@ -80,7 +81,7 @@ export const mat = new T.ShaderMaterial({
   fragmentShader: `
  uniform sampler2D atlas,face,photo,shadow,witness,fabric,props;
  uniform float lightning,blink,alarm;
- uniform vec3 contactA,contactB;
+ uniform vec3 contactA,contactB,vehicle;
  float contact(vec3 v){
    return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
  }
@@ -155,6 +156,10 @@ export const mat = new T.ShaderMaterial({
  light+=vec3(1.,.93,.78)*flash*(.38+.66*abs(dot(n,v)));
  float spec=pow(max(0.,dot(reflect(-v,n),v)),14.)*flash*.09+pow(max(0.,dot(reflect(-v,n),moon)),12.)*.19;
  vec3 rgb=base*(light+vec3(S.y))+spec*(.19+S.z)*(.5+rough);
+ if(outside&&P.y<.14){
+  vec2 car=abs(P.xz-vehicle.xz);
+  rgb*=.34+.66*smoothstep(-.24,.49,max(car.x-.9,car.y-2.12));
+ }
  if(n.y>.72 && drive<.5)rgb*=1.-.53*max(contact(P-contactA),contact(P-contactB));
  rgb=rgb/(1.+max(vec3(0.),rgb-.70)*.71);
  rgb*=vec3(.97,1.,1.03);
@@ -231,7 +236,11 @@ export function orb(p, x, y, z, w, h, d, m, n = 10) {
     x,
     y,
     z,
-    geometry('o' + [w, h, d, n], () => new T.SphereGeometry(1, n, Math.ceil(n * 0.7)).scale(w, h, d), m),
+    geometry(
+      'o' + [w, h, d, n],
+      () => new T.SphereGeometry(1, n, Math.ceil(n * 0.7)).scale(w, h, d),
+      m,
+    ),
   )
 }
 export function tube(p, x, y, z, r, h, m, b = r, n = 10) {
@@ -269,7 +278,11 @@ export function freeze(root, chunk = 0) {
     let M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld),
       pos = V().setFromMatrixPosition(M)
     let key = chunk
-      ? [Math.floor(pos.x / chunk), Math.floor((pos.y + 0.15) / 3.6), Math.floor(pos.z / chunk)].join()
+      ? [
+          Math.floor(pos.x / chunk),
+          Math.floor((pos.y + 0.15) / 3.6),
+          Math.floor(pos.z / chunk),
+        ].join()
       : 'all'
     if (!batches.has(key)) batches.set(key, [])
     batches.get(key).push(o.geometry.clone().applyMatrix4(M))
@@ -284,7 +297,8 @@ export function freeze(root, chunk = 0) {
       let a = mesh.geometry.attributes[key]
       const signed = key === 'normal'
       let values = signed ? new Int8Array(a.array.length) : new Uint8Array(a.array.length)
-      for (let j = 0; j < values.length; j++) values[j] = Math.round(a.array[j] * (signed ? 127 : 255))
+      for (let j = 0; j < values.length; j++)
+        values[j] = Math.round(a.array[j] * (signed ? 127 : 255))
       mesh.geometry.setAttribute(key, new T.BufferAttribute(values, 3, true))
     }
     mesh.geometry.computeBoundingSphere()

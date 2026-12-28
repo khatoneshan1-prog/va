@@ -152,8 +152,8 @@ export function likeness(body, head) {
     let k = v * (1.58 - 0.785 * Math.cos(a) + 0.074 * Math.sin(5 * a) + 0.05 * Math.cos(8 * a)),
       f = Math.sin(k)
     return [
-      (d + 0.086) * Math.sin(a) * f - 0.009 * (1 - v),
-      0.047 + (0.122 + d) * Math.cos(k),
+      (d + 0.089) * Math.sin(a) * f - 0.006 * (1 - v),
+      0.047 + (0.124 + d) * Math.cos(k),
       0.003 + (0.114 + d) * Math.cos(a) * f,
     ]
   }

@@ -357,9 +357,28 @@ export function villa(scene) {
         h = 5 + rand() * 6
       b(geo, x, h * 0.5, z, 7, h, 8, [0x9a958e, 0], 0, 4)
       b(geo, x, h, z, 7.5, 0.27, 8.35, iron)
-      for (let y = 1.6; y < h - 1; y += 2.9)
-        for (let dx of [-2, 1.8])
-          b(geo, x - i * 3.51, y, z + dx, 0.076, 1.37, 1.63, rand() > 0.69 ? lit : glass)
+      const face = x - i * 3.5
+      const stone = [0x807d75, 0],
+        rust = [0x452a24, 8]
+      b(geo, face, 0.283, z, 0.218, 0.574, 8, stone, 0, 1.4)
+      b(geo, i * 5.2, 0.042, z, 2.38, 0.094, 8.5, [0x777673, 5], 0, 1.2)
+      b(geo, face - i * 0.082, 1.19, z, 0.158, 2.38, 1.38, [0x57362c, 2], 0.013)
+      b(geo, face - i * 0.187, 2.44, z, 0.65, 0.115, 1.88, rust)
+      b(geo, face - i * 0.193, 0.125, z, 0.703, 0.234, 1.844, stone)
+      b(geo, face - i * 0.19, 1.561, z, 0.052, 0.748, 0.964, glass)
+      c(geo, face - i * 0.128, h / 2, z + 3.794, 0.06, h, rust)
+      for (let y = 1.6; y < h - 1; y += 2.9) {
+        b(geo, face, y + 1.238, z, 0.162, 0.13, 8.2, stone)
+        for (let dx of [-2, 1.8]) {
+          const pane = rand() > 0.69 ? [0xe7b57a, 0, 0.53] : [0x476177, 5, 0.029, 0.36]
+          b(geo, face - i * 0.036, y, z + dx, 0.085, 1.486, 1.749, rust)
+          b(geo, face - i * 0.094, y, z + dx, 0.042, 1.353, 1.615, pane)
+          for (let offset of [-0.403, 0, 0.403])
+            b(geo, face - i * 0.125, y, z + dx + offset, 0.039, 1.364, 0.036, rust)
+          b(geo, face - i * 0.12, y + 0.322, z + dx, 0.034, 0.054, 1.629, rust)
+          b(geo, face - i * 0.137, y - 0.741, z + dx, 0.294, 0.082, 1.89, stone)
+        }
+      }
       if (j % 2) {
         c(geo, 4.9 * i, 2.7, z, 0.067, 5.4, iron)
         rod(geo, [4.9 * i, 5.36, z], [i * 3.65, 5.6, z], 0.05, iron)

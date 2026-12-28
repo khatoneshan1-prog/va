@@ -313,7 +313,7 @@ async function start(continuing = false) {
       world = await renderWorld((v) => ($('progress').value = v))
       let { layout } = world
       for (let d of layout.doors) d.defaultOpen = d.open
-      layout.add(0, -1.88, 25.61, 2.18, 4.52, 'tall')
+      layout.add(0, -1.88, 25.61, 2.04, 4.61, 'tall')
       audioLayout(layout)
       ai = hunter(world)
       haunt = haunting(world)
@@ -854,12 +854,12 @@ function drive(dt, ending) {
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  vehicle.wheel.rotation.z = 0.057 * Math.sin(t * 0.917)
+  vehicle.move(t, z)
   let sign = ending ? -1 : 1
-  position(friend, p.x - 0.52 * sign, -0.129, z + 0.083 * sign, yaw + pi)
+  position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   friend.speaking = ending ? t > 3.5 && t < 7 : Math.floor(t / 4.5) % 2 === 1
   friend.animate(t, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
-  camera.position.set(p.x + 0.49 * sign, 1.48 + Math.sin(t * 8) * 0.005, z + 0.229 * sign)
+  camera.position.set(p.x + 0.455 * sign, 1.35 + Math.sin(t * 8) * 0.005, z + 0.217 * sign)
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
     : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 8)
@@ -876,10 +876,10 @@ function drive(dt, ending) {
   )
   if (ending && t > 10) {
     if (!foe.root.visible) sound('hiss')
-    position(foe, p.x + 0.032, -0.446, z - 1.189, 0)
+    position(foe, p.x + 0.032, -0.637, z - 1.039, 0)
     foe.animate(t, dt, 0)
     let glimpse = Math.min(1, (t - 10) * 0.9)
-    camera.position.x += 0.487 * glimpse
+    camera.position.x += 0.455 * glimpse
     camera.rotation.y = pi + 0.25 + (pi - 0.25) * glimpse
     camera.rotation.x = 0.136 * glimpse
   } else foe.root.visible = false

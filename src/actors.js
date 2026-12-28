@@ -444,7 +444,7 @@ export function actor(scene, monster = false) {
     for (let [a, q, palm, i] of arms) {
       if (!monster) palm.userData.grip(drive)
       let raised = stress * (i === 1 ? 0.71 : 0.37)
-      a.rotation.z = i * (drive ? 0.044 : 0.137 + 0.026 * breathe + 0.078 * stress + lean * 0.106)
+      a.rotation.z = i * (drive ? -0.001 : 0.137 + 0.026 * breathe + 0.078 * stress + lean * 0.106)
       a.rotation.x = drive
         ? -0.98 + 0.048 * i * Math.sin(t * 0.917)
         : gait * i * (running ? 0.75 : 0.51) -
@@ -455,7 +455,7 @@ export function actor(scene, monster = false) {
           ? -0.22 - 0.21 * Math.sin(t * 2 + i) - lean * 0.39
           : -0.31 - (running ? 0.82 : 0.13) * stride - raised
       palm.rotation.x = drive
-        ? -0.58
+        ? 0.067
         : monster
           ? 0.21 + 0.264 * Math.sin(t * 3 + i)
           : -0.12 - 0.13 * stress
@@ -473,84 +473,4 @@ export function actor(scene, monster = false) {
     }
   }
   return model
-}
-export function car(scene) {
-  let root = group(scene),
-    inside = group(root),
-    outside = group(root)
-  let vinyl = [0x404550, 8],
-    seat = [0x3e4146, 5],
-    paint = [0x52636c, 8, 0, 0.8]
-  b(inside, 0, 0.38, 0, 2.14, 0.18, 4.31, vinyl, 0.077)
-  b(inside, 0, 1.88, 0.18, 2.128, 0.121, 2.81, vinyl, 0.056)
-  b(inside, 0, 0.828, -1.053, 2.089, 0.593, 0.57, vinyl, 0.102)
-  b(inside, 0, 1.129, -1.061, 2.072, 0.083, 0.54, black, 0.039)
-  b(inside, 0, 0.682, 0, 0.351, 0.433, 1.83, vinyl, 0.064)
-  c(inside, 0, 0.998, -0.429, 0.019, 0.29, iron)
-  o(inside, 0, 1.141, -0.429, 0.047, 0.066, 0.056, black)
-  for (let i of [-1, 1]) {
-    let x = i * 0.519
-    b(inside, x, 0.698, 0.224, 0.71, 0.24, 0.87, seat, 0.11)
-    b(inside, x, 1.112, 0.551, 0.72, 0.932, 0.193, seat, 0.083).rotation.x = 0.132
-    b(inside, x, 1.589, 0.617, 0.459, 0.299, 0.174, vinyl, 0.068)
-    b(inside, i * 1.033, 0.789, 0.032, 0.126, 0.673, 2.99, vinyl, 0.051)
-    b(inside, i * 0.95, 0.909, 0.063, 0.151, 0.093, 0.88, black, 0.041)
-    b(inside, i * 1.012, 1.433, 0.67, 0.092, 0.848, 0.163, black)
-    rod(inside, [i * 1.01, 1.109, -1.344], [i * 0.962, 1.86, -0.946], 0.064, vinyl)
-    rod(inside, [i * 1.01, 1.109, 1.57], [i * 0.96, 1.86, 1.388], 0.087, vinyl)
-    b(inside, i * 1.148, 1.165, -0.77, 0.25, 0.135, 0.11, glass, 0.042)
-    b(outside, i * 1.064, 0.854, -0.15, 0.019, 0.046, 0.26, iron)
-    for (let j of [-1, 1]) {
-      let q = c(outside, i * 0.947, 0.44, j * 1.421, 0.441, 0.272, black, 0.441, 20)
-      q.rotation.z = pi / 2
-      c(outside, i * 1.095, 0.44, j * 1.421, 0.272, 0.044, iron, 0.272, 16).rotation.z = pi / 2
-    }
-    b(outside, i * 0.723, 0.824, -2.262, 0.505, 0.188, 0.052, lit, 0.025)
-    b(outside, i * 0.723, 0.814, 2.201, 0.51, 0.187, 0.041, red)
-  }
-  b(outside, 0, 0.711, -1.804, 2.12, 0.642, 0.94, paint, 0.134)
-  b(outside, 0, 0.71, 1.803, 2.12, 0.642, 0.834, paint, 0.134)
-  b(outside, 0, 0.91, 1.375, 2.02, 0.315, 0.38, seat, 0.057)
-  b(inside, 0, 1.674, -0.895, 0.424, 0.158, 0.046, black, 0.022)
-  b(inside, 0, 1.673, -0.868, 0.396, 0.127, 0.019, glass, 0.009)
-  c(inside, 0, 1.805, -0.91, 0.013, 0.129, iron)
-  for (let i of [-1, 1]) {
-    let x = -0.521 + 0.13 * i
-    c(inside, x, 1.076, -0.734, 0.119, 0.052, black, 0.119, 20).rotation.x = pi / 2
-    ring(inside, x, 1.076, -0.699, 0.101, 0.005, [0x98d8e6, -1, 0.87])
-    rod(inside, [x, 1.076, -0.688], [x + 0.053, 1.144, -0.687], 0.005, red)
-    for (let j = 0; j < 12; j++)
-      b(
-        inside,
-        x + 0.084 * Math.sin((j * pi) / 6),
-        1.076 + 0.084 * Math.cos((j * pi) / 6),
-        -0.692,
-        0.006,
-        0.012,
-        0.007,
-        lit,
-      )
-  }
-  b(inside, 0, 0.925, -0.733, 0.348, 0.331, 0.089, black, 0.014)
-  b(inside, 0, 0.969, -0.68, 0.301, 0.157, 0.021, [0x436470, 8, 0.95])
-  for (let i = -3; i <= 3; i++)
-    c(inside, i * 0.044, 0.841, -0.668, 0.017, 0.041, i === 0 ? red : iron).rotation.x = pi / 2
-  for (let j = 0; j < 5; j++)
-    b(inside, 0.555, 1.039 + j * 0.019, -0.739, 0.614, 0.012, 0.115, black)
-  let wheel = group(root, -0.515, 1.133, -0.473)
-  wheel.rotation.x = -0.37
-  ring(wheel, 0, 0, 0, 0.269, 0.029, black)
-  o(wheel, 0, 0, 0, 0.103, 0.071, 0.061, vinyl)
-  for (let i = 0; i < 3; i++)
-    rod(
-      wheel,
-      [0, 0, 0],
-      [0.263 * Math.sin(i * 2.094), -0.263 * Math.cos(i * 2.094), 0],
-      0.024,
-      iron,
-    )
-  freeze(inside)
-  freeze(outside)
-  freeze(wheel)
-  return { root, wheel }
 }

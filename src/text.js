@@ -107,6 +107,7 @@ setup|Set up camera|آماده کردن دوربین
 splice|Thread film and end stream|وصل کردن فیلم و پایان پخش
 needPower|The sockets are dead. Find the breaker.|پریزها برق ندارند. جعبه‌فیوز را پیدا کن.
 needFuse|One fuse is missing. Check the kitchen.|یک فیوز کم است. آشپزخانه را بگرد.
+otherBase|Camera set up in|محل دوربین
 ready|The backup camera is running.|دوربین دوم در حال ضبط است.
 talk|Talk to Arman|صحبت با آرمان
 portrait|Family portrait|عکس خانوادگی

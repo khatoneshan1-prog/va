@@ -40,8 +40,13 @@ export function recording() {
 
 export function clipFrames(tape) {
   if (!Array.isArray(tape)) return []
-  return tape.slice(-capacity).filter(frame =>
-    typeof frame === 'string' && frame.startsWith('data:image/jpeg;base64,') &&
-    frame.length > 23 && frame.length < 512 * 1024,
-  )
+  return tape
+    .slice(-capacity)
+    .filter(
+      (frame) =>
+        typeof frame === 'string' &&
+        frame.startsWith('data:image/jpeg;base64,') &&
+        frame.length > 23 &&
+        frame.length < 512 * 1024,
+    )
 }

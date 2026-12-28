@@ -12,11 +12,15 @@ export function recordStart() {
   clip.reset()
 }
 
+export function hasTape() {
+  return clipFrames(read('tape')).length > 0
+}
+
 function capture() {
   const screen = $('view')
   if (!ctx || !screen.width || !screen.height) return
   const h = Math.min(screen.height, (screen.width * 9) / 16)
-  const w = h * 16 / 9
+  const w = (h * 16) / 9
   ctx.drawImage(screen, (screen.width - w) / 2, (screen.height - h) / 2, w, h, 0, 0, 320, 180)
   return image.toDataURL('image/jpeg', 0.63)
 }
@@ -26,7 +30,7 @@ export function sample(dt) {
 }
 
 export function keepTape() {
-  return clip.flush(frames => save('tape', frames))
+  return clip.flush((frames) => save('tape', frames))
 }
 
 export function playback(back) {
@@ -44,9 +48,14 @@ export function playback(back) {
   dialog(
     'tape',
     '<figure id="replay"><img alt=""><time dir="ltr"></time></figure>' +
-    '<input type="range" min="0" max="' + (tape.length - 1) + '" value="0" dir="ltr" ' +
-    'style="display:block;width:min(99%,80dvh);margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
-    [['back', exit], ['pause', toggle]],
+      '<input type="range" min="0" max="' +
+      (tape.length - 1) +
+      '" value="0" dir="ltr" ' +
+      'style="display:block;width:min(99%,80dvh);margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
+    [
+      ['back', exit],
+      ['pause', toggle],
+    ],
   )
   const img = $('replay').firstChild
   const timer = $('replay').lastChild
@@ -57,8 +66,12 @@ export function playback(back) {
   function show() {
     img.src = tape[i]
     slider.value = String(i)
-    timer.textContent = (playing ? '▶  ' : 'Ⅱ  ') + (i / fps).toFixed(1) + ' / ' +
-      (tape.length / fps).toFixed(1) + (persian ? ' ثانیه' : ' s')
+    timer.textContent =
+      (playing ? '▶  ' : 'Ⅱ  ') +
+      (i / fps).toFixed(1) +
+      ' / ' +
+      (tape.length / fps).toFixed(1) +
+      (persian ? ' ثانیه' : ' s')
   }
   function stop() {
     clearInterval(playing)

@@ -32,9 +32,11 @@ export function read(k) {
   for (const key of keys) {
     try {
       const v = JSON.parse(localStorage.getItem('villa5.' + key))
-      if (['game','backup','previous'].includes(key) && !validSave(v)) continue
+      if (['game', 'backup', 'previous'].includes(key) && !validSave(v)) continue
       return v
-    } catch { /* Missing storage or damaged JSON. Try the earlier checkpoint. */ }
+    } catch {
+      /* Missing storage or damaged JSON. Try the earlier checkpoint. */
+    }
   }
   return null
 }
@@ -59,12 +61,12 @@ const defaults = {
 }
 // Storage survives many releases. Ignore unrecognised keys and invalid slider values.
 export const prefs = { ...defaults }
-const stored=read('prefs')
-for(const [key,value] of Object.entries(defaults)){
-  const v=stored?.[key]
-  if(typeof value==='boolean' && typeof v==='boolean') prefs[key]=v
-  const max=key==='lang'?1:key==='quality'?2:100
-  if(typeof value==='number' && Number.isInteger(v) && v>=0 && v<=max) prefs[key]=v
+const stored = read('prefs')
+for (const [key, value] of Object.entries(defaults)) {
+  const v = stored?.[key]
+  if (typeof value === 'boolean' && typeof v === 'boolean') prefs[key] = v
+  const max = key === 'lang' ? 1 : key === 'quality' ? 2 : 100
+  if (typeof value === 'number' && Number.isInteger(v) && v >= 0 && v <= max) prefs[key] = v
 }
 export const tr = (k) => dict[k]?.[prefs.lang] ?? k
 export function translate() {
@@ -134,7 +136,16 @@ export function settings(back, onlyLang, change) {
     return
   }
   let html = ''
-  for (let key of ['quality', 'sensitivity', 'volume', 'music', 'fx', 'language', 'subtitles','gentle']) {
+  for (let key of [
+    'quality',
+    'sensitivity',
+    'volume',
+    'music',
+    'fx',
+    'language',
+    'subtitles',
+    'gentle',
+  ]) {
     let select =
       key === 'language' ? ['English', 'فارسی'] : key === 'quality' ? ['low', 'medium', 'high'] : null
     let value = key === 'language' ? prefs.lang : prefs[key]
@@ -156,14 +167,14 @@ export function settings(back, onlyLang, change) {
             )
             .join('') +
           '</select>'
-        : key === 'subtitles'||key==='gentle'
+        : key === 'subtitles' || key === 'gentle'
           ? '<input type="checkbox" ' + (value ? 'checked' : '') + '>'
           : '<input type="range" min="0" max="100" value="' + value + '">') +
       '</label>'
   }
   dialog('settings', html, [['back', back]])
   Array.from($('panel').querySelectorAll('input,select')).forEach((el, i) => {
-    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles','gentle'][i]
+    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles', 'gentle'][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)
       apply()

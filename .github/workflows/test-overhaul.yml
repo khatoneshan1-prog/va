@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - run: npm ci && npm run build && npm test
+      - run: npm ci && npm run build && git diff --exit-code --stat -- game.js sw.js && npm test
       - name: Assemble browser and single-file test builds
         run: |
           mkdir -p ../scratch/v6 build-preview/site
@@ -57,7 +57,7 @@ jobs:
           path: build-preview/
           retention-days: 7
   webkit:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
@@ -69,8 +69,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/qa"
           source "$RUNNER_TEMP/qa/bin/activate"
           python3 -m pip install playwright==1.56.0
-          python3 -m playwright install webkit
+          python3 -m playwright install --with-deps webkit
           python3 -m http.server 3178 --bind 127.0.0.1 > "$RUNNER_TEMP/server.log" 2>&1 &
           trap 'kill "$!"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3178/ -o /dev/null
-          python3 -u tests/webkit.py
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python3 -u tests/webkit.py

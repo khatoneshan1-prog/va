@@ -1,190 +1,244 @@
-import {test} from 'node:test'
+import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene,Group,Vector3} from 'three'
-import {villa} from '../src/world.js'
-import {hunter,position} from '../src/ai.js'
-import {dist} from '../src/navigation.js'
-import {doorHit,reachDoor,setDoor,tickDoor,doorAim,restoreDoor} from '../src/doors.js'
-import {surfaceAt,gait,stride} from '../src/surfaces.js'
-import {haunting} from '../src/haunting.js'
-const w=villa(new Scene()),nav=w.layout, doors=nav.doors
-const pos=(x,y,z)=>({x,y,z})
-function reset(){
- for(let n of ['friend','foe','echo']) w[n]={root:new Group(),animate(){}}
- for(let d of doors){
-  restoreDoor(d,false)
-  d.locked=['attic','vault'].includes(d.id)
- }
- let h=hunter(w)
- h.reset(0)
- return h
-}
-test('Both gate leaves and all room hinges agree with the collision geometry',()=>{
- reset()
- for(let d of doors){
-  let x=d.x+Math.sin(d.a),z=d.z+Math.cos(d.a)
-  assert.ok(reachDoor(d,pos(x,d.block.l*3.6,z)))
-  assert.ok(!reachDoor(d,pos(x,d.block.l*3.6+3.6,z)))
-  assert.ok(!reachDoor(d,pos(d.x+2*Math.sin(d.a),d.block.l*3.6,d.z+2*Math.cos(d.a))))
-  assert.equal(doorHit(d,d.x,d.z,.01),true)
-  if(d.locked){assert.equal(setDoor(d,true,{x,z}),false);assert.equal(d.motion,null);d.locked=false}
-  setDoor(d,true,{x,z})
-  for(let i=0;i<60;i++){
-   tickDoor(d,.026,[])
-   for(let leaf of [d.leaf,d.twin].filter(Boolean)){
-    let m=leaf.localToWorld(new Vector3(.82*d.w*(d.twin?.5:1),1.205,0))
-    assert.ok(doorHit(d,m.x,m.z,.001),d.id)
-    if(leaf===d.leaf)assert.ok(dist(doorAim(d,.82),m)<.00001)
-   }
+import { Scene, Group, Vector3 } from 'three'
+import { villa } from '../src/world.js'
+import { hunter, position } from '../src/ai.js'
+import { dist } from '../src/navigation.js'
+import { doorHit, reachDoor, setDoor, tickDoor, doorAim, restoreDoor } from '../src/doors.js'
+import { surfaceAt, gait, stride } from '../src/surfaces.js'
+import { haunting } from '../src/haunting.js'
+const w = villa(new Scene()),
+  nav = w.layout,
+  doors = nav.doors
+const pos = (x, y, z) => ({ x, y, z })
+function reset() {
+  for (let n of ['friend', 'foe', 'echo']) w[n] = { root: new Group(), animate() {} }
+  for (let d of doors) {
+    restoreDoor(d, false)
+    d.locked = ['attic', 'vault'].includes(d.id)
   }
-  assert.ok(!d.motion&&!doorHit(d,d.x,d.z,.235))
- }
+  let h = hunter(w)
+  h.reset(0)
+  return h
+}
+test('Both gate leaves and all room hinges agree with the collision geometry', () => {
+  reset()
+  for (let d of doors) {
+    let x = d.x + Math.sin(d.a),
+      z = d.z + Math.cos(d.a)
+    assert.ok(reachDoor(d, pos(x, d.block.l * 3.6, z)))
+    assert.ok(!reachDoor(d, pos(x, d.block.l * 3.6 + 3.6, z)))
+    assert.ok(!reachDoor(d, pos(d.x + 2 * Math.sin(d.a), d.block.l * 3.6, d.z + 2 * Math.cos(d.a))))
+    assert.equal(doorHit(d, d.x, d.z, 0.01), true)
+    if (d.locked) {
+      assert.equal(setDoor(d, true, { x, z }), false)
+      assert.equal(d.motion, null)
+      d.locked = false
+    }
+    setDoor(d, true, { x, z })
+    for (let i = 0; i < 60; i++) {
+      tickDoor(d, 0.026, [])
+      for (let leaf of [d.leaf, d.twin].filter(Boolean)) {
+        let m = leaf.localToWorld(new Vector3(0.82 * d.w * (d.twin ? 0.5 : 1), 1.205, 0))
+        assert.ok(doorHit(d, m.x, m.z, 0.001), d.id)
+        if (leaf === d.leaf) assert.ok(dist(doorAim(d, 0.82), m) < 0.00001)
+      }
+    }
+    assert.ok(!d.motion && !doorHit(d, d.x, d.z, 0.235))
+  }
 })
-test('An obstruction suspends an opening leaf and reverses a closing slam',()=>{
- reset()
- let d=doors[0],person=pos(0,0,8),s=[]
- setDoor(d,true,pos(0,0,10),'slow',k=>s.push(k))
- tickDoor(d,4,[person])
- assert.ok(d.motion&&d.angle>0&&d.angle<1&&!doorHit(d,0,8,.235))
- tickDoor(d,4,[])
- assert.equal(d.motion,null)
- setDoor(d,false,null,'slam',k=>s.push(k))
- tickDoor(d,.4,[person])
- assert.ok(d.open&&!doorHit(d,0,8,.235))
- tickDoor(d,1.2,[])
- setDoor(d,false,null,'slam',k=>s.push(k));tickDoor(d,.4,[])
- assert.deepEqual(s,['creep','hinge','hinge','hinge','slam'])
+test('An obstruction suspends an opening leaf and reverses a closing slam', () => {
+  reset()
+  let d = doors[0],
+    person = pos(0, 0, 8),
+    s = []
+  setDoor(d, true, pos(0, 0, 10), 'slow', (k) => s.push(k))
+  tickDoor(d, 4, [person])
+  assert.ok(d.motion && d.angle > 0 && d.angle < 1 && !doorHit(d, 0, 8, 0.235))
+  tickDoor(d, 4, [])
+  assert.equal(d.motion, null)
+  setDoor(d, false, null, 'slam', (k) => s.push(k))
+  tickDoor(d, 0.4, [person])
+  assert.ok(d.open && !doorHit(d, 0, 8, 0.235))
+  tickDoor(d, 1.2, [])
+  setDoor(d, false, null, 'slam', (k) => s.push(k))
+  tickDoor(d, 0.4, [])
+  assert.deepEqual(s, ['creep', 'hinge', 'hinge', 'hinge', 'slam'])
 })
-test('Arman negotiates shut gates and doors, a kitchen and a staircase without crossing solid surfaces',()=>{
- let h=reset(),f=w.friend
- position(f,1.5,0,23)
- for(let target of [pos(0,0,6.4),pos(7.45,0,-3.69),pos(2.5,-3.6,-7.2),pos(-7.8,0,6.9),pos(-6,3.6,4.14)]){
- for(let i=0;i<830&&dist(target,f.root.position)>2.18;i++){
-  let p=f.root.position
-  for(let d of doors) tickDoor(d,.03,[p])
-  h.friend(.03,i*.03,target,4,false)
-  assert.ok(!nav.hit(p.x,p.z,p.y,.229),JSON.stringify(p))
- }
- assert.ok(dist(target,f.root.position)<2.26,JSON.stringify([target,f.root.position]))
- }
+test('Arman negotiates shut gates and doors, a kitchen and a staircase without crossing solid surfaces', () => {
+  let h = reset(),
+    f = w.friend
+  position(f, 1.5, 0, 23)
+  for (let target of [
+    pos(0, 0, 6.4),
+    pos(7.45, 0, -3.69),
+    pos(2.5, -3.6, -7.2),
+    pos(-7.8, 0, 6.9),
+    pos(-6, 3.6, 4.14),
+  ]) {
+    for (let i = 0; i < 830 && dist(target, f.root.position) > 2.18; i++) {
+      let p = f.root.position
+      for (let d of doors) tickDoor(d, 0.03, [p])
+      h.friend(0.03, i * 0.03, target, 4, false)
+      assert.ok(!nav.hit(p.x, p.z, p.y, 0.229), JSON.stringify(p))
+    }
+    assert.ok(dist(target, f.root.position) < 2.26, JSON.stringify([target, f.root.position]))
+  }
 })
-test('A chase can cross a closed room door, with no attack through the door',()=>{
- let h=reset(),player=pos(0,3.6,5.5),attack=false
- h.reset(7)
- position(w.foe,-6,3.6,5.5,Math.PI/2)
- h.hear(player,10)
- for(let i=0;i<460&&!attack;i++){
-  let p=w.foe.root.position
-  for(let d of doors)tickDoor(d,.025,[p])
-  h.tick(.025,.025*i,player,false,true,false,7,()=>attack=true)
-  assert.ok(!nav.hit(p.x,p.z,p.y,.22))
- }
- assert.ok(attack&&doors[11].open,JSON.stringify([w.foe.root.position,h.state]))
+test('A chase can cross a closed room door, with no attack through the door', () => {
+  let h = reset(),
+    player = pos(0, 3.6, 5.5),
+    attack = false
+  h.reset(7)
+  position(w.foe, -6, 3.6, 5.5, Math.PI / 2)
+  h.hear(player, 10)
+  for (let i = 0; i < 460 && !attack; i++) {
+    let p = w.foe.root.position
+    for (let d of doors) tickDoor(d, 0.025, [p])
+    h.tick(0.025, 0.025 * i, player, false, true, false, 7, () => (attack = true))
+    assert.ok(!nav.hit(p.x, p.z, p.y, 0.22))
+  }
+  assert.ok(attack && doors[11].open, JSON.stringify([w.foe.root.position, h.state]))
 })
-test('Six finishes and distance-based contact timing at 30, 60 and 120 Hz',()=>{
- assert.deepEqual([[0,0,12],[0,0,14],[2.5,0,13],[4,0,13],[0,0,22],[0,0,5]].map(p=>surfaceAt(pos(...p))),['stone','wet','soil','grass','gravel','wood'])
- for(let speed of [1.38,2.79,4.3,5.39])for(let freq of [30,60,120]){
- let actor={},n=0
- for(let i=0;i<freq*5;i++)n+=Number(gait(actor,speed/freq,speed))
- assert.equal(n,Math.round(speed*5/stride(speed)))
- assert.equal(gait(actor,0,speed),false)
- }
+test('Six finishes and distance-based contact timing at 30, 60 and 120 Hz', () => {
+  assert.deepEqual(
+    [
+      [0, 0, 12],
+      [0, 0, 14],
+      [2.5, 0, 13],
+      [4, 0, 13],
+      [0, 0, 22],
+      [0, 0, 5],
+    ].map((p) => surfaceAt(pos(...p))),
+    ['stone', 'wet', 'soil', 'grass', 'gravel', 'wood'],
+  )
+  for (let speed of [1.38, 2.79, 4.3, 5.39])
+    for (let freq of [30, 60, 120]) {
+      let actor = {},
+        n = 0
+      for (let i = 0; i < freq * 5; i++) n += Number(gait(actor, speed / freq, speed))
+      assert.equal(n, Math.round((speed * 5) / stride(speed)))
+      assert.equal(gait(actor, 0, speed), false)
+    }
 })
-test('Mirror is gaze-triggered, silence ends, hiding attracts steps and a chase cancels the decoy',()=>{
- reset()
- let a=haunting(w),p={...pos(-7.72,0,-.8),yaw:0}
- for(let i=0;i<15;i++)a.tick(.07,i*.07,p,4,false,false,0,'dormant')
- assert.equal(w.inGlass,true)
- assert.equal(w.echo.root.visible,false)
- a.reset()
- a.trigger('silence',p)
- assert.ok(a.tick(.1,0,p,7,false,false,0,'searching').hush)
- assert.ok(!a.tick(2.9,3,p,7,false,false,0,'searching').hush)
- a.reset()
- for(let i=0;i<44;i++)a.tick(.09,i*.09,p,8,false,true,0,'searching')
- assert.equal(a.active,'steps')
- a.reset()
- p={...pos(.08,0,3.62),yaw:Math.PI}
- a.trigger('rush',p)
- assert.ok(w.echo.root.visible)
- a.tick(.02,0,p,8,false,false,1,'chasing')
- assert.ok(!w.echo.root.visible&&!a.active)
+test('Mirror is gaze-triggered, silence ends, hiding attracts steps and a chase cancels the decoy', () => {
+  reset()
+  let a = haunting(w),
+    p = { ...pos(-7.72, 0, -0.8), yaw: 0 }
+  for (let i = 0; i < 15; i++) a.tick(0.07, i * 0.07, p, 4, false, false, 0, 'dormant')
+  assert.equal(w.inGlass, true)
+  assert.equal(w.echo.root.visible, false)
+  a.reset()
+  a.trigger('silence', p)
+  assert.ok(a.tick(0.1, 0, p, 7, false, false, 0, 'searching').hush)
+  assert.ok(!a.tick(2.9, 3, p, 7, false, false, 0, 'searching').hush)
+  a.reset()
+  for (let i = 0; i < 44; i++) a.tick(0.09, i * 0.09, p, 8, false, true, 0, 'searching')
+  assert.equal(a.active, 'steps')
+  a.reset()
+  p = { ...pos(0.08, 0, 3.62), yaw: Math.PI }
+  a.trigger('rush', p)
+  assert.ok(w.echo.root.visible)
+  a.tick(0.02, 0, p, 8, false, false, 1, 'chasing')
+  assert.ok(!w.echo.root.visible && !a.active)
 })
-import {read,validSave} from '../src/ui.js'
-test('Broken or incomplete checkpoints recover the previous valid V5 format save',()=>{
- let good={stage:7,base:'salon',notes:['portrait'],items:[],position:{x:0,y:0,z:6.49,yaw:0,pitch:0},doors:[true,false]}
- let data={'villa5.game':'{','villa5.backup':JSON.stringify(good)}
- const old=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
- try{
- Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>data[k]}})
- assert.ok(validSave(good));assert.ok(!validSave({...good,stage:14}))
- assert.deepEqual(read('game'),good)
- data['villa5.game']=JSON.stringify({...good,position:null})
- assert.deepEqual(read('game'),good)
- data['villa5.game']=JSON.stringify({...good,stage:10})
- assert.equal(read('game').stage,10)
- }finally{if(old)Object.defineProperty(globalThis,'localStorage',old);else delete globalThis.localStorage}
+import { read, validSave } from '../src/ui.js'
+test('Broken or incomplete checkpoints recover the previous valid V5 format save', () => {
+  let good = {
+    stage: 7,
+    base: 'salon',
+    notes: ['portrait'],
+    items: [],
+    position: { x: 0, y: 0, z: 6.49, yaw: 0, pitch: 0 },
+    doors: [true, false],
+  }
+  let data = { 'villa5.game': '{', 'villa5.backup': JSON.stringify(good) }
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: { getItem: (k) => data[k] },
+    })
+    assert.ok(validSave(good))
+    assert.ok(!validSave({ ...good, stage: 14 }))
+    assert.deepEqual(read('game'), good)
+    data['villa5.game'] = JSON.stringify({ ...good, position: null })
+    assert.deepEqual(read('game'), good)
+    data['villa5.game'] = JSON.stringify({ ...good, stage: 10 })
+    assert.equal(read('game').stage, 10)
+  } finally {
+    if (old) Object.defineProperty(globalThis, 'localStorage', old)
+    else delete globalThis.localStorage
+  }
 })
 test('The hunter can select a new patrol midway up a flight, even with no random detours', () => {
- const h=reset()
- h.reset(7)
- position(w.foe,-1.75,1.8,0)
- const random=Math.random
- try{
-  Math.random=()=>.95
-  h.tick(4.01,4.01,pos(0,0,8),true,false,true,7,()=>assert.fail('attack'))
-  assert.equal(h.state,'patrolling')
-  assert.ok(w.foe.path.length)
- }finally{Math.random=random}
+  const h = reset()
+  h.reset(7)
+  position(w.foe, -1.75, 1.8, 0)
+  const random = Math.random
+  try {
+    Math.random = () => 0.95
+    h.tick(4.01, 4.01, pos(0, 0, 8), true, false, true, 7, () => assert.fail('attack'))
+    assert.equal(h.state, 'patrolling')
+    assert.ok(w.foe.path.length)
+  } finally {
+    Math.random = random
+  }
 })
 test('The fifth chime hangs unanswered until a sixth, displaced note. A chase interrupts the box', () => {
- reset()
- let a=haunting(w),p={...pos(7.79,3.6,6.35),yaw:Math.PI}
- const tick=(n,s='searching')=>{for(let i=0;i<n;i++)a.tick(.05,i*.05,p,7,false,false,0,s)}
- assert.ok(a.wind())
- assert.ok(!a.wind())
- tick(70)
- assert.equal(a.musicNote,5)
- tick(21)
- assert.equal(a.musicNote,6)
- tick(49)
- assert.ok(a.wind())
- tick(3)
- tick(1,'chasing')
- tick(100,'chasing')
- assert.equal(a.musicNote,1)
+  reset()
+  let a = haunting(w),
+    p = { ...pos(7.79, 3.6, 6.35), yaw: Math.PI }
+  const tick = (n, s = 'searching') => {
+    for (let i = 0; i < n; i++) a.tick(0.05, i * 0.05, p, 7, false, false, 0, s)
+  }
+  assert.ok(a.wind())
+  assert.ok(!a.wind())
+  tick(70)
+  assert.equal(a.musicNote, 5)
+  tick(21)
+  assert.equal(a.musicNote, 6)
+  tick(49)
+  assert.ok(a.wind())
+  tick(3)
+  tick(1, 'chasing')
+  tick(100, 'chasing')
+  assert.equal(a.musicNote, 1)
 })
 test('Stage changes clear earlier cues. The sealed hall goes quiet before any figure can appear', () => {
- reset()
- const a=haunting(w),p={...pos(.12,0,6.4),yaw:0}
- for(let n of [4,5,6,7])a.tick(.01,0,p,n,false,false,0,'observing')
- for(let i=0;i<32;i++)a.tick(.1,i*.1,p,7,false,false,0,'observing')
- assert.equal(a.active,'silence')
- assert.ok(!w.echo.root.visible)
+  reset()
+  const a = haunting(w),
+    p = { ...pos(0.12, 0, 6.4), yaw: 0 }
+  for (let n of [4, 5, 6, 7]) a.tick(0.01, 0, p, n, false, false, 0, 'observing')
+  for (let i = 0; i < 32; i++) a.tick(0.1, i * 0.1, p, 7, false, false, 0, 'observing')
+  assert.equal(a.active, 'silence')
+  assert.ok(!w.echo.root.visible)
 })
-test('The family picture turns only after being observed, and resets with the chapter',()=>{
- reset()
- const a=haunting(w),p={...pos(-5.51,3.6,4.4),yaw:0}
- const frame=w.ornaments[0]
- const tick=()=>a.tick(.04,1,p,7,false,false,0,'observing')
- tick()
- assert.ok(frame.seen)
- assert.equal(frame.mesh.rotation.y,frame.initial)
- p.yaw=Math.PI
- tick()
- assert.equal(frame.mesh.rotation.y,frame.initial+Math.PI)
- a.reset()
- assert.equal(frame.mesh.rotation.y,frame.initial)
+test('The family picture turns only after being observed, and resets with the chapter', () => {
+  reset()
+  const a = haunting(w),
+    p = { ...pos(-5.51, 3.6, 4.4), yaw: 0 }
+  const frame = w.ornaments[0]
+  const tick = () => a.tick(0.04, 1, p, 7, false, false, 0, 'observing')
+  tick()
+  assert.ok(frame.seen)
+  assert.equal(frame.mesh.rotation.y, frame.initial)
+  p.yaw = Math.PI
+  tick()
+  assert.equal(frame.mesh.rotation.y, frame.initial + Math.PI)
+  a.reset()
+  assert.equal(frame.mesh.rotation.y, frame.initial)
 })
-test('The false rush advances with its own gait and vanishes on turning away',()=>{
- reset()
- const a=haunting(w),p={...pos(0,0,3.62),yaw:Math.PI}
- a.trigger('rush',p)
- const d=dist(w.echo.root.position,p)
- for(let i=0;i<22;i++)a.tick(.05,i*.05,p,8,false,false,0,'searching')
- assert.ok(d>dist(w.echo.root.position,p)&&w.echo.phase>0)
- p.yaw=0
- a.tick(.02,1.14,p,8,false,false,0,'searching')
- assert.equal(a.active,null)
- assert.ok(!w.echo.root.visible)
+test('The false rush advances with its own gait and vanishes on turning away', () => {
+  reset()
+  const a = haunting(w),
+    p = { ...pos(0, 0, 3.62), yaw: Math.PI }
+  a.trigger('rush', p)
+  const d = dist(w.echo.root.position, p)
+  for (let i = 0; i < 22; i++) a.tick(0.05, i * 0.05, p, 8, false, false, 0, 'searching')
+  assert.ok(d > dist(w.echo.root.position, p) && w.echo.phase > 0)
+  p.yaw = 0
+  a.tick(0.02, 1.14, p, 8, false, false, 0, 'searching')
+  assert.equal(a.active, null)
+  assert.ok(!w.echo.root.visible)
 })

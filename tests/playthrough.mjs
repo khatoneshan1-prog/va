@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 await build({
   stdin: {
     contents:
-      "import {audioReport} from './audio.js'\n"+readFileSync('src/main.js', 'utf8') +
+      "import {audioReport} from './audio.js'\n" +
+      readFileSync('src/main.js', 'utf8') +
       `
 window.qa={
  get stage(){return state.stage},get mode(){return mode},

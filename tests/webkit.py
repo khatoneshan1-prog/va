@@ -5,7 +5,7 @@ import os
 
 with sync_playwright() as pw:
     engine = os.environ.get('VILLA_BROWSER', 'webkit')
-    browser = (pw.webkit.launch() if engine == 'webkit' else pw.chromium.launch(
+    browser = (pw.webkit.launch(headless=False) if engine == 'webkit' else pw.chromium.launch(
         executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),
         args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']))
     page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,

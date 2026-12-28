@@ -4,14 +4,36 @@ window.escapeTest = (base, hz) => {
   const setup = dining ? ['dining', 5.05, 0, 4.27] : ['salon', -7.83, 0, 7]
   const other = dining ? ['salon', -7.83, 0, 7] : ['dining', 5.05, 0, 4.27]
   const path = dining
-    ? [[5.1, 5.48], [2.83, 5.47], [0, 6.91], [0, 24.3]]
-    : [[-5.62, 6.92], [-5.62, 5.52], [-2.83, 5.46], [0, 6.95], [0, 24.3]]
+    ? [
+        [5.1, 5.48],
+        [2.83, 5.47],
+        [0, 6.91],
+        [0, 24.3],
+      ]
+    : [
+        [-5.62, 6.92],
+        [-5.62, 5.52],
+        [-2.83, 5.46],
+        [0, 6.95],
+        [0, 24.3],
+      ]
   const stages = []
   const dt = 1 / hz
   function check(condition, message) {
-    if (!condition) throw Error(message + ' ' + JSON.stringify({
-      base, hz, mode, stage: state.stage, p, target: current?.id, hunter: ai.state,
-    }))
+    if (!condition)
+      throw Error(
+        message +
+          ' ' +
+          JSON.stringify({
+            base,
+            hz,
+            mode,
+            stage: state.stage,
+            p,
+            target: current?.id,
+            hunter: ai.state,
+          }),
+      )
   }
   function stage(n) {
     check(state.stage === n && read('game')?.stage === n, 'Expected checkpoint ' + n)
@@ -33,16 +55,23 @@ window.escapeTest = (base, hz) => {
   // Place the camera for an interaction, then let the game's aim and line-of-sight checks decide.
   function aim(id, x, y, z, item) {
     check(mode === 'play', 'Expected player control')
-    const candidates = world.items.filter(a => a.id === id && (!item || a.item === item))
-    const distance = a => Math.hypot(a.x - x, a.y - y - 1.6, a.z - z)
+    const candidates = world.items.filter((a) => a.id === id && (!item || a.item === item))
+    const distance = (a) => Math.hypot(a.x - x, a.y - y - 1.6, a.z - z)
     const a = candidates.sort((a, b) => distance(a) - distance(b))[0]
     check(a && !world.layout.hit(x, z, y), 'Invalid approach to ' + id)
-    Object.assign(p, { x, y, z, yaw: Math.atan2(a.x - x, z - a.z),
-      pitch: Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z)) })
+    Object.assign(p, {
+      x,
+      y,
+      z,
+      yaw: Math.atan2(a.x - x, z - a.z),
+      pitch: Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z)),
+    })
     eye = 1.6
     play(0.01)
-    check(current === a || (id === 'entry' && state.stage === 6 && current?.id === 'friend'),
-      'Cannot target ' + id)
+    check(
+      current === a || (id === 'entry' && state.stage === 6 && current?.id === 'friend'),
+      'Cannot target ' + id,
+    )
   }
   function act(...args) {
     aim(...args)
@@ -72,7 +101,10 @@ window.escapeTest = (base, hz) => {
     button()
     act('cabinet', 7.51, 0, 0.2)
     button()
-    check(['press', 'rule'].every(id => read('game').notes.includes(id)), 'Optional notes missing')
+    check(
+      ['press', 'rule'].every((id) => read('game').notes.includes(id)),
+      'Optional notes missing',
+    )
     act(...setup)
     stage(5)
     check(read('game').base === base, 'Wrong filming location saved')
@@ -93,7 +125,7 @@ window.escapeTest = (base, hz) => {
     act(...vault)
     for (const i of [3, 3, 3]) button(i)
     stage(10)
-    check(world.layout.doors.find(d => d.id === 'vault')?.locked, 'Wrong code unlocked vault')
+    check(world.layout.doors.find((d) => d.id === 'vault')?.locked, 'Wrong code unlocked vault')
     act(...vault)
     for (const i of [4, 1, 7]) button(i)
     stage(11)

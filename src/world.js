@@ -1,6 +1,6 @@
-import {relics} from "./relics.js"
-import {details} from './detail.js'
-import {restoreDoor} from './doors.js'
+import { relics } from './relics.js'
+import { details } from './detail.js'
+import { restoreDoor } from './doors.js'
 import {
   group,
   box as b,
@@ -58,10 +58,10 @@ export function villa(scene) {
     })
     block.door = item
     layout.doors.push(item)
-    item.defaultSign=a? -Math.sign(x) : id==='vault'?-1:1
+    item.defaultSign = a ? -Math.sign(x) : id === 'vault' ? -1 : 1
     if (id === 'gate') {
-      p.position.x=w*.25
-      w*=.5
+      p.position.x = w * 0.25
+      w *= 0.5
       for (let j = 0; j <= 16; j++) {
         let X = (j / 16 - 0.5) * w,
           H = 2.3 + Math.sin((j / 16) * pi) * 0.61
@@ -70,14 +70,20 @@ export function villa(scene) {
       }
       for (let Y of [0.26, 0.63, 2.1]) b(p, 0, Y, 0, w, 0.063, 0.071, iron)
       ring(p, 0, 1.39, 0.06, 0.52, 0.034, iron)
-      for(let j of [-1,1]){
-        ring(p,j*.43,1.87,.01,.179,.019,iron)
-        ring(p,j*.43,1.02,.01,.179,.019,iron)
-        rod(p,[j*.97,.32,0],[j*.97,2.38,0],.05,iron)
-        rod(p,[j*.83,1.11,.095],[j*.83,1.48,.095],.035,gold)
+      for (let j of [-1, 1]) {
+        ring(p, j * 0.43, 1.87, 0.01, 0.179, 0.019, iron)
+        ring(p, j * 0.43, 1.02, 0.01, 0.179, 0.019, iron)
+        rod(p, [j * 0.97, 0.32, 0], [j * 0.97, 2.38, 0], 0.05, iron)
+        rod(p, [j * 0.83, 1.11, 0.095], [j * 0.83, 1.48, 0.095], 0.035, gold)
       }
-      for(let j=0;j<7;j++)rod(p,[0,1.39,0],[.5*Math.sin(j*.897),1.39+.5*Math.cos(j*.897),0],.016,iron)
-      
+      for (let j = 0; j < 7; j++)
+        rod(
+          p,
+          [0, 1.39, 0],
+          [0.5 * Math.sin(j * 0.897), 1.39 + 0.5 * Math.cos(j * 0.897), 0],
+          0.016,
+          iron,
+        )
     } else {
       for (let j of [-1, 1]) {
         b(frame, j * (w / 2 + 0.065), h / 2, 0, 0.16, h, 0.34, oak)
@@ -86,35 +92,39 @@ export function villa(scene) {
       b(frame, 0, h + 0.075, 0, w + 0.44, 0.18, 0.39, wood)
       b(frame, 0, h + 0.19, 0, w + 0.54, 0.077, 0.45, oak)
       b(p, 0, h / 2, 0, w, h, 0.103, id === 'vault' ? iron : wood)
-      if(id!=='vault') b(p,0,h/2,0,w-.048,h-.035,.129,[0xeed3ba,16])
-      for(let Y of [.26,1.3,2.32]){c(p,-w/2,Y,0,.036,.235,iron);c(p,-w/2,Y+.119,0,.042,.035,gold)}
-      if(id==='vault')for (let Y of [0.625, 1.89])
-        for (let i of [-1, 1]) {
-          b(p, i * w * 0.228, Y, 0, w * 0.392, 1.06, 0.124, oak)
-          b(p, i * w * 0.228, Y, 0, w * 0.339, 0.972, 0.139, wood)
-        }
+      if (id !== 'vault') b(p, 0, h / 2, 0, w - 0.048, h - 0.035, 0.129, [0xeed3ba, 16])
+      for (let Y of [0.26, 1.3, 2.32]) {
+        c(p, -w / 2, Y, 0, 0.036, 0.235, iron)
+        c(p, -w / 2, Y + 0.119, 0, 0.042, 0.035, gold)
+      }
+      if (id === 'vault')
+        for (let Y of [0.625, 1.89])
+          for (let i of [-1, 1]) {
+            b(p, i * w * 0.228, Y, 0, w * 0.392, 1.06, 0.124, oak)
+            b(p, i * w * 0.228, Y, 0, w * 0.339, 0.972, 0.139, wood)
+          }
       for (let j of [-1, 1]) {
         let X = w / 2 - 0.157
-        const knob = id==='entry' && j===-1 ? group(p) : p
+        const knob = id === 'entry' && j === -1 ? group(p) : p
         b(knob, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
         o(knob, X, 1.19, j * 0.138, 0.065, 0.065, 0.063, gold)
         o(knob, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
-        if(knob!==p)world.handle=freeze(knob)
+        if (knob !== p) world.handle = freeze(knob)
       }
-      if(item.locked){
-        const z=id==='vault'?-.11:.11
-        b(p,0,1.4,z,.30,.39,.095,iron,.019)
-        for(let i of [-1,0,1])c(p,i*.084,1.4,z*1.52,.038,.058,gold).rotation.x=pi/2
+      if (item.locked) {
+        const z = id === 'vault' ? -0.11 : 0.11
+        b(p, 0, 1.4, z, 0.3, 0.39, 0.095, iron, 0.019)
+        for (let i of [-1, 0, 1]) c(p, i * 0.084, 1.4, z * 1.52, 0.038, 0.058, gold).rotation.x = pi / 2
       }
     }
     freeze(leaf)
-    if(id==='gate'){
-      item.twin=leaf.clone()
-      item.twin.scale.x=-1
-      item.twin.position.x=w
+    if (id === 'gate') {
+      item.twin = leaf.clone()
+      item.twin.scale.x = -1
+      item.twin.position.x = w
       mount.add(item.twin)
     }
-    restoreDoor(item,opened)
+    restoreDoor(item, opened)
     return item
   }
   function wall(l, x, z, w, d, m, trim = true, base = 0, h = H) {
@@ -179,7 +189,7 @@ export function villa(scene) {
     for (let X of l === -1 ? [0] : [-7.4, 0, 7.4])
       for (let Z of [-6, -0.5, 5.5]) {
         if (l === -1 && Z > 0) continue
-        if ((l===0||l===1)&&X===0&&Z===5.5) continue // Chandelier in the stair hall.
+        if ((l === 0 || l === 1) && X === 0 && Z === 5.5) continue // Chandelier in the stair hall.
         lamp(geo, X, l * H + 2.61, Z)
         o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
       }
@@ -236,20 +246,11 @@ export function villa(scene) {
     let p = group(geo, x, y, z)
     p.rotation.y = a
     b(p, 0, 0, 0, 1.63, 2.03, 0.095, oak)
-    b(
-      p,
-      0,
-      0,
-      0.053,
-      1.48,
-      1.88,
-      0.041,
-      out?[0x859bac,17,.14]:[0x9cbdda,17,.75],
-    )
-    if(warm){
-      const pane=group(scene,x,y,z+.08)
-      b(pane,0,0,0,1.46,1.85,.008,[0xffb875,17,2.4])
-      world.litWindow=freeze(pane)
+    b(p, 0, 0, 0.053, 1.48, 1.88, 0.041, out ? [0x859bac, 17, 0.14] : [0x9cbdda, 17, 0.75])
+    if (warm) {
+      const pane = group(scene, x, y, z + 0.08)
+      b(pane, 0, 0, 0, 1.46, 1.85, 0.008, [0xffb875, 17, 2.4])
+      world.litWindow = freeze(pane)
     }
     for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
     for (let Y of [-0.87, -0.25, 0.43, 0.92]) b(p, 0, Y, 0.1, 1.54, 0.045, 0.07, wood)
@@ -273,7 +274,7 @@ export function villa(scene) {
             0.201 + (j % 2) * 0.063,
             0.093,
             2.77,
-            [0xc49680,14],
+            [0xc49680, 14],
             0.137,
             6,
           )
@@ -370,7 +371,9 @@ export function villa(scene) {
         b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
       } else tree(geo, i * 5.2, z, 0.86)
     }
-  furnish(world); details(world); relics(world)
+  furnish(world)
+  details(world)
+  relics(world)
   freeze(geo, 6)
   freeze(lights)
   return world

@@ -23,12 +23,20 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
-  witness:{value:null},fabric:{value:null},props:{value:null},sky:{value:null},
-  nerve:{value:0},jaw:{value:0},alarm:{value:0},blink:{value:0},lightning:{value:0},
+  witness: { value: null },
+  fabric: { value: null },
+  props: { value: null },
+  sky: { value: null },
+  nerve: { value: 0 },
+  jaw: { value: 0 },
+  alarm: { value: 0 },
+  blink: { value: 0 },
+  lightning: { value: 0 },
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
-  contactA:{value: V(0,-50,0)},contactB:{value: V(0,-50,0)},
+  contactA: { value: V(0, -50, 0) },
+  contactB: { value: V(0, -50, 0) },
   time: { value: 0 },
   beam: { value: 1 },
   power: { value: 0 },
@@ -154,7 +162,7 @@ export async function textures(progress) {
   let loader = new T.TextureLoader(),
     i = 0
   await Promise.all(
-    ['atlas','photo','face','witness','fabric','props','sky'].map(async (name) => {
+    ['atlas', 'photo', 'face', 'witness', 'fabric', 'props', 'sky'].map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
       tex.anisotropy = 2
       uniforms[name].value = tex
@@ -265,12 +273,12 @@ export function freeze(root, chunk = 0) {
   for (let batch of batches.values()) {
     let mesh = add(root, 0, 0, 0, mergeGeometries(batch))
     // Static batches no longer need float RGB and XYZ normals on the GPU.
-    for(let key of ['normal','pigment']){
-      let a=mesh.geometry.attributes[key]
-      const signed=key==='normal'
-      let values=signed?new Int8Array(a.array.length):new Uint8Array(a.array.length)
-      for(let j=0;j<values.length;j++)values[j]=Math.round(a.array[j]*(signed?127:255))
-      mesh.geometry.setAttribute(key,new T.BufferAttribute(values,3,true))
+    for (let key of ['normal', 'pigment']) {
+      let a = mesh.geometry.attributes[key]
+      const signed = key === 'normal'
+      let values = signed ? new Int8Array(a.array.length) : new Uint8Array(a.array.length)
+      for (let j = 0; j < values.length; j++) values[j] = Math.round(a.array[j] * (signed ? 127 : 255))
+      mesh.geometry.setAttribute(key, new T.BufferAttribute(values, 3, true))
     }
     mesh.geometry.computeBoundingSphere()
     mesh.userData.baked = true
@@ -281,18 +289,34 @@ export function clearGeometryCache() {
   cache.clear()
 }
 
-let customId=0
+let customId = 0
 // Parametric patches support continuous profiles, ragged hems and hand-authored UVs.
-export function patch(parent,material,cols,rows,point){
- let positions=[],uv=[],indices=[]
- for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
- let u=i/cols,v=j/rows
- let [x,y,z,s=u,t=v]=point(u,v,i,j)
- positions.push(x,y,z);uv.push(s,t)
- if(i&&j){let k=j*(cols+1)+i;indices.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1)}
- }
- let g=new T.BufferGeometry()
- g.setIndex(indices);g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals()
- return add(parent,0,0,0,geometry('patch'+customId++,()=>g,material))
+export function patch(parent, material, cols, rows, point) {
+  let positions = [],
+    uv = [],
+    indices = []
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i <= cols; i++) {
+      let u = i / cols,
+        v = j / rows
+      let [x, y, z, s = u, t = v] = point(u, v, i, j)
+      positions.push(x, y, z)
+      uv.push(s, t)
+      if (i && j) {
+        let k = j * (cols + 1) + i
+        indices.push(k - cols - 2, k - cols - 1, k, k - cols - 2, k, k - 1)
+      }
+    }
+  let g = new T.BufferGeometry()
+  g.setIndex(indices)
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.computeVertexNormals()
+  return add(
+    parent,
+    0,
+    0,
+    0,
+    geometry('patch' + customId++, () => g, material),
+  )
 }

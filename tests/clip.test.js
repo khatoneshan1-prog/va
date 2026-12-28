@@ -8,7 +8,10 @@ test('Fifteen seconds yields 45 frames even when the update rate is not divisibl
     let captures = 0
     for (let i = 0; i < 15 * hz; i++) clip.sample(1 / hz, () => ++captures)
     assert.equal(captures, 45, String(hz))
-    assert.equal(clip.flush(() => true), 45)
+    assert.equal(
+      clip.flush(() => true),
+      45,
+    )
   }
 })
 
@@ -16,7 +19,7 @@ test('Bound the recording and keep the latest frames under storage pressure', ()
   const clip = recording()
   for (let i = 1; i <= 63; i++) clip.sample(1 / 3, () => i)
   const attempts = []
-  const saved = clip.flush(frames => {
+  const saved = clip.flush((frames) => {
     attempts.push(frames.length)
     assert.equal(frames.at(-1), 63)
     assert.equal(frames[0], 64 - frames.length)
@@ -24,19 +27,34 @@ test('Bound the recording and keep the latest frames under storage pressure', ()
   })
   assert.equal(saved, 5)
   assert.deepEqual(attempts, [45, 22, 11, 5])
-  assert.equal(clip.flush(() => true), 0)
+  assert.equal(
+    clip.flush(() => true),
+    0,
+  )
 })
 
 test('If no write fits, keep the clip in memory until reset or a later write', () => {
   const clip = recording()
   clip.sample(0.01, () => 1)
-  assert.equal(clip.flush(() => false), 0)
-  assert.equal(clip.flush(() => true), 1)
+  assert.equal(
+    clip.flush(() => false),
+    0,
+  )
+  assert.equal(
+    clip.flush(() => true),
+    1,
+  )
   clip.sample(0.5, () => 2)
   clip.reset()
-  assert.equal(clip.flush(() => true), 0)
+  assert.equal(
+    clip.flush(() => true),
+    0,
+  )
   clip.sample(0.01, () => 3)
-  assert.equal(clip.flush(() => true), 1)
+  assert.equal(
+    clip.flush(() => true),
+    1,
+  )
 })
 
 test('Read only a bounded array of embedded JPEGs from the journal', () => {

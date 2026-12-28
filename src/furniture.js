@@ -1,3 +1,4 @@
+import { gramophone } from './music-room.js'
 import { mountDrawer } from './drawers.js'
 import { upholstery } from './models.js'
 import {
@@ -486,6 +487,20 @@ export function furnish(world) {
   drawers(-6.07, 2.64, 0, 'key')
   bathroom()
   bed(-7.86, -7.42, 0, 1.55)
+  rug(-7.693, -4.63, 3.367, 2.259)
+  for (const [x, z, a] of [
+    [-6.401, -7.941, 0],
+    [-9.44, 3.51, pi / 2],
+    [-9.44, 7.476, pi / 2],
+  ]) {
+    const q = place(x, z, 0.795, 0.651, a)
+    table(q, 0.795, 0.651, 0.673)
+    lamp(q, -0.104, 0.717, -0.052, true)
+    book(q, 0.207, 0.723, 0.113, -0.14)
+    b(q, 0, 0.224, 0, 0.71, 0.052, 0.584, oak, 0.014)
+    book(q, 0.057, 0.253, -0.055, 0.032)
+  }
+  rug(7.311, 4.337, 4.791, 2.114)
   shelf(-10.78, -5.7, pi / 2)
   drawers(-5.1, -3.67, pi)
   bed(6.26, 7.37, pi, 1.42)
@@ -496,6 +511,20 @@ export function furnish(world) {
   sofa(10.5, -5.31, -pi / 2)
   rug(7, -6, 3, 4)
   shelf(5.036, -8.43, 0)
+  p = place(9.51, -8.227, 1.74, 0.91)
+  table(p, 1.74, 0.91, 0.82)
+  gramophone(world, p)
+  action(p, 'gramophone', 0, 1.344, 0.245)
+  // A pair of chairs faces the horn. Keep a clear path between them and the door.
+  sofa(5.72, -4.12, pi, 1.22)
+  p = place(8.843, -5.863, 1.146, 0.782)
+  table(p, 1.146, 0.782, 0.51)
+  book(p, -0.27, 0.569, 0, -0.16)
+  book(p, -0.287, 0.628, -0.02, 0.06)
+  c(p, 0.31, 0.562, 0, 0.148, 0.016, cream, 0.133, 16)
+  c(p, 0.31, 0.643, 0, 0.081, 0.142, cream, 0.061, 16)
+  c(p, 0.31, 0.715, 0, 0.069, 0.003, 0x251810)
+  ring(p, 0.391, 0.654, 0, 0.041, 0.009, gold)
   p = drawers(7.93, -3.68, pi)
   vase(p, 0.58, 1.069, -0.08)
   l = 2

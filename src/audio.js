@@ -38,6 +38,7 @@ export const library = [
   'throat7',
   'bureau7',
   'filmtear7',
+  'shellac7',
 ]
 let ctx,
   master,
@@ -235,7 +236,32 @@ function clip(name, to, volume, start = 0, len = 99, rate = 1, delay = 0) {
   }
   src.start(t, start, Math.min(len, b.duration - start))
   heard++
+  return src
 }
+// Re-evaluate walls during playback as the player leaves the room. A
+// one-shot panner with obstruction fixed at the needle drop would stay clear.
+let gramophone
+export function spinRecord(pos) {
+  if (!ctx) return
+  const channel = gain(exterior, 1),
+    muffle = ctx.createBiquadFilter(),
+    p = ctx.createPanner()
+  muffle.frequency.value = 7200
+  muffle.connect(channel)
+  p.panningModel = 'equalpower'
+  p.refDistance = 2.7
+  p.rolloffFactor = 0.64
+  p.setPosition(pos.x, pos.y, pos.z)
+  p.connect(muffle)
+  const src = clip('shellac7', p, 0.88)
+  gramophone = { pos, channel, muffle, src }
+  return () => {
+    fade(channel, 0, 0.036)
+    src?.stop(ctx.currentTime + 0.18)
+    if (gramophone?.channel === channel) gramophone = null
+  }
+}
+
 function impact(to, hz, vol, len, delay = 0) {
   let o = ctx.createOscillator(),
     t = ctx.currentTime + delay,
@@ -433,7 +459,15 @@ export function mix(
   fade(breath, active ? (hidden ? 0.31 : speed > 3.7 ? 0.54 : threat ? 0.52 : stress * 0.15) : 0)
   fade(hunt, active && threat ? 0.23 : 0, 0.38)
   fade(chase, active && threat ? 0.48 : 0, 0.51)
-  fade(scoreBus, active && !threat ? 0.39 : 0, 0.24)
+  if (gramophone && p) {
+    const { pos, channel, muffle, src } = gramophone
+    const below = Math.abs(p.y - 3.6) > 1.36
+    const clear = !below && plan?.see(p, { x: pos.x, y: p.y, z: pos.z })
+    muffle.frequency.setTargetAtTime(clear ? 7200 : below ? 485 : 1020, ctx.currentTime, 0.095)
+    fade(channel, clear ? 1 : below ? 0.28 : 0.51)
+    if (src) src.playbackRate.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.019)
+  }
+  fade(scoreBus, active && !threat ? (gramophone ? 0.045 : 0.39) : 0, 0.24)
   if (drive && active && sweep >= 0 && sweep !== lastSweep) sound('sweep', { backward: sweep % 2 })
   lastSweep = drive ? sweep : -1
   if (!active) return

@@ -32,6 +32,16 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'parlour' in sys.argv:
+  ev('qa.stageSet(7);qa.aim("gramophone",9.49,3.6,-7.067);qa.use();qa.play(.05)')
+  assert ev('w.recordPlayer.playing')
+  ev('w.recordPlayer.tick(2,qa.ai)')
+  view('horn',[8.95,5.24,-6.83],[9.46,5.13,-8.235],.69,.27)
+  view('vinyl',[8.96,5.433,-7.62],[9.46,4.81,-8.21],.63,.31)
+  view('music-room',[4.11,5.16,-5.27],[8.15,4.92,-6.29],.65,.53)
+  view('bedside',[-4.8,5.25,4.91],[-8.37,4.63,5.9],.78,.5)
+  view('twins',[4.18,5.17,4.67],[8.6,4.86,5.55],.58,.42)
+  view('spare',[-4.13,5.15,-5.5],[-7.87,4.86,-6.62],.79,.42)
  if 'glass' in sys.argv:
   ev('w.marks.visible=true')
   view('scratches',[0,8.8,-6.27],[0,8.76,-7.86],.97,.27)

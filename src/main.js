@@ -1,6 +1,7 @@
+import { phonograph } from './music-room.js'
 import { moveDrawer, canTake, available } from './drawers.js'
 import { subtitles, sceneStep, scenes } from './dialogue.js'
-import { audioLayout } from './audio.js'
+import { audioLayout, spinRecord } from './audio.js'
 import { setDoor, tickDoor, restoreDoor, reachDoor, panelDistance, doorHit } from './doors.js'
 import { gait } from './surfaces.js'
 import { haunting } from './haunting.js'
@@ -276,6 +277,7 @@ function reset(saved) {
   entering = 0
   subtitleQueue = []
   grip.phase = 0
+  world.recordPlayer.reset()
   haunt.reset()
   for (let [i, d] of world.layout.doors.entries()) {
     restoreDoor(d, state.doors?.[i] ?? d.defaultOpen, state.swings?.[i])
@@ -331,6 +333,7 @@ async function start(continuing = false) {
       for (let d of layout.doors) d.defaultOpen = d.open
       layout.add(0, -1.88, 25.61, 2.04, 4.61, 'tall')
       audioLayout(layout)
+      world.recordPlayer = phonograph(world, spinRecord)
       ai = hunter(world)
       haunt = haunting(world)
     }
@@ -340,6 +343,7 @@ async function start(continuing = false) {
     else {
       p = { x: 0, y: 0, z: 120, yaw: 0, pitch: 0 }
       world.marks.visible = false
+      world.recordPlayer.reset()
       haunt.reset()
       world.friend.startle = 0
       world.foe.root.visible = false
@@ -463,6 +467,13 @@ function use() {
     return
   }
   // Working the latch slowly while crouched carries less than a slam.
+  if (id === 'gramophone') {
+    if (world.recordPlayer.start() && n >= 7 && !state.heardRecord) {
+      state.heardRecord = true
+      exchange('musicFirst', 'musicSecond')
+    }
+    return
+  }
   ai.hear(p, duck && (a.leaf || a.slide) ? 3.4 : 7)
   if (id === 'entry' && n === 6) {
     parting()
@@ -508,7 +519,7 @@ function use() {
     }
     return
   }
-  if (!a.slide) sound('click', a)
+  if (!a.slide && a.id !== 'gramophone') sound('click', a)
   if (id === 'cabinet') {
     a.out = !a.out
     sound('door', a)
@@ -675,6 +686,7 @@ function prompt() {
   if (a.leaf && a.motion) return tr('movingDoor')
   if (a.leaf && a.locked) return tr('padlock') + ' · ' + tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
+  if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
   if (a.cupboard && a.out) return tr('shut')
   if (a.slide && a.out) {
     if (canTake(a, n)) return tr(a.item === 'key' ? 'takeKey' : 'takeFuse')
@@ -839,6 +851,7 @@ function play(dt) {
     time < until &&
     time - lineBegan < 2.8 &&
     /^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
+  world.recordPlayer.tick(dt, ai)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
     let active = film && floorOf(p) === 0 && p.z < -3 && Math.hypot(p.x + 1.35, p.z + 3) < 4

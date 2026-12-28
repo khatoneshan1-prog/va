@@ -104,6 +104,10 @@ with sync_playwright() as pp:
  ev('qa.advanceCue(1.44)');snap('music-box')
  ev('qa.advanceCue(3.35)');assert ev('qa.chimes')==6
  ev('qa.advanceCue(2.5)')
+ act('gramophone',9.49,3.6,-7.067)
+ assert ev('qa.world.recordPlayer.playing')
+ ev('qa.pose(8.95,3.6,-6.83,.349,-.04)')
+ snap('gramophone')
  act('wardrobe',-5.46,3.6,7)
  def check_hiding():
   ev('qa.finishHide()')

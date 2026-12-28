@@ -104,6 +104,10 @@ wardrobe|Hide in wardrobe|پنهان شدن داخل کمد
 bed|Hide under bed|پنهان شدن زیر تخت
 leave|Leave hiding place|بیرون آمدن
 tv|Switch on television|روشن کردن تلویزیون
+gramophone|Play the record|پخش صفحه
+spinning|Record playing|در حال پخش صفحه
+musicFirst|Me — That tune carries right down the stairs.|من — صدای این آهنگ تا پایین پله‌ها می‌ره.
+musicSecond|Me — Let her follow the music. I need to move.|من — بذار دنبال صدا بیاد. باید از اینجا برم.
 bird|Wind the music box|کوک کردن جعبهٔ موسیقی
 birdSong|Me — I know this tune. Mum used to hum it.|من — این آهنگ رو بلدم. مامانم همیشه زمزمه‌اش می‌کرد.
 birdReply|The Witness — You missed a note.|شاهد — یه نُت رو جا انداختی.

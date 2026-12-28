@@ -332,3 +332,32 @@ test('The projection requires looking, waits out pursuit and changes only once',
   advance(0.1, false, true, 12)
   assert.ok(!w.print.visible)
 })
+
+import { phonograph } from '../src/music-room.js'
+test('Wind-up record draws the hunter to a reachable point and cannot interrupt a pursuit', () => {
+  const ai = reset(),
+    player = { ...pos(-6, 3.6, 5), yaw: 0 }
+  ai.reset(8, player)
+  let starts = 0,
+    ends = 0
+  const record = phonograph(w, () => {
+    starts++
+    return () => ends++
+  })
+  const q = w.turntable.disc.position
+  assert.ok(!nav.hit(q.x, q.z + 0.83, 3.6))
+  assert.ok(record.start())
+  assert.ok(!record.start())
+  record.tick(0.08, ai)
+  ai.tick(0.08, 0, player, false, false, false, 8, () => {})
+  assert.equal(ai.state, 'investigating')
+  assert.ok(w.turntable.disc.rotation.y < 0)
+  ai.final()
+  record.tick(2.7, ai)
+  ai.tick(0.03, 2.81, player, false, false, false, 13, () => {})
+  assert.equal(ai.state, 'chasing')
+  record.tick(11, ai)
+  assert.equal(record.playing, false)
+  assert.equal(starts, 1)
+  assert.equal(ends, 1)
+})

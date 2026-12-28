@@ -1,6 +1,5 @@
 """Production game in desktop WebKit with phone screen sizes and touch emulation."""
 from playwright.sync_api import sync_playwright
-from pathlib import Path
 import os
 
 with sync_playwright() as pw:
@@ -37,7 +36,14 @@ with sync_playwright() as pw:
     page.wait_for_selector('#hud')
     for w,h in [(390,844),(844,390),(667,375),(932,430)]:
         page.set_viewport_size(dict(width=w,height=h))
-        page.wait_for_timeout(450)
+        # Wait for the engine to deliver the resize event and a layout frame.
+        ev("() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))")
+        print('viewport',w,h,ev("""()=>[innerWidth,innerHeight,visualViewport.width,visualViewport.height,
+          ...['hud','joystick','record'].map(k=>{
+            let r=document.getElementById(k).getBoundingClientRect()
+            return [k,r.x,r.y,r.width,r.height,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id]
+          })]"""))
+        assert ev('Math.abs(innerWidth - '+str(w)+') <= 1 && Math.abs(innerHeight - '+str(h)+') <= 1')
         visible(['joystick','bag','pause','sprint','lamp','crouch','use','record'])
         assert page.locator('#task').get_attribute('dir') == 'rtl'
     page.tap('#record')

@@ -26,12 +26,14 @@
   display: none !important;
 }
 :root {
+  --vw: 1vw;
+  --vh: 1vh;
   --ink: #eeece3;
   --ember: #c03630;
-  --edge: max(env(safe-area-inset-left), 4.5vw);
-  --top: max(env(safe-area-inset-top), 4.8dvh);
-  --foot: max(env(safe-area-inset-bottom), 4.5dvh);
-  --unit: min(1vw, 1.9dvh);
+  --edge: max(env(safe-area-inset-left), calc(var(--vw) * 4.5));
+  --top: max(env(safe-area-inset-top), calc(var(--vh) * 4.8));
+  --foot: max(env(safe-area-inset-bottom), calc(var(--vh) * 4.5));
+  --unit: min(calc(var(--vw) * 1), calc(var(--vh) * 1.9));
   color: var(--ink);
   font:
     16px Cond,
@@ -51,8 +53,8 @@ canvas,
   position: fixed;
   inset: 0;
   margin: 0;
-  width: 100%;
-  height: 100%;
+  width: var(--screen-width, 100%);
+  height: var(--screen-height, 100%);
   overflow: hidden;
 }
 body {
@@ -103,7 +105,7 @@ svg {
   pointer-events: none;
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 10vw #0006;
+  box-shadow: inset 0 0 calc(var(--vw) * 10) #0006;
 }
 #rain {
   opacity: 0.46;
@@ -125,7 +127,7 @@ header {
 footer {
   bottom: var(--foot);
   font:
-    clamp(10px, 1vw, 16px) Mono,
+    clamp(10px, calc(var(--vw) * 1), 16px) Mono,
     Fa;
   color: #afbab9;
 }
@@ -137,7 +139,7 @@ footer {
   gap: 0.88em;
 }
 .brand {
-  font: clamp(14px, 1.23vw, 22px) Cond;
+  font: clamp(14px, calc(var(--vw) * 1.23), 22px) Cond;
   letter-spacing: 0.23em;
   color: #e4e6df;
 }
@@ -151,12 +153,12 @@ footer {
 #top button,
 #controls button,
 #joystick {
-  width: clamp(35px, 3.2vw, 54px);
+  width: clamp(35px, calc(var(--vw) * 3.2), 54px);
   aspect-ratio: 1;
   border: 1px solid #e2e8e44f;
   background: #060a0c55;
   border-radius: 50%;
-  font-size: clamp(16px, 1.36vw, 22px);
+  font-size: clamp(16px, calc(var(--vw) * 1.36), 22px);
 }
 .utility button:hover,
 #top button:active,
@@ -167,10 +169,10 @@ footer {
 }
 .home {
   position: absolute;
-  left: 8.1vw;
+  left: calc(var(--vw) * 8.1);
   top: 50.5%;
   transform: translateY(-50%);
-  width: 46vw;
+  width: calc(var(--vw) * 46);
   z-index: 1;
 }
 h1,
@@ -276,7 +278,7 @@ nav button.selected {
 }
 progress {
   accent-color: var(--ember);
-  width: min(60vw, 320px);
+  width: min(calc(var(--vw) * 60), 320px);
   height: 6px;
 }
 #overlay {
@@ -285,8 +287,8 @@ progress {
   z-index: 6;
 }
 article {
-  width: min(90vw, 540px);
-  max-height: 91dvh;
+  width: min(calc(var(--vw) * 90), 540px);
+  max-height: calc(var(--vh) * 91);
   overflow-y: auto;
   padding: 14px 6%;
   border-top: 1px solid #87342d;
@@ -298,7 +300,7 @@ article * {
 }
 h2 {
   font:
-    clamp(24px, 4.7dvh, 48px) Title,
+    clamp(24px, calc(var(--vh) * 4.7), 48px) Title,
     Fa;
   margin-bottom: 0.3em;
 }
@@ -343,7 +345,7 @@ article select {
 }
 article img {
   max-width: 60%;
-  max-height: 32dvh;
+  max-height: calc(var(--vh) * 32);
   filter: sepia(0.4);
   border: 6px solid #b1aa94;
 }
@@ -363,28 +365,28 @@ article img {
 #counter,
 #skip {
   position: absolute;
-  top: max(4dvh, env(safe-area-inset-top));
+  top: max(calc(var(--vh) * 4), env(safe-area-inset-top));
   text-shadow: 0 2px 4px #000;
 }
 #top,
 #skip,
 #counter {
-  right: max(3vw, env(safe-area-inset-right));
+  right: max(calc(var(--vw) * 3), env(safe-area-inset-right));
   display: flex;
   gap: 12px;
 }
 #mission,
 #rec {
-  left: max(3vw, env(safe-area-inset-left));
+  left: max(calc(var(--vw) * 3), env(safe-area-inset-left));
   width: min(50%, 440px);
-  font-size: clamp(16px, 2.4dvh, 24px);
+  font-size: clamp(16px, calc(var(--vh) * 2.4), 24px);
 }
 #chapter,
 #rec,
 #counter,
 #notice {
   font:
-    clamp(11px, 1.7dvh, 16px) Mono,
+    clamp(11px, calc(var(--vh) * 1.7), 16px) Mono,
     Fa;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -395,9 +397,9 @@ article img {
 }
 #joystick {
   position: absolute;
-  left: max(6vw, env(safe-area-inset-left));
+  left: max(calc(var(--vw) * 6), env(safe-area-inset-left));
   bottom: 11%;
-  width: clamp(96px, 25dvh, 155px);
+  width: clamp(96px, calc(var(--vh) * 25), 155px);
   background: #04050748;
   box-shadow:
     inset 0 0 0 5px #0002,
@@ -412,9 +414,9 @@ article img {
 }
 #controls {
   position: absolute;
-  right: max(4vw, env(safe-area-inset-right));
+  right: max(calc(var(--vw) * 4), env(safe-area-inset-right));
   bottom: 8%;
-  --b: clamp(43px, 11dvh, 74px);
+  --b: clamp(43px, calc(var(--vh) * 11), 74px);
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(3, var(--b));
@@ -458,7 +460,7 @@ article img {
   top: 56%;
   background: #060809b3;
   border-bottom: 1px solid #e4d7b8;
-  font-size: clamp(16px, 2.5dvh, 25px);
+  font-size: clamp(16px, calc(var(--vh) * 2.5), 25px);
   padding: 4px 12px;
   cursor: pointer;
 }
@@ -475,16 +477,16 @@ article img {
 #sub {
   bottom: 11%;
   font:
-    clamp(15px, 2.6dvh, 25px)/1.45 Georgia,
+    clamp(15px, calc(var(--vh) * 2.6), 25px)/1.45 Georgia,
     Fa;
   padding: 7px 12px;
   background: #030405b8;
-  max-width: 78vw;
+  max-width: calc(var(--vw) * 78);
   width: max-content;
   pointer-events: none;
 }
 #hud:not([hidden]) ~ #sub {
-  max-width: 45vw;
+  max-width: calc(var(--vw) * 45);
   bottom: 15%;
 }
 #skip {
@@ -497,7 +499,7 @@ article img {
   bottom: 5%;
   height: 3px;
   background: #fff2;
-  width: 20vw;
+  width: calc(var(--vw) * 20);
 }
 #stamina div {
   background: #fff;
@@ -550,7 +552,7 @@ article img {
 }
 html[lang='fa'] .home {
   text-align: right;
-  width: 36vw;
+  width: calc(var(--vw) * 36);
   direction: rtl;
 }
 html[lang='fa'] h1 {
@@ -565,92 +567,90 @@ html[lang='fa'] .tag {
 html[lang='fa'] nav button:before {
   transform: scaleX(-1);
 }
-@media (max-aspect-ratio: 11/10) {
-  .home,
-  html[lang='fa'] .home {
-    width: 84vw;
-    top: 48%;
-  }
-  h1 {
-    font-size: 11.2vw;
-  }
-  .tag {
-    margin: 3vw 0 7vw;
-    font-size: 4vw;
-  }
-  nav button {
-    height: 6.5dvh;
-    font-size: 5vw;
-    width: 60vw;
-  }
-  #menu {
-    background-position: 72% center;
-    background-image: linear-gradient(90deg, #010407cd, transparent), url(assets/estate.webp);
-  }
-  #phones {
-    max-width: 60vw;
-  }
-  #controls {
-    grid-template-columns: repeat(2, var(--b));
-  }
-  #controls #use {
-    grid-column: 2;
-    grid-row: auto;
-  }
-  #hud:not([hidden]) ~ #sub {
-    bottom: 34%;
-    max-width: 85vw;
-  }
+
+html.portrait .home,
+html.portrait[lang='fa'] .home {
+  width: calc(var(--vw) * 84);
+  top: 48%;
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  :root {
-    --unit: min(0.93vw, 1.68dvh);
-    --top: 3dvh;
-    --foot: 3dvh;
-  }
-  nav button {
-    height: 8.1dvh;
-    min-height: 26px;
-    font-size: 14px;
-  }
-  .tag {
-    margin: 0.5dvh 0 3dvh;
-    font-size: 13px;
-  }
-  .home {
-    top: 51%;
-  }
-  .brand {
-    font-size: 12px;
-  }
-  .utility button {
-    width: 32px;
-  }
-  .brand svg {
-    height: 1.6em;
-  }
-  .home h1 {
-    font-size: 9.7dvh;
-  }
-  #phones svg {
-    font-size: 13px;
-  }
-  article label {
-    min-height: 35px;
-    font-size: 16px;
-  }
-  article button,
-  select {
-    min-height: 33px;
-    padding: 4px 8px;
-  }
-  article p {
-    font-size: 15px;
-  }
-  #hud:not([hidden]) ~ #sub {
-    font-size: 14px;
-    max-width: 39vw;
-  }
+html.portrait h1 {
+  font-size: calc(var(--vw) * 11.2);
+}
+html.portrait .tag {
+  margin: calc(var(--vw) * 3) 0 calc(var(--vw) * 7);
+  font-size: calc(var(--vw) * 4);
+}
+html.portrait nav button {
+  height: calc(var(--vh) * 6.5);
+  font-size: calc(var(--vw) * 5);
+  width: calc(var(--vw) * 60);
+}
+html.portrait #menu {
+  background-position: 72% center;
+  background-image: linear-gradient(90deg, #010407cd, transparent), url(assets/estate.webp);
+}
+html.portrait #phones {
+  max-width: calc(var(--vw) * 60);
+}
+html.portrait #controls {
+  grid-template-columns: repeat(2, var(--b));
+}
+html.portrait #controls #use {
+  grid-column: 2;
+  grid-row: auto;
+}
+html.portrait #hud:not([hidden]) ~ #sub {
+  bottom: 34%;
+  max-width: calc(var(--vw) * 85);
+}
+
+html.compact {
+  --unit: min(calc(var(--vw) * 0.93), calc(var(--vh) * 1.68));
+  --top: calc(var(--vh) * 3);
+  --foot: calc(var(--vh) * 3);
+}
+html.compact nav button {
+  height: calc(var(--vh) * 8.1);
+  min-height: 26px;
+  font-size: 14px;
+}
+html.compact .tag {
+  margin: calc(var(--vh) * 0.5) 0 calc(var(--vh) * 3);
+  font-size: 13px;
+}
+html.compact .home {
+  top: 51%;
+}
+html.compact .brand {
+  font-size: 12px;
+}
+html.compact .utility button {
+  width: 32px;
+}
+html.compact .brand svg {
+  height: 1.6em;
+}
+html.compact .home h1 {
+  font-size: calc(var(--vh) * 9.7);
+}
+html.compact #phones svg {
+  font-size: 13px;
+}
+html.compact article label {
+  min-height: 35px;
+  font-size: 16px;
+}
+html.compact article button,
+html.compact select {
+  min-height: 33px;
+  padding: 4px 8px;
+}
+html.compact article p {
+  font-size: 15px;
+}
+html.compact #hud:not([hidden]) ~ #sub {
+  font-size: 14px;
+  max-width: calc(var(--vw) * 39);
 }
 @media (pointer: fine) and (min-width: 1000px) {
   #controls,
@@ -672,13 +672,13 @@ html[lang='fa'] nav button:before {
 #replay {
   margin: 0 auto 12px;
   position: relative;
-  width: min(99%, 80dvh);
+  width: min(99%, calc(var(--vh) * 80));
 }
 #replay img {
   display: block;
   width: 100%;
   max-width: 100%;
-  max-height: 52dvh;
+  max-height: calc(var(--vh) * 52);
   filter: grayscale(0.85) contrast(1.2);
   border: 1px solid #fff4;
 }
@@ -705,7 +705,7 @@ html[lang='fa'] nav button:before {
 }
 #panel:has(img) p,
 #panel:has(#replay) p {
-  font-size: clamp(14px, 2.8dvh, 18px);
+  font-size: clamp(14px, calc(var(--vh) * 2.8), 18px);
 }
 /* Only the view and its lens effects sit beneath the slats. All player UI stays above. */
 #view {
@@ -740,7 +740,7 @@ html[lang='fa'] nav button:before {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(2deg, #2c190e22 1px, transparent 4px 12px);
-  box-shadow: inset 0 0 16dvh #000;
+  box-shadow: inset 0 0 calc(var(--vh) * 16) #000;
 }
 #blind.bed {
   background: linear-gradient(#000 14%, #0c0907 27%, transparent 32% 71%, #090603ee 79%, #000 89%);
@@ -838,28 +838,27 @@ html[lang='fa'] nav button:before {
   top: 11.5%;
   width: auto;
 }
-@media (max-aspect-ratio: 11/10) {
-  #hud:not([hidden]) ~ #sub {
-    bottom: 22%;
-  }
-  #hud:not([hidden]) ~ #finder #counter {
-    right: 6%;
-    top: 15%;
-  }
-  #hud:not([hidden]) ~ #finder #rec {
-    right: 6%;
-    top: 18%;
-  }
-  #rec,
-  #counter {
-    font-size: 10px;
-  }
-  #hud[hidden] ~ #finder #counter {
-    top: 10%;
-    right: 5%;
-  }
-  #version {
-    letter-spacing: 0.025em;
-    font-size: 9px;
-  }
+
+html.portrait #hud:not([hidden]) ~ #sub {
+  bottom: 22%;
+}
+html.portrait #hud:not([hidden]) ~ #finder #counter {
+  right: 6%;
+  top: 15%;
+}
+html.portrait #hud:not([hidden]) ~ #finder #rec {
+  right: 6%;
+  top: 18%;
+}
+html.portrait #rec,
+html.portrait #counter {
+  font-size: 10px;
+}
+html.portrait #hud[hidden] ~ #finder #counter {
+  top: 10%;
+  right: 5%;
+}
+html.portrait #version {
+  letter-spacing: 0.025em;
+  font-size: 9px;
 }

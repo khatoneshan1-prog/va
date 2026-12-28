@@ -836,6 +836,7 @@ function drive(dt, ending) {
   mix(dt, mode, p, 0, false, false)
 }
 function frame(now) {
+  fitScreen()
   requestAnimationFrame(frame)
   let dt = Math.max(0.001, Math.min(0.09, (now - last) / 1000 || 0.016))
   last = now
@@ -979,6 +980,28 @@ $('skip').onclick = () => {
   else if (mode === 'parting') depart()
   else if (mode === 'ending') endGame()
 }
+// Mobile WebKit can update the visual viewport before it invalidates fixed
+// percentage sizes and orientation rules. Keep HUD and canvas on the same frame.
+let viewportWidth = 0,
+  viewportHeight = 0
+function fitScreen() {
+  const w = innerWidth,
+    h = innerHeight
+  if (!w || !h || (w === viewportWidth && h === viewportHeight)) return
+  viewportWidth = w
+  viewportHeight = h
+  input.reset()
+  const root = document.documentElement
+  root.style.setProperty('--screen-width', w + 'px')
+  root.style.setProperty('--screen-height', h + 'px')
+  root.style.setProperty('--vw', w * 0.01 + 'px')
+  root.style.setProperty('--vh', h * 0.01 + 'px')
+  root.classList.toggle('portrait', w / h <= 1.1)
+  root.classList.toggle('compact', w > h && h <= 500)
+}
+fitScreen()
+window.addEventListener('resize', fitScreen)
+window.visualViewport?.addEventListener('resize', fitScreen)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && playing()) pause()
 })

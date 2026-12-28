@@ -44,6 +44,10 @@ with sync_playwright() as pw:
             return [k,r.x,r.y,r.width,r.height,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id]
           })]"""))
         assert ev('Math.abs(innerWidth - '+str(w)+') <= 1 && Math.abs(innerHeight - '+str(h)+') <= 1')
+        assert ev("""()=> {
+           const b=document.getElementById('hud').getBoundingClientRect()
+           return Math.abs(b.width-innerWidth)<1 && Math.abs(b.height-innerHeight)<1
+        }""")
         visible(['joystick','bag','pause','sprint','lamp','crouch','use','record'])
         assert page.locator('#task').get_attribute('dir') == 'rtl'
     page.tap('#record')

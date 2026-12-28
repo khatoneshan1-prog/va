@@ -51,7 +51,7 @@ export function playback(back) {
       '<input type="range" min="0" max="' +
       (tape.length - 1) +
       '" value="0" dir="ltr" ' +
-      'style="display:block;width:min(99%,80dvh);margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
+      'style="display:block;width:min(99%,calc(var(--vh) * 80));margin:0 auto 8px;accent-color:var(--ember);touch-action:none">',
     [
       ['back', exit],
       ['pause', toggle],

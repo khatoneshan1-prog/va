@@ -31,7 +31,7 @@ The five chapters, the two filming locations, the glass negative puzzle and the 
 - The wardrobe mask and under-bed shading sit below the objective, reticle, prompt and touch controls. The view moves into cover, with limited look angles. Hiding in sight of the Witness remains dangerous.
 - Door prompts, sight and collision follow the moving panel. A blocked closer reopens. A blocked opener waits. Gates, locks, hinges and latches have distinct cues. Stamina drain follows actual running distance.
 - The journal plays the most recent 15 seconds of sampled in-game footage. Pause, resume and scrub controls work in both languages. Shorter clips are attempted when local storage fills up. The recording is silent and uses no device camera or microphone.
-- The movement stick has a dead zone and supports independent look input. The reduced-effects setting defaults to the system motion preference and limits flashing, handheld sway and attack shake.
+- The movement stick has a dead zone and supports independent look input. The HUD and canvas follow the same measured screen size when WebKit rotates. The reduced-effects setting defaults to the system motion preference and limits flashing, handheld sway and attack shake.
 
 ## Rendering, saves and builds
 

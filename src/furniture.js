@@ -3,6 +3,7 @@ import {
   box as b,
   orb as o,
   group,
+  patch,
   rod,
   ring,
   tube as c,
@@ -134,6 +135,18 @@ export function furnish(world) {
     if (w > 2)
       b(p, 0.22 * w, 0.68, -0.182, 0.45, 0.45, 0.19, cloth, 0.083).rotation.set(-0.37, 0, 0.35)
   }
+  function sillBench() {
+    const q = place(10.645, -0.55, 1.69, 0.67, -pi / 2)
+    table(q, 1.69, 0.67, 0.736)
+    for (let k = 0; k < 4; k++) {
+      const x = -0.604 + k * 0.211,
+        h = 0.14 + 0.08 * (k % 2)
+      c(q, x, 0.776 + h * 0.5, 0, 0.074, h, glass, 0.074, 14)
+      c(q, x, 0.788 + h, 0, 0.08, 0.027, k % 2 ? iron : gold)
+      c(q, x, 0.773 + h * 0.52, 0, 0.075, 0.061, [0xc0ad81, 0], 0.075, 14)
+    }
+    book(q, 0.484, 0.791, 0.088, -0.21)
+  }
   function shelf(x, z, a, books = true) {
     let p = place(x, z, 2.1, 0.55, a, false)
     b(p, 0, 1.2, -0.25, 2.1, 2.4, 0.05, oak)
@@ -173,8 +186,38 @@ export function furnish(world) {
       o(p, i * (w * 0.5 - 0.05), 1.58, -1.22, 0.08, 0.08, 0.08, gold)
       b(p, i * w * 0.22, 0.87, -0.84, w * 0.43, 0.21, 0.53, cream, 0.1).rotation.z = i * 0.07
     }
-    b(p, 0, 0.819, 0.35, w + 0.03, 0.17, 1.68, [0x804d4b, 1], 0.08)
-    b(p, 0, 0.897, -0.39, w, 0.103, 0.25, cloth, 0.05)
+    // A stitched cover drapes over the mattress on three sides. Keep the
+    // bottom edge above the hiding camera and vary the folds for each bed.
+    const textile = [w > 2 ? 0xa89885 : x < 0 ? 0x587374 : 0x705255, 14]
+    function drape(u, v) {
+      const edge = 2 * u - 1,
+        drop = Math.max(0, (Math.abs(edge) - 0.84) / 0.16)
+      const foot = Math.max(0, (v - 0.89) / 0.11)
+      const rumple = Math.sin(9 * v + edge * 8 + x) + 0.47 * Math.sin(16 * edge - 5 * v + z)
+      return [
+        Math.sign(edge) *
+          ((Math.min(0.84, Math.abs(edge)) * w) / 1.68 + drop * (0.048 + 0.027 * rumple)),
+        0.872 +
+          0.022 * rumple +
+          0.012 * Math.sin(34 * edge + 17 * v) -
+          0.452 * drop ** 1.36 -
+          0.229 * foot ** 1.4 +
+          0.22 * drop * foot,
+        -0.41 + 1.86 * Math.min(0.89, v) + 0.048 * foot + 0.02 * Math.sin(15 * u + z),
+      ]
+    }
+    patch(p, textile, 46, 26, drape)
+    for (let k of [0.085, 0.8, 0.814])
+      patch(p, [0xab926c, 15], 46, 2, (u, v) => {
+        const q = drape(u, k + 0.009 * v)
+        q[1] += 0.008
+        return q
+      })
+    patch(p, [0xbdb6a4, 15], 46, 9, (u, v) => {
+      const q = drape(u, v * 0.083)
+      q[1] += 0.026 + 0.039 * Math.sin(pi * v)
+      return q
+    })
     action(p, 'bed', 0, 0.58, 1.29, { hide: 'bed', yaw: pi - a, range: 2.9 })
     for (let i of [-1, 1])
       action(p, 'bed', i * w * 0.51, 0.6, 0, { hide: 'bed', yaw: (i * pi) / 2 - a, range: 2.5 })
@@ -207,20 +250,61 @@ export function furnish(world) {
   function bathroom() {
     rug(-7.3, -0.55, 1.24, 2.3)
     let p = place(-10.2, -0.54, 2.62, 1.25, pi / 2)
-    legs(p, 2.45, 0.29, 1.02)
-    b(p, 0, 0.43, 0, 2.51, 0.59, 1.13, cream, 0.24)
-    b(p, 0, 0.729, 0, 2.24, 0.037, 0.91, iron, 0.018)
-    for (let j of [-1, 1]) {
-      b(p, 0, 0.77, 0.505 * j, 2.41, 0.1, 0.132, white, 0.047)
-      b(p, 1.142 * j, 0.77, 0, 0.14, 0.1, 1, white, 0.047)
-    }
-    faucet(p, 0.76, 0.76, -0.49)
+    legs(p, 1.79, 0.29, 0.72)
+    // Cross-section from the enamel foot, round the lip, into a recessed basin.
+    const bath = [
+      [0.16, 0.83, 0.323],
+      [0.21, 0.97, 0.391],
+      [0.46, 1.121, 0.47],
+      [0.72, 1.219, 0.564],
+      [0.78, 1.258, 0.591],
+      [0.823, 1.231, 0.565],
+      [0.829, 1.192, 0.535],
+      [0.79, 1.149, 0.49],
+      [0.732, 1.146, 0.484],
+      [0.331, 0.927, 0.368],
+      [0.263, 0.84, 0.326],
+      [0.248, 0.691, 0.245],
+      [0.246, 0, 0],
+    ]
+    patch(p, [0xd2cabb, 0, 0, 0.13], 44, bath.length - 1, (u, v, i, j) => {
+      let [y, w, d] = bath[j]
+      const edge = (n) => Math.sign(n) * Math.pow(Math.abs(n), 0.61)
+      return [w * edge(Math.cos(pi * 2 * u)), y, d * edge(Math.sin(pi * 2 * u)), 2 * u, v]
+    })
+    c(p, 0.619, 0.25, 0, 0.055, 0.01, iron, 0.055, 16)
+    for (let j = 0; j < 5; j++)
+      c(
+        p,
+        0.619 + 0.026 * Math.cos(j * 1.257),
+        0.256,
+        0.026 * Math.sin(j * 1.257),
+        0.005,
+        0.002,
+        black,
+      )
+    faucet(p, 0.76, 0.79, -0.49)
+    rod(p, [-1.16, 2.52, 0.62], [1.16, 2.52, 0.62], 0.019, iron)
+    for (const a of [-1, 1]) rod(p, [a * 1.16, 2.52, 0.62], [a * 1.16, 3.44, 0.62], 0.012, iron)
+    const length = l === 1 ? 1.67 : 0.72
+    for (let i = 0; i < 9; i++) ring(p, -1.1 + (length * i) / 8, 2.478, 0.62, 0.053, 0.006, iron)
+    patch(p, [0x948f82, 15], 54, 17, (u, v) => {
+      const fold = Math.sin(17 * pi * u + v * 0.45)
+      return [
+        -1.12 + u * length - 0.063 * v,
+        2.45 - 2.11 * v + 0.016 * fold,
+        0.62 + fold * (0.051 + 0.047 * v) + 0.023 * Math.sin(v * 8),
+      ]
+    })
     p = place(-5.28, -2.36, 0.62, 0.94, 0)
     b(p, 0, 0.83, -0.31, 0.59, 0.56, 0.27, cream, 0.06)
     c(p, 0, 0.238, 0, 0.21, 0.45, white, 0.18)
     o(p, 0, 0.43, 0.086, 0.33, 0.2, 0.415, cream)
     o(p, 0, 0.58, 0.1, 0.232, 0.053, 0.29, black)
-    ring(p, 0, 0.59, 0.1, 0.28, 0.045, white).rotation.x = pi / 2
+    const seat = ring(p, 0, 0.59, 0.1, 0.28, 0.045, white)
+    seat.scale.set(0.94, 1.21, 0.64)
+    seat.rotation.x = pi / 2
+    c(p, 0.186, 1.116, -0.305, 0.035, 0.038, iron)
     p = place(-7.72, -2.51, 1.16, 0.71)
     c(p, 0, 0.48, 0, 0.15, 0.94, white, 0.21)
     o(p, 0, 0.93, 0, 0.61, 0.163, 0.363, cream)
@@ -277,7 +361,7 @@ export function furnish(world) {
   layout.add(0, -7.61, -7.83, 0.56, 0.56, 'low')
   sofa(-6, -3.86, pi, 1.4)
   rug(7.46, 5.56, 4.54, 4.02)
-  p = place(7.84, 5.31, 2.36, 2.6)
+  p = place(7.84, 5.31, 2.62, 2.6)
   table(p, 1.46, 2.58)
   vase(p, 0, 0.84, 0)
   for (let i of [-1, 1])
@@ -305,7 +389,7 @@ export function furnish(world) {
   c(door, -1.107, 1.18, -0.116, 0.022, 0.253, gold)
   freeze(door)
   action(p, 'cabinet', 0, 1.33, 0.43, { cupboard: door })
-  shelf(10.89, -0.75, -pi / 2, false)
+  sillBench()
   shelf(6.08, -2.51, 0, false)
   wardrobe(5.66, 1.48, pi)
   p = place(8, -8.32, 5.75, 1.01)
@@ -344,11 +428,11 @@ export function furnish(world) {
   bed(6.26, 7.37, pi, 1.42)
   bed(9.32, 7.37, pi, 1.42)
   wardrobe(9.3, 2.62, 0)
-  shelf(10.9, 0.19, -pi / 2, false)
+  sillBench()
   wardrobe(6.2, -2.38, 0)
   sofa(10.5, -5.31, -pi / 2)
   rug(7, -6, 3, 4)
-  shelf(6.78, -8.5, 0)
+  shelf(5.036, -8.43, 0)
   p = drawers(7.93, -3.68, pi)
   vase(p, 0.58, 1.069, -0.08)
   l = 2

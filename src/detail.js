@@ -153,8 +153,8 @@ export function details(w) {
     }
     candles(-7.45, y + 0.82, -2.28, 3)
     // Chained ceiling chandelier above the entry rug.
-    let hub = group(geo, 0, y + 2.47, 5.5)
-    c(hub, 0, 0.342, 0, 0.031, 0.75, iron)
+    let hub = group(geo, 0, y + 2.735, 5.5)
+    c(hub, 0, 0.342, 0, 0.031, 0.78, iron)
     for (let i = 0; i < 8; i++) {
       let t = turn(i, 8),
         x = 0.601 * Math.cos(t),

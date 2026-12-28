@@ -32,6 +32,7 @@ volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
 gentle|Reduce flashing and camera shake|کاهش سوسوی نور و لرزش دوربین
+nextExchange|Continue  ›  ·  Hold to skip|ادامه  ‹  ·  برای رد کردن نگه دارید
 nextLine|Continue  ›|ادامه  ‹
 reveal|Show full line|نمایش کامل
 autoTalk|Advance dialogue automatically|ادامهٔ خودکار گفت‌وگو

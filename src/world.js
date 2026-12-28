@@ -4,6 +4,7 @@ import { details } from './detail.js'
 import { restoreDoor } from './doors.js'
 import {
   group,
+  patch,
   box as b,
   orb as o,
   rod,
@@ -278,9 +279,10 @@ export function villa(scene) {
       let y = l * H + 1.86
       for (let X of [5.4, 9.34]) {
         windowAt(X * i, y, 9.21, 0, true, l && i === 1 && X < 7)
-        windowAt(X * i, y, 8.78, pi, false)
+        // The linen press in the front bedroom occupies the inner west bay.
+        if (l !== 1 || i > 0 || X > 7) windowAt(X * i, y, 8.78, pi, false)
       }
-      windowAt(i * 7.3, y, -8.78, 0, false)
+      windowAt(i === 1 && l === 0 ? 8 : i * 7.3, y, -8.78, 0, false)
       windowAt(i * 11.17, y, -0.55, (-i * pi) / 2, false)
     }
   windowAt(0, 5.38, 9.21, 0, true)
@@ -302,13 +304,32 @@ export function villa(scene) {
     lamp(geo, j * 1.59, 2.71, 9.55)
   }
   b(geo, 0, 3.64, 10.54, 6.65, 0.24, 3.12, cream)
-  for (let i = 0; i < 29; i++)
-    b(geo, 0, 10.86 + i * 0.114, 9, 23.78 - i * 0.802, 0.121, 0.46, oak, 0, 2)
+  // Continuous gable ends and cornices. The two outer slopes meet the
+  // main roof ridge and enclose the roof space at the back as well.
+  for (const z of [-9, 9]) {
+    const g = group(geo, 0, 10.72, z)
+    if (z < 0) g.rotation.y = pi
+    gable(g, 11.86, 3.16, 0.216, [0x796358, 2])
+    for (let i of [-1, 1]) {
+      rod(g, [0, 3.17, 0.239], [11.84 * i, 0, 0.239], 0.075, wood)
+      rod(g, [11.56 * i, 0.185, 0.238], [0, 0.185, 0.238], 0.077, wood)
+    }
+  }
+  function gable(q, w, h, d, m) {
+    for (let side of [-1, 1]) {
+      patch(q, m, 2, 1, (u, v) => {
+        const x = u * 2 - 1,
+          y = h * (1 - Math.abs(x)) * v
+        return [w * x, y, side * d, w * u, y * 0.38]
+      })
+      patch(q, m, 1, 1, (u, v) => [side * w * u, h * (1 - u), d * (2 * v - 1), u * w, v])
+    }
+    b(q, 0, 0.023, 0, w * 2, 0.13, d * 2, wood, 0, 2.2)
+  }
   for (let x of [-7, 6, 0]) {
     let q = group(geo, x, 0, 9.77),
       Y = x ? 7.19 : 3.71
-    for (let i = 0; i < 19; i++)
-      b(q, 0, Y + i * 0.168, 0, 6.58 - i * 0.34, 0.17, 1.38, [0xaab4bc, 0], 0, 2)
+    gable(group(q, 0, Y, 0), 3.29, 3.26, 0.69, [0xaab4bc, 0])
     for (let i of [-1, 1])
       b(q, i * 1.72, Y + 1.68, 0, 5.12, 0.23, 2.02, iron).rotation.z = -i * 0.786
     ring(q, 0, Y + 1.3, 0.73, 0.604, 0.095, wood)

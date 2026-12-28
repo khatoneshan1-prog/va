@@ -521,8 +521,10 @@ export function actor(scene, monster = false) {
         q.rotation.z = i * broken * (0.6 + 0.28 * breathe)
         palm.rotation.z = i * (0.19 + 0.167 * breathe)
         if (behavior === 'watching' && i < 0) {
-          a.rotation.x = -0.48
-          q.rotation.x = -2.24
+          a.rotation.z = 0.28
+          q.rotation.z = 0.83
+          a.rotation.x = -0.87
+          q.rotation.x = -2.4
           palm.rotation.x = -0.44
           continue
         }

@@ -65,3 +65,29 @@ test('A reticle through an open doorway cannot select the absent panel', () => {
     assert.ok(Number.isFinite(panelDistance(d, p, origin(t.x, t.y, t.z).sub(p).normalize())))
   }
 })
+test('Swept doors do not pass through furniture or framed pictures on either permitted swing', () => {
+  for (const d of w.layout.doors) {
+    const before = d.angle
+    for (const sign of d.fixedSign ? [d.fixedSign] : [-1, 1]) {
+      for (let i = 0; i < 33; i++) {
+        d.angle = (sign * i * Math.PI * 0.506) / 32
+        for (const twin of d.twin ? [true, false] : [false]) {
+          for (let j = 0; j <= 32; j++) {
+            const { x, z } = doorAim(d, j / 32, twin)
+            const b = w.layout.walls.find(
+              (b) =>
+                b.l === d.block.l &&
+                ['low', 'tall', 'frame'].includes(b.kind) &&
+                x > b.minX - 0.053 &&
+                x < b.maxX + 0.053 &&
+                z > b.minZ - 0.053 &&
+                z < b.maxZ + 0.053,
+            )
+            assert.ok(!b, JSON.stringify({ name: d.id, hinge: [d.x, d.z], x, z, b }))
+          }
+        }
+      }
+    }
+    d.angle = before
+  }
+})

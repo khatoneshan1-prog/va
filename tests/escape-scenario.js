@@ -93,6 +93,11 @@ window.escapeTest = (base, hz) => {
     stage(1)
     act('entry', 0, 0, 10.5)
     stage(2)
+    check(
+      line === 'chat0' && subtitleQueue.map((q) => q[0]).join(',') === 'gateReply,gateEnd,chat1',
+      'The entry interrupted a manual conversation',
+    )
+    clearExchange()
     act('drawer', 7.45, 0, -3.69, 'fuse')
     stage(3)
     act('breaker', 2.5, -3.6, -7.2)

@@ -26,11 +26,33 @@ with sync_playwright() as pw:
   ev('qa.simulate(11)');snap('road')
   ev('qa.simulate(22)');snap('glance')
  print('skip',errors);ev('document.querySelector("#skip").click();qa.settle()')
- print('ready',errors);ev('document.getElementById("hud").style.display="none";document.getElementById("view").style.filter="none"; window.w=qa.world')
+ print('ready',errors);ev('document.getElementById("hud").style.display="none";document.getElementById("view").style.filter="none"; window.w=qa.world;true')
  def view(name,pos,look,torch=.65,power=0):
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'recheck' in sys.argv:
+  ev('w.friend.root.visible=w.foe.root.visible=false')
+  view('bedroom',[-4.8,5.25,4.91],[-8.37,4.63,5.9],.78,.5)
+  view('bathroom',[-6.48,5.29,.125],[-10.19,4.77,-.49],.85,.57)
+  view('pantry-after',[4.36,1.61,-.3],[10.23,1.42,-.49],.68,.54)
+  view('sitting',[9.98,5.18,-4.64],[6.58,4.87,-7.3],.65,.62)
+  view('entry-steps',[2.63,1.58,19.65],[-.61,3.6,8.95],.4)
+  view('hall-ceiling',[-1.28,1.58,4.02],[-1.31,5.,.53],.71,.32)
+  view('hall-on',[.14,1.56,7.63],[-.37,1.95,.85],.54,.81)
+  view('pantry-door',[8.17,1.53,1.18],[8.49,1.54,-2.88],.69,.42)
+  for level in (0,1):
+   for j,side in enumerate([-1,1]):
+    view('door-%02d'%(2+j*3+level*8),[2.74*side,level*3.6+1.6,-.5],[3.4*side,level*3.6+1.39,-.5],.54,.31)
+ if 'hiding' in sys.argv:
+  ev('w.friend.root.visible=w.foe.root.visible=false')
+  places=ev('w.items.filter(a=>a.hide).map(a=>[a.hide,a.x,a.block.l,a.z,a.yaw])')
+  for j,(kind,x,level,z,a) in enumerate(places):
+   import math
+   edge=.224 if kind=='wardrobe' else .122
+   y=level*3.6+(1.474 if kind=='wardrobe' else .234)
+   sx,sz=math.sin(a),-math.cos(a)
+   view(f'{kind}-{j:02}',[x+sx*edge,y,z+sz*edge],[x+sx,y,z+sz],0,.29)
  if 'rooms' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   for level in [0,1]:
@@ -61,7 +83,8 @@ with sync_playwright() as pw:
    sx,sz=math.sin(a),math.cos(a)
    sign=-1 if x>0 and abs(x)<4 and a or z==9 else 1
    if z>5 and y<0: sign=-1
-   view(f'door-{i:02}',[x+sx*sign*1.76,y+.26,z+sz*sign*1.76],[x,y-.11,z],.57,.43)
+   offset=.66 if abs(z+.5)<.2 else 1.76
+   view(f'door-{i:02}',[x+sx*sign*offset,y+.26,z+sz*sign*offset],[x,y-.11,z],.57,.43)
  if 'spirit' in sys.argv:
   ev('w.foe.root.visible=true; w.foe.root.position.set(0,0,5.25);w.foe.root.rotation.y=0;w.foe.animate(2,.5,0,false,.12,"watching")')
   view('still',[.08,1.55,7.86],[0,1.26,5.25],.57,.14)

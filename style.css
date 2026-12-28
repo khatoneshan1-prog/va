@@ -942,6 +942,9 @@ html {
 }
 #sub,
 #sub:lang(fa) {
+  display: block;
+  touch-action: none;
+  -webkit-touch-callout: none;
   pointer-events: auto;
   color: #f1ede4;
   white-space: normal;

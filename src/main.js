@@ -69,7 +69,13 @@ const talk = subtitles(() => {
     line = ''
     talk.clear()
   }
-})
+}, clearExchange)
+function clearExchange() {
+  subtitleQueue = []
+  until = 0
+  line = ''
+  talk.clear()
+}
 let loading = false,
   started = false
 const playing = () => mode === 'play'
@@ -106,13 +112,20 @@ function notify(k, duration = 2.7) {
   expires = time + duration
 }
 function say(k, duration = 4.2) {
+  if (manual() && line && until > time) {
+    if (line !== k && !subtitleQueue.some(([id]) => id === k)) subtitleQueue.push([k, duration])
+    return
+  }
   line = k
   lineBegan = time
   until = manual() ? Infinity : time + duration
 }
 function exchange(...keys) {
-  subtitleQueue = keys.slice(1).map((k) => [k, k === 'portraitReply' ? 1.65 : 3.75])
+  if (!manual()) subtitleQueue = []
+  if (manual() && until > time && (line === keys[0] || subtitleQueue.some(([k]) => keys[0] === k)))
+    return
   say(keys[0], 3.9)
+  for (const k of keys.slice(1)) subtitleQueue.push([k, k === 'portraitReply' ? 1.65 : 3.75])
 }
 function subtitle(k) {
   talk.show(k, time)
@@ -182,8 +195,8 @@ function checkpoint() {
   if (!save('game', state)) notify('nosave')
 }
 function progress(n) {
-  subtitleQueue = []
-  until = expires = 0
+  if (!manual()) clearExchange()
+  expires = 0
   state.stage = n
   world.handle.visible = n < 7 || n === 13
   if (n === 3) exchange('fuseFound', 'fuseReply')
@@ -239,6 +252,7 @@ function reset(saved) {
     save('previous', null)
     save('game', null)
   }
+  clearExchange()
   recordStart()
   torchLevel = 1
   world.litWindow.visible = false
@@ -361,6 +375,7 @@ function depart() {
   resume()
 }
 function parting() {
+  clearExchange()
   film = false
   duck = false
   let f = world.friend
@@ -781,6 +796,7 @@ function play(dt) {
   }
   camera.rotation.set(p.pitch, -yaw, 0.007 * bob + 0.016 * Math.sin(u * pi), 'YXZ')
   if (n === 13 && p.z > 23.54) {
+    clearExchange()
     change('ending')
     return
   }
@@ -820,7 +836,8 @@ function play(dt) {
   let threat = ai.state === 'chasing' || ai.state === 'attacking'
   let interference =
     film &&
-    ((foe.root.visible && dist(p, foe.root.position) < 6) ||
+    ((haunt.active === 'negative' && world.echo.root.visible) ||
+      (foe.root.visible && dist(p, foe.root.position) < 6) ||
       (world.marks.visible && floorOf(p) === 2))
   $('view').style.filter = film
     ? 'saturate(.32) contrast(1.12) brightness(' +

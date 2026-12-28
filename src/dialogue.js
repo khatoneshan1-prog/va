@@ -3,7 +3,7 @@ import { murmur } from './audio.js'
 
 // Keep the layout of the complete sentence while revealing it. Clipping the
 // rendered text preserves Arabic joining forms, punctuation and line breaks.
-export function subtitles(onNext) {
+export function subtitles(onNext, skipExchange) {
   const label = $('sub'),
     speaker = $('speaker'),
     words = $('speech'),
@@ -13,6 +13,10 @@ export function subtitles(onNext) {
     duration = 0,
     stop,
     done = false
+  function hintText() {
+    if (prefs.autoTalk) return ''
+    return tr(!done ? 'reveal' : $('hud').hidden ? 'nextLine' : 'nextExchange')
+  }
   function reveal(value) {
     done = value >= 1
     const gap = (1 - value) * 100 + '%'
@@ -21,7 +25,7 @@ export function subtitles(onNext) {
       : prefs.lang
         ? 'inset(0 0 0 ' + gap + ')'
         : 'inset(0 ' + gap + ' 0 0)'
-    hint.textContent = prefs.autoTalk ? '' : tr(done ? 'nextLine' : 'reveal')
+    hint.textContent = hintText()
   }
   function advance() {
     if (label.hidden || !line) return
@@ -32,7 +36,25 @@ export function subtitles(onNext) {
     stop?.()
     onNext()
   }
-  label.onclick = advance
+  let held,
+    ignoreTap = false
+  label.onpointerdown = (e) => {
+    ignoreTap = false
+    clearTimeout(held)
+    if ($('hud').hidden || !e.isPrimary) return
+    label.setPointerCapture(e.pointerId)
+    held = setTimeout(() => {
+      if (label.hidden || $('hud').hidden) return
+      ignoreTap = true
+      skipExchange()
+    }, 620)
+  }
+  label.onpointerup = label.onpointercancel = label.onlostpointercapture = () => clearTimeout(held)
+  label.oncontextmenu = (e) => e.preventDefault()
+  label.onclick = (e) => {
+    if (!ignoreTap || e.detail === 0) advance()
+  }
+
   window.addEventListener(
     'keydown',
     (e) => {
@@ -46,6 +68,7 @@ export function subtitles(onNext) {
   )
   return {
     clear() {
+      clearTimeout(held)
       stop?.()
       stop = null
       line = ''
@@ -71,7 +94,7 @@ export function subtitles(onNext) {
       }
       label.hidden = false
       if (!done) reveal(duration ? Math.min(1, (clock - since) / duration) : 1)
-      else hint.textContent = prefs.autoTalk ? '' : tr('nextLine')
+      else hint.textContent = hintText()
     },
   }
 }

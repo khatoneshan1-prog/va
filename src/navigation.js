@@ -1,3 +1,4 @@
+import {doorHit} from './doors.js'
 export const H = 3.6
 export const flights = [
   { x: 1.75, l: -1 },
@@ -30,10 +31,18 @@ export class Layout {
   }
   hit(x, z, y, r = 0.235, ai = false, vision = false) {
     if (Math.abs(x) > 14.7 || z > 28 || z < -11) return true
+    for(let d of this.doors){
+      if(Math.round(y/H)!==d.block.l||Math.abs(x-d.x)>d.w+.6||Math.abs(z-d.z)>d.w+.6)continue
+      if(ai&&!d.locked){
+        if(!d.motion&&Math.abs(d.angle)>1.44&&doorHit(d,x,z,r))return d.block
+        continue
+      }
+      if(doorHit(d,x,z,r))return d.block
+    }
     let list = this.buckets.get(Math.round(y / H) * 10000 + (Math.floor(x) + 40) * 100 + Math.floor(z))
     if (!list) return false
     for (let b of list) {
-      if ((b.door && (b.door.open || (ai && !b.door.locked))) || (vision && b.kind === 'low')) continue
+      if (b.door || (vision && b.kind === 'low')) continue
       if (x > b.minX - r && x < b.maxX + r && z > b.minZ - r && z < b.maxZ + r) return b
     }
     return false
@@ -56,7 +65,7 @@ export class Layout {
     return true
   }
   move(p, dx, dz) {
-    let steps = Math.ceil(Math.hypot(dx, dz) / 0.095)
+    let steps = Math.ceil(Math.hypot(dx, dz) / 0.055)
     for (let s = 0; s < steps; s++) {
       for (let k of ['x', 'z']) {
         let n = p[k] + (k === 'x' ? dx : dz) / steps
@@ -88,9 +97,12 @@ export class Layout {
         f = flights.find((k) => k.l === (up ? l : l - 1))
       if (!f) return points
       let end = { x: f.x, z: up ? 3.6 : -3.6, y: l * H }
-      let part = this.flat(start, end, l)
-      if (!part.length) return points
-      points.push(...part, end)
+      // A periodic replan from the lip of the stairs must not send a walker
+      // backwards to the grid point it has just crossed.
+      let aligned=Math.abs(start.x-f.x)<.54&&Math.abs(start.z-end.z)<.83
+      let part = aligned ? [] : this.flat(start, end, l)
+      if (!aligned && !part.length && dist(start,end)>.53) return points
+      if(!aligned)points.push(...part, end)
       l += up ? 1 : -1
       start = { x: f.x, z: -end.z, y: l * H }
       points.push(start)

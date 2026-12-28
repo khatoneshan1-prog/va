@@ -28,8 +28,25 @@ export async function renderWorld(progress) {
   await pause()
   let vehicle = car(scene),
     foe = actor(scene, true),
-    friend = actor(scene)
-  Object.assign(world, { scene, camera, vehicle, foe, friend })
+    friend = actor(scene),echo=actor(scene,true)
+  echo.root.visible=false
+  Object.assign(world, { scene, camera, vehicle, foe, friend,echo })
+  let sky=new T.Mesh(new T.SphereGeometry(76,38,19),new T.ShaderMaterial({
+  uniforms:{cloud:u.sky,lightning:u.lightning},side:T.BackSide,depthWrite:false,
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D cloud; uniform float lightning; varying vec2 v;void main(){gl_FragColor=vec4(texture2D(cloud,v).rgb*(.84+lightning),1.);}'
+  }))
+  sky.rotation.y=Math.PI/2+.52
+  sky.renderOrder=-2;scene.add(sky)
+  let rainGeo=new T.BufferGeometry(),lines=[]
+  for(let i=0;i<1150;i++){
+   let x=rand()*32-16,y=rand()*13,z=rand()*17+9.4
+   lines.push(x,y,z,x+.04,y-.30,z+.012)
+  }
+  rainGeo.setAttribute('position',new T.Float32BufferAttribute(lines,3))
+  let rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({transparent:true,opacity:.175,color:0xaaccef,depthWrite:false}))
+  scene.add(rain)
+  
   clearGeometryCache()
   // The exterior and interior share a scene. Skip enclosed floors and distant street blocks.
   let chunks = world.geo.children.filter((o) => o.isMesh)
@@ -64,15 +81,33 @@ export async function renderWorld(progress) {
     total += Math.min(0.1, dt)
     let aspect = innerWidth / innerHeight
     let eye = camera.position
+    if(prefs.gentle)u.lightning.value=0
+    let outdoors=eye.z>8.3
+    sky.position.copy(eye)
+    sky.visible=outdoors||eye.z>2&&Math.abs(eye.x)<3.47
+    rain.visible=outdoors&&!drive&&prefs.quality>0
+    rain.position.y=-((t*8)%5)
     let street = eye.z > 22,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     for (let m of chunks) {
       let bounds = m.geometry.boundingBox
       let tooHigh = indoor && bounds.min.y > eye.y + 5.25
-      let tooLow = bounds.max.y < Math.min(-0.2, eye.y - 5.3)
+      let tooLow = bounds.max.y < (indoor?eye.y-5.3:Math.min(-.2,eye.y-5.3))
+      let behindFacade=indoor&&bounds.min.z>11.94&&Math.abs(eye.x)>3.4
+      let belowStreet=outdoors&&bounds.max.y<-.23
       let farStreet = bounds.min.z > 28 && (!street || bounds.min.z > eye.z + 63)
       let farVilla = eye.z > 41 && bounds.max.z < 8.5
-      m.visible = !(tooHigh || tooLow || farStreet || farVilla)
+      m.visible = !(tooHigh || tooLow || farStreet || farVilla || belowStreet || behindFacade)
+    }
+    for(let root of [friend.root,foe.root,echo.root]){
+      if(!root.visible&&root!==echo.root)continue
+      // Only show a character in its room or along a visible passage.
+      let q=root.position
+      for(let piece of root.children)piece.visible=drive||Math.abs(q.y+1.5-eye.y)<4.5
+    }
+    for(let [actor,uniform] of [[friend,u.contactA],[foe,u.contactB]]){
+      if(actor.root.visible)uniform.value.copy(actor.root.position)
+      else uniform.value.y=-50
     }
     let ratio =
       Math.min(devicePixelRatio, [768, 1152, 1584][prefs.quality] / Math.max(innerWidth, innerHeight)) *
@@ -100,14 +135,20 @@ export async function renderWorld(progress) {
     beam.quaternion.copy(camera.quaternion)
     beam.updateMatrixWorld()
     u.lightMatrix.value.multiplyMatrices(beam.projectionMatrix, beam.matrixWorldInverse)
-    u.shade.value = lamp && prefs.quality > 0 ? 1 : 0
+    u.shade.value = lamp>.12 && prefs.quality > 0 ? 1 : 0
+    for(let mirror of world.mirrors)mirror.visible=mirror.position.distanceTo(eye)<5.4&&Math.abs(mirror.position.y-eye.y)<2.06
     if (u.shade.value) {
+      sky.visible=rain.visible=false
+      for(let mirror of world.mirrors)mirror.visible=false
       motes.visible = false
       scene.overrideMaterial = depth
       renderer.setRenderTarget(rt)
       renderer.render(scene, beam)
       renderer.setRenderTarget(null)
       scene.overrideMaterial = null
+      sky.visible=outdoors||eye.z>2&&Math.abs(eye.x)<3.47
+      rain.visible=outdoors&&!drive&&prefs.quality>0
+      for(let mirror of world.mirrors)mirror.visible=mirror.position.distanceTo(eye)<5.4&&Math.abs(mirror.position.y-eye.y)<2.06
       motes.visible = !drive
     }
     renderer.render(scene, camera)

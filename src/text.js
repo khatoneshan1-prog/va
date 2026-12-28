@@ -1,4 +1,10 @@
 const lines = `
+padlock|Locked|قفل است
+stepBack|Step clear of the door.|از جلوی در کنار برو.
+needCode|The lock has three numbers.|قفل سه رقمی است.
+unlock|Unlock|باز کردن قفل
+enterCode|Enter code|وارد کردن رمز
+movingDoor|Door in motion|در دارد حرکت می‌کند
 title|Abandoned Villa|ویلای متروکه
 tag|Some promises should never be made.|بعضی قول‌ها را نباید داد.
 new|New Game|بازی جدید
@@ -25,6 +31,7 @@ sensitivity|Look sensitivity|حساسیت چرخش دوربین
 volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
+gentle|Reduce flashing and camera shake|کاهش سوسوی نور و لرزش دوربین
 subtitles|Subtitles|زیرنویس
 bag|Field journal|دفتر یادداشت
 sprint|Sprint|دویدن
@@ -43,7 +50,7 @@ offline|Ready offline|آمادهٔ بازی آفلاین
 nosave|Local storage unavailable. Keep this tab open.|ذخیره‌سازی در دسترس نیست. این صفحه را باز نگه دار.
 loadfail|Could not load the game. Check WebGL 2 and the downloaded files.|بازی بارگذاری نشد. پشتیبانی از وب‌جی‌ال ۲ و فایل‌های دانلودشده را بررسی کن.
 help|Controls|راهنمای بازی
-guide|Move with the left stick. Drag to look. Aim at an object and tap the hand. Tap sprint or crouch to toggle. Record to reveal traces. The bag holds evidence and objectives.|با اهرم سمت چپ حرکت کن. برای نگاه کردن انگشتت را بکش. نشانه را روی شیء بگیر و دکمهٔ دست را بزن. برای دویدن یا نشستن یک بار بزن. با فیلم‌برداری ردها را ببین. سرنخ‌ها و هدفت در کیف هستند.
+guide|Move with the left stick and drag to look. Aim and tap the hand to interact. Tap sprint or crouch to toggle. Film clues with the camera. Review evidence in the journal. If you’re followed, break line of sight before hiding.|با اهرم سمت چپ حرکت کن و با کشیدن انگشت اطراف را ببین. نشانه را روی وسیله بگیر و دکمهٔ دست را بزن. برای دویدن یا نشستن یک بار بزن. از سرنخ‌ها فیلم بگیر و در دفترت مرورشان کن. اگر تعقیبت کردند، قبل از پنهان شدن از دیدشان خارج شو.
 keys|WASD move · Drag or arrows look · E use · Shift sprint · C crouch · F light · R record · I journal · Esc pause|حرکت WASD · نگاه با کشیدن یا جهت‌ها · تعامل E · دویدن Shift · نشستن C · چراغ F · ضبط R · کیف I · توقف Esc
 tip|Left stick to move  ·  Drag to look  ·  Hand to interact|اهرم چپ برای حرکت · کشیدن برای نگاه · دست برای تعامل
 tipPC|WASD to move  ·  Drag to look  ·  E to interact|حرکت WASD · کشیدن برای نگاه · تعامل E
@@ -56,20 +63,20 @@ ch2|II    Something is wrong|۲    یک جای کار می‌لنگد
 ch3|III    Alone|۳    تنها
 ch4|IV    The villa’s secret|۴    راز ویلا
 ch5|V    Midnight|۵    نیمه‌شب
-obj0|Open the iron gate and enter the courtyard.|در آهنی را باز کن و وارد حیاط شو.
-obj1|Open the villa’s front door.|در ورودی ویلا را باز کن.
-obj2|Find a spare fuse in the kitchen drawer, back right.|فیوز یدکی را از کشوی آشپزخانه در انتهای سمت راست بردار.
-obj3|Go down the right stairwell from the back hall. Repair the basement breaker by the rear wall.|از انتهای راهرو و راه‌پلهٔ راست پایین برو. جعبه‌فیوز روی دیوار پشتی زیرزمین را تعمیر کن.
-obj4|Set up at the equipment case in the front lounge or dining room.|کیف تجهیزات را در پذیرایی یا ناهارخوری جلوی ویلا باز کن.
-obj5|Record the portrait behind the main staircase in the back hall.|از عکس پشت راه‌پلهٔ اصلی در انتهای راهرو فیلم بگیر.
-obj6|Meet Arman by the front door.|کنار در ورودی به آرمان برس.
-obj7|Search the master bedroom drawer. Upstairs, front left.|کشوی اتاق‌خواب اصلی در سمت چپِ جلوی طبقهٔ بالا را بگرد.
-obj8|Unlock the attic stairs on the right, upstairs.|قفل راه‌پلهٔ زیرشیروانی در سمت راست طبقهٔ بالا را باز کن.
-obj9|Film the black plate at the back of the attic. Count each group from left to right.|از صفحهٔ سیاه انتهای زیرشیروانی فیلم بگیر. تعداد خط‌های هر دسته را از چپ به راست بشمار.
-obj10|Use the three counts on the basement vault, opposite the breaker.|سه عدد را روی قفل اتاق مخفی زیرزمین، روبه‌روی جعبه‌فیوز، وارد کن.
-obj11|Inspect the projector in the hidden screening room.|دستگاه نمایش را در اتاق مخفی بررسی کن.
-obj12|Thread the reel through your camera at the equipment case.|حلقهٔ فیلم را کنار کیف تجهیزات به دوربین وصل کن.
-obj13|Run through the front door and reach the car beyond the gate!|از در اصلی فرار کن و به ماشین پشت در حیاط برس!
+obj0|Open the iron gate.|درِ آهنی حیاط را باز کن.
+obj1|Go up the path and open the front door.|مسیر سنگی را دنبال کن و درِ ویلا را باز کن.
+obj2|Find a fuse in the kitchen drawer at the back right.|کشوی آشپزخانه را بگرد. آخر راهرو، سمت راست.
+obj3|Take the right stairs down. Fit the fuse on the back wall.|از پله‌های سمت راست پایین برو. جعبه‌فیوز روی دیوار پشتی است.
+obj4|Open the camera case in the lounge or dining room.|کیف دوربین را در پذیرایی یا ناهارخوری باز کن.
+obj5|Film the family portrait behind the main stairs.|از عکس خانوادگی پشت راه‌پلهٔ اصلی فیلم بگیر.
+obj6|Meet Arman at the front door.|دم درِ ورودی پیش آرمان برو.
+obj7|Upstairs, search the drawer in the front left bedroom.|برو طبقهٔ بالا. کشوی اتاق جلویی سمت چپ را بگرد.
+obj8|Unlock the attic stairwell on the right, upstairs.|طبقهٔ بالا، سمت راست، قفل درِ زیرشیروانی را باز کن.
+obj9|Film the black plate at the far end of the attic.|از صفحهٔ سیاه ته زیرشیروانی فیلم بگیر.
+obj10|Enter the three counts opposite the basement fuse box.|سه عدد را روی قفل روبه‌روی جعبه‌فیوز زیرزمین بزن.
+obj11|Check the projector inside the screening room.|دستگاه نمایش داخل اتاق را بررسی کن.
+obj12|Load the reel at your camera case.|حلقهٔ فیلم را کنار کیف دوربین جا بزن.
+obj13|Run out the front door. Get to the car!|از درِ اصلی بزن بیرون. خودت را به ماشین برسان!
 salon|Lounge|پذیرایی
 dining|Dining room|ناهارخوری
 open|Open|باز کردن
@@ -101,41 +108,54 @@ ready|The backup camera is running.|دوربین دوم در حال ضبط اس�
 talk|Talk to Arman|صحبت با آرمان
 portrait|Family portrait|عکس خانوادگی
 recording|Recording|در حال ضبط
-recordhint|Turn on the camera and keep the frame steady.|دوربین را روشن کن و قاب را ثابت نگه دار.
+recordhint|Keep the subject in frame.|قاب دوربین را ثابت نگه دار.
 press|Newspaper clipping|بریدهٔ روزنامه
-pressText|October 1927. Local photographer Davoud Nouri vanished during a private screening. His daughter Mina says he had promised to keep the camera rolling until sunrise. Police found an empty chair and a reel that ran for twenty-four hours.|مهر ۱۳۰۶. داوود نوری، عکاس محلی، حین نمایش خصوصی فیلم ناپدید شد. دخترش مینا می‌گوید پدرش قول داده بود تا طلوع آفتاب فیلم بگیرد. پلیس فقط یک صندلی خالی و یک حلقه فیلم بیست‌وچهارساعته پیدا کرد.
-portraitText|Davoud and Mina, 1927. On the back, in pencil, “Only the two of us were there.” The bandaged woman is moving in the recording.|داوود و مینا، ۱۳۰۶. پشت عکس با مداد نوشته‌اند «فقط ما دو نفر آنجا بودیم.» زنِ باندپیچ در فیلم حرکت می‌کند.
-still|Davoud and Mina, 1927. A faint shape stands between them.|داوود و مینا، ۱۳۰۶. سایه‌ای کم‌رنگ بین آن دو ایستاده است.
+pressText|October 1927. Photographer Davoud Nouri disappeared during a screening in his home. “He promised he’d film until sunrise,” said his daughter Mina. Police found the projector still running. In every frame, an empty chair.|مهر ۱۳۰۶. داوود نوری، عکاس، هنگام نمایش فیلم در خانه‌اش ناپدید شد. مینا، دخترش، گفت «قول داده بود تا صبح فیلم بگیرد.» وقتی پلیس رسید، دستگاه نمایش هنوز روشن بود. در تمام قاب‌ها فقط یک صندلی خالی دیده می‌شد.
+portraitText|Davoud and Mina, 1927. Mina wrote on the back, “There were only two of us.” In the recording a third face turns towards Arman.|داوود و مینا، ۱۳۰۶. مینا پشت عکس نوشته «فقط ما دو نفر بودیم.» توی فیلم، صورت سومی به طرف آرمان می‌چرخد.
+still|Davoud and Mina, 1927. Is that a shadow between them?|داوود و مینا، ۱۳۰۶. آن لکهٔ بینشان سایه است؟
 fuse|Ceramic fuse|فیوز سرامیکی
 key|Attic key|کلید زیرشیروانی
 letter|Mina’s letter|نامهٔ مینا
-letterText|Father called her the Witness. She lives in promises made before a lens. She took his face first. I hid his last film in the basement. Use this key upstairs. Only a recording can see the three groups on the attic plate. Count the marks from left to right to open the screening room. — Mina|پدر اسمش را «شاهد» گذاشته بود. او در قول‌هایی زنده است که جلوی دوربین می‌دهیم. اول صورت پدر را گرفت. آخرین فیلمش را در زیرزمین پنهان کردم. با این کلید به زیرشیروانی برو. سه دسته خط روی صفحه فقط در فیلم دیده می‌شوند. آن‌ها را از چپ به راست بشمار تا اتاق نمایش باز شود. — مینا
+letterText|Father called her the Witness. Make a promise on camera and she’ll hold you to it. I hid his last reel in the basement. This key opens the attic. Film the black glass there. Count each group of scratches from the left to get the screening room code. — Mina|پدر اسمش را گذاشته بود «شاهد». اگر جلوی دوربین قولی بدهی، نمی‌گذارد زیرش بزنی. آخرین فیلم پدر را در زیرزمین پنهان کردم. این کلیدِ زیرشیروانی است. از شیشهٔ سیاه آنجا فیلم بگیر. خط‌های هر دسته را از چپ به راست بشمار تا رمز اتاق نمایش را پیدا کنی. — مینا
 plate|Glass negative|نگاتیو شیشه‌ای
 plateText|Still frame from the attic. Count the scratches in each group, from left to right.|یک قاب از فیلم زیرشیروانی. خط‌های هر دسته را از چپ به راست بشمار.
 reel|The last reel|آخرین حلقهٔ فیلم
-reelText|Mina’s final frame. “She keeps whoever keeps their word. Feed this reel into the camera that witnessed your promise. Look straight into the lens and take it back. When the doors open, run. Don’t wait for the credits.”|آخرین قاب مینا. «هرکه سر قولش بماند، پیش او می‌ماند. این حلقه را به دوربینی وصل کن که شاهد قولت بوده. به لنز نگاه کن و قولت را پس بگیر. وقتی درها باز شدند فرار کن. منتظر تیتراژ نمان.»
+reelText|Mina, in the last frame. “Father kept his word. So she kept him. Run this film through the camera you made your promise to. Look into the lens and take it back. The moment the door opens, run.”|مینا، در آخرین قاب. «پدر سر قولش ماند. شاهد هم او را پیش خودش نگه داشت. این فیلم را با همان دوربینی پخش کن که جلویش قول دادی. توی لنز نگاه کن و قولت را پس بگیر. تا در باز شد، فرار کن.»
 wrong|The latch did not move.|زبانه تکان نخورد.
 dial|Enter three digits|سه رقم وارد کن
 ghost|The Witness|شاهد
-intro0|Me — We’re live. Two streets to go. Tonight I’m spending 24 hours inside the abandoned villa.|من — پخش زنده شروع شد. دو تا خیابون مونده. امشب قراره ۲۴ ساعت توی ویلای متروکه بمونم.
-intro1|Arman — You’re serious? People here won’t even walk past that gate.|آرمان — جدی می‌گی؟ مردم اینجا حتی از جلوی اون در هم رد نمی‌شن.
-intro2|Me — That’s the point. One good scare and this channel takes off.|من — خب برای همینه دیگه. یه ترس درست‌وحسابی و کانالم می‌ترکونه.
-intro3|Arman — I’m driving and filming. I never said I’d stay the night.|آرمان — من فقط رانندگی و فیلم‌برداری می‌کنم. نگفتم شب می‌مونم.
-intro4|Me — You heard me, guys. No leaving until tomorrow night. I promise.|من — شنیدین بچه‌ها؟ تا فردا شب بیرون نمیام. قول می‌دم.
-intro5|Arman — There it is. Who turned that light on?|آرمان — رسیدیم. اون چراغ رو کی روشن کرده؟
-chat0|Arman — Take the gate. I’ve got the gear.|آرمان — تو در رو باز کن. وسایل با من.
-chat1|Arman — If the wiring’s still good, there should be a fuse in the kitchen.|آرمان — اگه سیم‌کشی سالم باشه، باید توی آشپزخونه فیوز پیدا کنیم.
-chat2|Arman — That knocking is coming from upstairs. It’s keeping time with us.|آرمان — صدای ضربه از بالاست. داره با قدم‌های ما جلو میاد.
-chat3|Arman — Look behind the stairs. The camera’s picking up a face.|آرمان — پشت پله‌ها رو نگاه کن. دوربین یه صورت تشخیص داده.
-panic|Arman — She turned her head. I’m getting out. Meet me at the door!|آرمان — سرش رو چرخوند. من می‌رم بیرون. دم در بیا!
-go0|Arman — That thing whispered my name. Please, come with me.|آرمان — اون چیزه اسمم رو زمزمه کرد. خواهش می‌کنم باهام بیا.
-go1|Me — I promised them, Arman. I can’t quit in front of everyone.|من — آرمان، بهشون قول دادم. نمی‌تونم جلوی همه جا بزنم.
-go2|Arman — I’ll be in the car. A promise isn’t worth dying for.|آرمان — توی ماشین منتظرم. یه قول ارزش مردن نداره.
-alone|Me — The door just sealed itself. Someone’s up in the front bedroom.|من — در خودش قفل شد. یکی تو اتاق جلویی طبقهٔ بالاست.
-vow|Me — Forget the views. I’m breaking my promise. I’m leaving now.|من — بازدید به درک. قولم رو پس می‌گیرم. همین الان می‌رم.
-out0|Me — Drive! Don’t look at the house.|من — گاز بده! به خونه نگاه نکن.
-out1|Arman — You stopped recording, right?|آرمان — ضبط رو قطع کردی، مگه نه؟
-out2|Me — I did. Why is the viewer count going up?|من — آره. پس چرا تعداد بیننده‌ها داره می‌ره بالا؟
+intro0|Me — We’re live. One more turn and you’ll see the villa.|من — بچه‌ها، لایو شروع شد. این پیچ رو رد کنیم ویلا رو می‌بینین.
+intro1|Arman — Tell me that bit about twenty-four hours was a joke.|آرمان — بگو اون بیست‌وچهار ساعت رو شوخی کردی.
+intro2|Me — Remember our first stream? Just you, me and your mum watching.|من — اولین لایومون یادته؟ فقط من و تو بودیم و مامانت که نگامون می‌کرد.
+intro3|Arman — She still watches. She made me promise to bring you home.|آرمان — هنوزم می‌بینه. ازم قول گرفته سالم برت گردونم.
+intro4|Me — A full day inside. No stepping out till tomorrow night. I promise.|من — یه شبانه‌روز اون تو می‌مونم. تا فردا شب بیرون نمیام. قول می‌دم.
+intro5|Arman — There. Top window. Did you see that light go out?|آرمان — اونجا رو. پنجرهٔ بالایی. دیدی چراغش خاموش شد؟
+chat0|Arman — Leave the gate open, will you?|آرمان — در رو باز بذار، باشه؟
+gateReply|Me — You can still wait in the car.|من — هنوزم می‌تونی تو ماشین بمونی.
+gateEnd|Arman — And let you film in portrait again? Give it here.|آرمان — که باز عمودی فیلم بگیری؟ بده من.
+chat1|Arman — No power. Check the kitchen for a spare fuse.|آرمان — برق نداریم. ببین تو آشپزخونه فیوز یدکی هست؟
+fuseFound|Me — Got one. Where’s the box?|من — پیدا کردم. جعبه‌فیوز کجاست؟
+fuseReply|Arman — The basement. I’ll come down with you.|آرمان — زیرزمینه. منم باهات میام.
+chat2|Arman — Hold still. Listen to the floor above us.|آرمان — وایسا. گوش کن ببین از بالا چی میاد.
+stepsReply|Me — We stopped walking. It didn’t.|من — ما که وایسادیم. اون هنوز داره راه می‌ره.
+stepsEnd|Arman — Let’s get the second camera up.|آرمان — بیا دوربین دوم رو راه بندازیم.
+chat3|Arman — Face detection just picked up three people.|آرمان — دوربین سه تا صورت تشخیص داده.
+portraitReply|Me — Where?|من — کجا؟
+portraitEnd|Arman — In that photo behind the stairs. Zoom in.|آرمان — توی اون عکس پشت پله‌ها. از نزدیک بگیر.
+panic|Arman — She turned to look at me. Meet me at the door. Now.|آرمان — برگشت نگام کرد. بیا دم در. همین الان.
+go0|Arman — She used my mum’s voice. She said to leave you here.|آرمان — با صدای مامانم گفت بذارم اینجا بمونی.
+go1|Me — Arman, I promised everyone. Just give me a minute.|من — آرمان، به همه قول دادم. فقط یه دقیقه بهم وقت بده.
+go2|Arman — I made a promise too. I’ll keep the engine running.|آرمان — منم قول دادم. ماشین رو روشن نگه می‌دارم.
+alone|Me — Arman? The handle’s gone.|من — آرمان؟ دستگیره نیست.
+aloneReply|Me — That noise again. The bedroom just above me.|من — باز همون صدا. از اتاق خواب بالای سرمه.
+letterReply|Me — Mina hid the key here. She knew someone would come.|من — مینا کلید رو اینجا قایم کرده. می‌دونسته یکی میاد.
+atticWhisper|The Witness — How long did you promise?|شاهد — قول دادی چقدر بمونی؟
+counts|Me — Three groups. Left to right. That’s the lock downstairs.|من — سه دسته خط، از چپ به راست. رمز قفل پایینه.
+lastFilm|Me — She left me a way out. I need our camera.|من — مینا یه راه فرار برام گذاشته. باید برگردم پیش دوربینمون.
+vow|Me — I take it back. I’m going home.|من — قولم رو پس می‌گیرم. دارم می‌رم خونه.
+out0|Me — Drive, Arman. Don’t look back.|من — برو آرمان. پشت سرت رو نگاه نکن.
+out1|Arman — You ended the stream, right?|آرمان — لایو رو قطع کردی، دیگه؟
+out2|Me — Yeah. Why are people still joining?|من — آره. پس چرا هنوز دارن میان توی لایو؟
 out3|The Witness — You promised.|شاهد — قول دادی.
 `
 export const dict = Object.fromEntries(

@@ -1,10 +1,14 @@
+import {setDoor,tickDoor,restoreDoor,reachDoor,doorAim,doorHit} from './doors.js'
+import {gait} from './surfaces.js'
+import {haunting} from './haunting.js'
+let haunt,entering=0,shelter,exitAngle=0,torchLevel=1,subtitleQueue=[],grip={phase:0}
 import { recordStart, sample, keepTape, playback } from './recording.js'
 import { V, pi } from './mesh.js'
-import { dist, floorOf } from './navigation.js'
+import { dist, floorOf,elevation } from './navigation.js'
 import { hunter, position } from './ai.js'
 import { renderWorld } from './render.js'
 import { prefs, read, save, tr, translate, home, dialog, note, page, rain, $, settings } from './ui.js'
-import { audioStart, audioSettings, mix, sound } from './audio.js'
+import { audioStart, audioSettings, mix, sound, footstep } from './audio.js'
 import { controls } from './input.js'
 import { chapter } from './text.js'
 let world,
@@ -30,10 +34,7 @@ let line = '',
   message = '',
   expires = 0,
   elapsed = 0,
-  walking = 0,
-  step = 0,
-  spook = 0,
-  whisper = 0
+  spook = 0
 let loading = false,
   started = false
 const playing = () => mode === 'play'
@@ -53,6 +54,7 @@ function change(next) {
     $('vignette').style.background = ''
   }
   if (playing()) {
+    $('view').style.filter=''
     show('blind', !!hidden)
     updateHUD()
   }
@@ -69,9 +71,23 @@ function say(k, duration = 4.2) {
   line = k
   until = time + duration
 }
+function exchange(...keys){
+  subtitleQueue=keys.slice(1).map(k=>[k,k==='portraitReply'?1.65:3.75])
+  say(keys[0],3.9)
+}
 function subtitle(k) {
   show('sub', !!k && prefs.subtitles)
-  if (k && $('sub').textContent !== tr(k)) $('sub').textContent = tr(k)
+  if(!k||$('sub').dataset.line===tr(k))return
+  const label=$('sub')
+  label.dataset.line=tr(k)
+  const [speaker,words]=tr(k).split(' — ')
+  label.textContent=''
+  if(words){
+    const tag=document.createElement('b')
+    tag.textContent=speaker
+    label.append(tag)
+  }
+  label.append(document.createTextNode(words||speaker))
 }
 function menu() {
   change('menu')
@@ -130,16 +146,26 @@ function inspect(k, back = resume) {
 function checkpoint() {
   state.position = { ...p }
   state.chapter = chapter(state.stage)
+  state.swings=world.layout.doors.map(d=>d.sign)
   state.doors = world.layout.doors.map((d) => !!d.open)
+  const previous=read('game')
+  if(previous&&previous.stage!==state.stage)save('backup',previous)
   if (!save('game', state)) notify('nosave')
 }
 function progress(n) {
+  subtitleQueue=[]
+  until=expires=0
   state.stage = n
+  if(n===3)exchange('fuseFound','fuseReply')
+  if(n===8)exchange('letterReply')
+  if(n===9) { exchange('atticWhisper');sound('hiss',p) }
+  if(n===10)exchange('counts')
+  if(n===12)exchange('lastFilm')
   spook = 0
   capture = 0
   if (n === 5) {
     sound('knock', { x: 0, y: 3.6, z: 5 })
-    say('chat3')
+    exchange('chat3','portraitReply','portraitEnd')
   }
   if (n === 6) {
     world.foe.root.visible = false
@@ -148,10 +174,10 @@ function progress(n) {
   }
   if (n === 7) {
     ai.reset(7)
-    say('alone', 5)
+    exchange('alone','aloneReply')
   }
   if (n === 13) {
-    world.layout.doors.find((d) => d.id === 'gate').open = true
+    setDoor(world.layout.doors.find(d=>d.id==='gate'),true,null,'slam',sound)
     say('vow')
     ai.final()
     sound('ghost', world.foe.root.position)
@@ -159,7 +185,7 @@ function progress(n) {
   for (let d of world.layout.doors) {
     if (d.id === 'entry') {
       d.locked = n >= 7 && n < 13
-      if (n === 7 || n === 13) d.open = n === 13
+      if(n===7||n===13)setDoor(d,n===13,null,'slam',sound)
     }
     if (d.id === 'attic') d.locked = n < 9
     if (d.id === 'vault') d.locked = n < 11
@@ -168,7 +194,7 @@ function progress(n) {
   updateHUD()
 }
 function reset(saved) {
-  if (!saved) save('tape', null)
+  if (!saved) {save('tape', null);save('backup',null);save('game',null)}
   recordStart()
   state = saved || {
     stage: 0,
@@ -182,12 +208,11 @@ function reset(saved) {
   run = duck = film = exhausted = false
   torch = true
   stamina = 1
-  capture = elapsed = walking = step = spook = 0
+  capture = elapsed = spook = 0
   message = line = ''
-  hidden = current = null
-  whisper = 12
+  hidden = current = shelter = null; entering=0;subtitleQueue=[];grip.phase=0;haunt.reset()
   for (let [i, d] of world.layout.doors.entries()) {
-    d.open = state.doors?.[i] ?? d.defaultOpen
+    restoreDoor(d,state.doors?.[i]??d.defaultOpen,state.swings?.[i])
     d.locked = false
   }
   for (let a of world.items)
@@ -202,6 +227,22 @@ function reset(saved) {
   ai.reset(state.stage)
   progress(state.stage)
   world.friend.root.visible = state.stage < 7
+  for(let d of world.layout.doors){
+    if(doorHit(d,p.x,p.z,.235)&&Math.abs(d.y-1.35-p.y)<.65){
+      if(d.open)restoreDoor(d,true,-d.sign)
+      if(doorHit(d,p.x,p.z,.235))restoreDoor(d,false)
+    }
+  }
+  // A legacy save can be inside an area now occupied by an open leaf.
+  // Search for a nearby standing point on the same landing.
+  if(world.layout.hit(p.x,p.z,p.y)){
+    outer: for(let r=.12;r<2;r+=.12)for(let k=0;k<24;k++){
+      let x=p.x+r*Math.sin(k*pi/12),z=p.z+r*Math.cos(k*pi/12)
+      if(!world.layout.hit(x,z,p.y)&&Math.abs(elevation(x,z,p.y)-p.y)<.17){
+        p.x=x;p.z=z;break outer
+      }
+    }
+  }
   updateObjects(0.5)
   if (!saved) notify(matchMedia('(pointer:coarse)').matches ? 'tip' : 'tipPC', 6)
   resume()
@@ -220,6 +261,7 @@ async function start(continuing = false) {
       for (let d of layout.doors) d.defaultOpen = d.open
       layout.add(0, -1.88, 25.61, 2.18, 4.52, 'tall')
       ai = hunter(world)
+      haunt=haunting(world)
     }
     await audio
     $('progress').value = 1
@@ -227,6 +269,8 @@ async function start(continuing = false) {
     else {
       p = { x: 0, y: 0, z: 120, yaw: 0, pitch: 0 }
       world.marks.visible = false
+      haunt.reset()
+      world.friend.startle=0
       world.foe.root.visible = false
       world.friend.root.visible = true
       change('intro')
@@ -264,11 +308,17 @@ function depart() {
 function parting() {
   film = false
   duck = false
+  let f=world.friend
+  position(f,1.21,0,7.47,pi)
+  f.root.rotation.y=Math.atan2(.77-f.root.position.x,6.42-f.root.position.z)
+  f.behavior='afraid'
+  world.echo.root.visible=false
   change('parting')
 }
 function die() {
+  world.echo.root.visible=false;world.inGlass=false
   change('attack')
-  sound('ghost', world.foe.root.position)
+  sound('scream',world.foe.root.position)
 }
 function keypad() {
   change('panel')
@@ -289,8 +339,7 @@ function keypad() {
             }
             if (code === '417') {
               let d = world.items.find((k) => k.id === 'vault')
-              d.open = true
-              sound('door', d)
+              d.locked=false; setDoor(d,true,p,'hand',sound)
               progress(11)
             } else {
               notify('wrong')
@@ -308,16 +357,18 @@ function keypad() {
 function use() {
   if (!playing()) return
   if (hidden) {
-    hidden = null
-    show('blind', false)
+    hidden=null;exitAngle=p.yaw; sound('creep',p)
     return
   }
+  if(shelter)return
   let a = current
   if (!a) return
   if (a.hide) {
     if (film) keepTape()
-    ai.hide(p, duck, torch)
-    hidden = a
+    current=null
+    ai.hide(p,duck,torch)
+    hidden = shelter = a; entering=0; exitAngle=p.yaw
+    sound('creep',a)
     film = run = false
     $('blind').className = a.hide
     p.yaw = a.yaw
@@ -329,7 +380,7 @@ function use() {
     n = state.stage
   if (id === 'friend') {
     if (n === 6 && p.z > 5.3 && floorOf(p) === 0) parting()
-    else say(n === 6 ? 'panic' : 'chat' + (n < 2 ? 0 : n < 4 ? 1 : n === 4 ? 2 : 3))
+    else exchange(n === 6 ? 'panic' : 'chat' + (n < 2 ? 0 : n < 4 ? 1 : n === 4 ? 2 : 3))
     return
   }
   ai.hear(p, 7)
@@ -338,36 +389,30 @@ function use() {
     return
   }
   if (a.leaf) {
+    if(!reachDoor(a,p))return
     if (id === 'entry' && a.locked) {
+      sound('locked',a)
       notify('sealed')
       return
     }
     if (id === 'attic' && n === 8) {
-      a.open = true
+      a.locked=false;setDoor(a,true,p,'hand',sound)
       progress(9)
     } else if (id === 'vault' && n === 10) {
       keypad()
       return
     } else if (a.locked) {
-      notify('locked')
+      sound('locked',a);notify(a.id==='vault'?'needCode':'locked')
       return
     } else {
-      if (
-        a.open &&
-        [p, world.friend.root.position, world.foe.root.position].some(
-          (q) =>
-            Math.abs(a.y - q.y - 1.35) < 0.5 &&
-            Math.abs(q.x - a.x) < (a.a ? 0.4 : a.w / 2 + 0.24) &&
-            Math.abs(q.z - a.z) < (a.a ? a.w / 2 + 0.24 : 0.4),
-        )
-      )
-        return
-      a.open = !a.open
+      if(a.motion&&!a.motion.blocked)return
+      if(a.motion?.blocked){setDoor(a,false,p,'hand',sound);return}
+      if(a.open&&doorHit(a,p.x,p.z,.26,0)){notify('stepBack');return}
+      setDoor(a,!a.open,p,'hand',sound)
     }
-    sound('door', a)
     if (id === 'gate' && n === 0) {
       progress(1)
-      say('chat0')
+      exchange('chat0','gateReply','gateEnd')
     }
     if (id === 'entry' && n === 1) {
       progress(2)
@@ -388,8 +433,8 @@ function use() {
     a.out = !a.out
     if (a.item === 'fuse' && n === 2) {
       if (!state.items.includes('fuse')) state.items.push('fuse')
-      notify('fuse')
       progress(3)
+      notify('fuse')
     } else if (a.item === 'key' && n === 7) {
       state.items.push('key')
       state.notes.push('letter')
@@ -401,7 +446,7 @@ function use() {
       state.items = state.items.filter((k) => k !== 'fuse')
       progress(4)
       sound('static')
-      say('chat2')
+      exchange('chat2','stepsReply','stepsEnd')
     } else notify(n < 3 ? 'needFuse' : 'on')
   } else if (id === 'salon' || id === 'dining') {
     if (n === 4) {
@@ -433,6 +478,7 @@ function use() {
     }
   } else if (id === 'reel' && n >= 11) {
     if (n === 11) {
+      sound('latch',a)
       state.notes.push(id)
       state.items.push(id)
       progress(12)
@@ -446,19 +492,27 @@ function findTarget() {
     pos = camera.position
   let best = null,
     score = 0
-  function check(a) {
-    let v = V(a.x, a.y, a.z).sub(pos),
+  function check(a,target=a) {
+    if(a.leaf&&!reachDoor(a,p))return
+    if(a.block&&a.block.l!==floorOf(p))return
+    if(a.hide&&((p.x-a.x)*Math.sin(a.yaw)-(p.z-a.z)*Math.cos(a.yaw)<.055||Math.abs(p.y-a.block.l*3.6)>.29))return
+    let v = V(target.x, target.y, target.z).sub(pos),
       d = v.length()
     if (d > a.range || d < 0.04) return
     let dot = dir.dot(v.normalize())
-    let factor = dot - d * 0.038
+    let factor = dot - d * 0.038+(a.leaf&&!a.open?.065:0)-(a.leaf&&a.open?.082:0)
     if (dot < (a.leaf ? (d < 0.93 ? 0.22 : 0.74) : a.hide ? 0.8 : 0.83) || factor <= score) return
-    if (!layout.see(p, { x: a.x, y: p.y, z: a.z }, a.block)) return
+    if (!layout.see(p, { x: target.x, y: p.y, z: target.z }, a.block)) return
     best = a
     score = factor
   }
   for (let a of items) {
-    if (a.open && a.leaf && Math.hypot(p.x - a.x, p.z - a.z) < 0.55) continue
+    if(a.leaf){
+      if(a.twin)check(a,doorAim(a,.82,true))
+      check(a,doorAim(a,.82))
+      check(a,doorAim(a,.42))
+      if(a.open&&Math.hypot(p.x-a.x,p.z-a.z)<.55&&!(a.id==='entry'&&state.stage===6))continue
+    }
     if (a.id === 'vault' && state.stage < 10 && p.z > 5) continue
     check(a)
   }
@@ -471,9 +525,15 @@ function findTarget() {
 function prompt() {
   let a = current
   if (hidden) return tr('leave')
+  if(shelter)return ''
   if (!a) return ''
   let { stage: n } = state
   if (a.id === 'friend' || (n === 6 && a.id === 'entry')) return tr('talk')
+  if(a.leaf&&a.id==='attic'&&n===8)return tr('unlock')+' · '+tr('attic')
+  if(a.leaf&&a.id==='vault'&&n===10)return tr('enterCode')
+  if(a.leaf&&a.motion?.blocked)return tr('shut')
+  if(a.leaf&&a.motion)return tr('movingDoor')
+  if(a.leaf&&a.locked)return tr('padlock')+' · '+tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
   if (a.cupboard && a.out) return tr('shut')
   if (a.slide && a.out) return tr('push')
@@ -483,10 +543,12 @@ function prompt() {
 }
 function updateObjects(dt) {
   let { stage: n } = state
+  const bodies=mode==='parting'?[]:[p]
+  for(let m of [world.friend,world.foe])if(m.root.visible)bodies.push(m.root.position)
+  if(n===11)for(let [i,spool] of world.spools.entries())spool.rotation.z+=dt*(i?.7:.89)
   for (let a of world.items) {
     if (a.leaf) {
-      let angle = a.open ? -(a.id === 'gate' ? pi * 0.54 : pi * 0.96) : 0
-      a.leaf.rotation.y += (angle - a.leaf.rotation.y) * Math.min(1, dt * 7)
+      tickDoor(a,dt,bodies)
     }
     if (a.cupboard)
       a.cupboard.rotation.y += ((a.out ? -2.94 : 0) - a.cupboard.rotation.y) * Math.min(1, dt * 6)
@@ -532,7 +594,8 @@ function record(dt) {
   let id = current?.id
   if ((id === 'portrait' && state.stage === 5) || (id === 'plate' && state.stage === 9)) {
     capture += dt
-    $('prompt').textContent = tr('recording') + ' ' + Math.min(100, Math.floor(capture * 64)) + '%'
+    $('rec').textContent = '● '+tr('recording') + ' ' + Math.min(100, Math.floor(capture * 64)) + '%'
+    $('prompt').textContent = ''
     if (capture > 1.56) {
       state.notes.push(id)
       progress(state.stage + 1)
@@ -546,8 +609,11 @@ function play(dt) {
   let { camera, layout, friend, foe } = world,
     n = state.stage
   let [s, f, shift] = input.read(dt)
+  entering=Math.min(1,Math.max(0,entering+dt*(hidden?2.45:-2.95)))
+  if(!entering&&!hidden&&shelter){shelter=null;show('blind',false)}
+  $('blind').style.opacity=entering
   let len = Math.max(1, Math.hypot(f, s)),
-    moving = !hidden && Math.hypot(f, s) > 0.13
+    moving = !shelter && Math.hypot(f, s) > 0.13
   let sprint = (run || shift) && !duck && !exhausted && moving
   if (sprint) {
     stamina -= dt * 0.148
@@ -566,34 +632,43 @@ function play(dt) {
   let cy = Math.cos(p.yaw),
     sy = Math.sin(p.yaw)
   if (speed) {
+    let before={...p}
     layout.move(p, ((sy * f + cy * s) * dt * speed) / len, ((-cy * f + sy * s) * dt * speed) / len)
-    walking += speed * dt
-    step -= dt
-    if (step <= 0) {
-      step = sprint ? 0.275 : duck ? 0.63 : 0.42
-      sound(p.z > 9 || p.y < 0 ? 'stone' : 'step')
+    let traveled=dist(p,before)
+    speed=traveled/Math.max(.001,dt)
+    if(gait(grip,traveled,speed)){
+      footstep(p,'player',speed)
       ai.hear(p, duck ? 1.6 : sprint ? 12 : 4.7)
     }
   }
-  eye += ((hidden?.hide === 'bed' ? 0.25 : duck ? 0.97 : 1.605) - eye) * Math.min(1, dt * 11)
-  camera.position.set(p.x, p.y + eye + Math.sin(walking * 5) * 0.021, p.z)
-  camera.rotation.set(p.pitch, -p.yaw, Math.sin(walking * 2.5) * 0.006, 'YXZ')
-  if (hidden) {
-    camera.position.x = hidden.x + Math.sin(hidden.yaw) * 0.075
-    camera.position.z = hidden.z - Math.cos(hidden.yaw) * 0.075
+  let u=entering*entering*(3-2*entering)
+  eye+=((duck?.97:1.605)-eye)*Math.min(1,dt*11)
+  const bob=Math.cos(grip.phase*2*pi)*Math.min(1,speed*.55)*(prefs.gentle?.25:1)
+  camera.position.set(p.x,p.y+eye+.019*bob,p.z)
+  let yaw=p.yaw
+  if(shelter){
+    let h=shelter
+    let a=h.yaw, edge=h.hide==='wardrobe'?.224:.122
+    let anchor=V(h.x+Math.sin(a)*edge,p.y+(h.hide==='bed'?.234:1.474),h.z-Math.cos(a)*edge)
+    camera.position.lerp(anchor,u)
+    if(hidden)yaw=exitAngle+Math.atan2(Math.sin(p.yaw-exitAngle),Math.cos(p.yaw-exitAngle))*u
   }
+  camera.rotation.set(p.pitch,-yaw,.007*bob+.016*Math.sin(u*pi),'YXZ')
   if (n === 13 && p.z > 23.54) {
     change('ending')
     return
   }
   updateObjects(dt)
+  if(time>=until&&subtitleQueue.length)say(...subtitleQueue.shift())
+  friend.speaking=time<until&&/^(chat.|gateEnd|fuseReply|stepsEnd|portraitEnd|panic)$/.test(line)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
-    let active = film && Math.hypot(p.x + 1.75, p.z + 3) < 4
+    let active = film && floorOf(p)===0 && p.z< -3 && Math.hypot(p.x + 1.75, p.z + 3) < 4
     foe.root.visible = active
     if (active) {
-      position(foe, -1.75, 0, -3.11, pi)
-      foe.animate(time, dt, 0)
+      let turn=Math.min(1, capture/1.26)
+      position(foe, -1.75, -.25, -3.12-.12*turn, pi-.42*(1-turn))
+      foe.animate(time, dt, 0,false,.68,'stalking')
     }
     if (spook === 0 && p.z < 4) {
       spook = 1
@@ -601,29 +676,11 @@ function play(dt) {
     }
   } else if (n >= 7) ai.tick(dt, time, p, duck, torch, !!hidden, n, die)
   if (!playing()) return
-  if (n >= 5) {
-    whisper -= dt
-    if (whisper <= 0) {
-      whisper = 16 + Math.random() * 18
-      sound('hiss', { x: p.x - 2, y: p.y, z: p.z + 2 })
-      let far = layout.doors.find(
-        (d) =>
-          d.id === 'door' &&
-          d.open &&
-          Math.abs(d.y - p.y - 1.35) < 0.4 &&
-          dist(p, d) > 3 &&
-          dist(p, d) < 7 &&
-          dist(friend.root.position, d) > 2 &&
-          dist(foe.root.position, d) > 2,
-      )
-      if (far) {
-        far.open = false
-        sound('door', far)
-      }
-    }
-  }
+  let dread=haunt.tick(dt,time,p,n,film,hidden,speed,ai.state)
+  if(prefs.gentle){dread.lamps=Math.max(.82,dread.lamps);dread.beam=1}
   findTarget()
-  $('prompt').textContent = prompt()
+  let hint=prompt()
+  if($('prompt').textContent!==hint)$('prompt').textContent=hint
   $('notice').textContent = expires > time ? tr(message) : ''
   subtitle(time < until ? line : '')
   record(dt)
@@ -634,25 +691,17 @@ function play(dt) {
     ((foe.root.visible && dist(p, foe.root.position) < 6) || (world.marks.visible && floorOf(p) === 2))
   $('view').style.filter = film
     ? 'saturate(.25) contrast(1.27) brightness(' +
-      (interference ? 1.3 + Math.sin(time * 41) * 0.32 : 1.25) +
+      (interference && !prefs.gentle ? 1.3 + Math.sin(time * 41) * 0.32 : 1.25) +
       ')'
     : ''
   $('vignette').style.background = threat
     ? 'radial-gradient(transparent 46%,rgba(112,8,2,' + (0.34 + 0.1 * Math.sin(time * 9)) + '))'
     : ''
-  let power =
-    n < 4
-      ? 0
-      : n >= 5 && Math.sin(time * 1.58) > 0.84
-        ? Math.sin(time * 31) > 0.06
-          ? 0.6
-          : 0
-        : n >= 7
-          ? 0.26
-          : 0.81
-  world.draw(time, dt, hidden ? 0 : torch ? 1 : film ? 0.61 : 0, film, power, false)
+  let power=(n<4?0:n>=7?.29:.81)*dread.lamps
+  torchLevel+=((hidden?0:torch?1:film?.55:0)-torchLevel)*Math.min(1,dt*16)
+  world.draw(time,dt,torchLevel*dread.beam,film,power,false)
   if (film) sample(dt)
-  mix(dt, mode, p, speed, threat, n > 6)
+  mix(dt,mode,p,speed,threat,n>6,{...dread,hidden:!!hidden})
 }
 function drive(dt, ending) {
   let t = sceneTime,
@@ -674,7 +723,8 @@ function drive(dt, ending) {
   vehicle.wheel.rotation.z = 0.057 * Math.sin(t * 0.917)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.52 * sign, -0.129, z + 0.083 * sign, yaw + pi)
-  friend.animate(t, dt, 0, true)
+  friend.speaking=ending?(t>3.5&&t<7):Math.floor(t/4.5)%2===1
+  friend.animate(t, dt, 0, true,ending?.84:.19,'driving')
   camera.position.set(p.x + 0.49 * sign, 1.48 + Math.sin(t * 8) * 0.005, z + 0.229 * sign)
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
@@ -706,7 +756,7 @@ function drive(dt, ending) {
 }
 function frame(now) {
   requestAnimationFrame(frame)
-  let dt = Math.min(0.09, (now - last) / 1000 || 0.016)
+  let dt = Math.max(.001,Math.min(0.09, (now - last) / 1000 || 0.016))
   last = now
   if (!started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt
@@ -721,21 +771,25 @@ function frame(now) {
   }
   let { camera, friend, foe } = world
   if (mode === 'parting') {
+    friend.speaking=sceneTime<3.4||sceneTime>6.8
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
     if (sceneTime > 10.2) {
       depart()
       return
     }
     if (sceneTime > 5.5) {
-      world.layout.doors.find((d) => d.id === 'entry').open = true
+      setDoor(world.layout.doors.find(d=>d.id==='entry'),true,{x:0,z:7},'hand',sound)
       ai.friend(dt, time, p, 6, true)
     } else friend.animate(time, dt, 0, false, 0.81)
     updateObjects(dt)
     let f = friend.root.position
-    camera.position.set(0, 1.54, 5.08)
-    camera.lookAt(f.x, f.y + 1.53, f.z)
-    world.draw(time, dt, 0.52, false, 0.51, false)
-    mix(dt, mode, p, 0, false, false)
+    let t=sceneTime,cut=Math.max(0,Math.min(1,(t-5.3)/1.8))
+    camera.position.set(.61+Math.sin(.36*t)*.28-.83*cut, 1.579+.014*Math.sin(t*2.7), 6.34+Math.min(t,5)*.055-cut*.54)
+    camera.lookAt(f.x, f.y + 1.52-.29*cut, f.z)
+    $('view').style.filter='brightness('+Math.max(0,Math.min(1,t*3,(10.2-t)*1.5))+')'
+    world.draw(time, dt, 0.29, false, 0.45, false)
+    let eye=camera.position
+    mix(dt,mode,{x:eye.x,y:eye.y-1.5,z:eye.z,yaw:Math.atan2(f.x-eye.x,eye.z-f.z)},0,false,false)
   }
   if (mode === 'attack') {
     if (sceneTime > 1.45) {
@@ -748,12 +802,14 @@ function frame(now) {
     }
     let m = foe.root.position
     foe.root.rotation.y = Math.atan2(p.x - m.x, p.z - m.z)
-    foe.animate(time, dt, 0, false, 1)
-    let face = foe.head.getWorldPosition(V()),
-      d = camera.position.clone().sub(face).normalize()
-    camera.position.copy(face).addScaledVector(d, Math.max(0.32, 1 - sceneTime * 1.5))
+    foe.animate(time,dt,0,false,1,'attacking')
+    let face=foe.head.localToWorld(V(0,.045,.02)), angle=foe.root.rotation.y
+    let d=V(Math.sin(angle),-.09,Math.cos(angle))
+    camera.position.copy(face).addScaledVector(d,.373+.46*Math.exp(-sceneTime*6))
     camera.lookAt(face)
-    camera.rotateZ(Math.sin(time * 47) * 0.06)
+    if(!prefs.gentle)camera.rotateZ(Math.sin(time * 47) * 0.025)
+    $('view').style.filter='brightness('+Math.min(1,(1.45-sceneTime)*3)+')'
+    mix(dt,mode,p,0,true,true)
     world.draw(time, dt, 0.73, false, 0, false)
   }
 }
@@ -788,7 +844,10 @@ let input = controls(
   (a, b) => {
     p.yaw += a
     p.pitch = Math.max(-1.25, Math.min(1.23, p.pitch + b))
-    if (hidden) p.yaw = hidden.yaw + Math.max(-0.99, Math.min(0.99, p.yaw - hidden.yaw))
+    if(hidden){
+      p.yaw = hidden.yaw + Math.max(-0.89, Math.min(0.89, p.yaw - hidden.yaw))
+      p.pitch=Math.max(-.38,Math.min(.46,p.pitch))
+    }
   },
 )
 $('new').onclick = () =>

@@ -13,7 +13,7 @@ let licenses = []
 for (const path of readdirSync('assets', { recursive: true })) {
   let f = 'assets/' + path
   if (f.endsWith('.txt')) licenses.push(text(f))
-  if (/^(atlas|photo|face)\.|\.mp3$/.test(path)) content[f] = data(f)
+  if (/^(atlas|photo|face|props|witness|fabric|sky)\.|\.mp3$/.test(path)) content[f] = data(f)
 }
 const bundle = await build({
   entryPoints: ['src/main.js'],
@@ -61,4 +61,4 @@ let page = text('index.html')
     () =>
       '<template id="licenses">' + licenses.join('\n').replaceAll('<', '&lt;') + '</template></body>',
   )
-writeFileSync(process.argv[2] || '../Abandoned-Villa.html', page)
+writeFileSync(process.argv[2] || '../Abandoned-Villa-6.0.html', page)

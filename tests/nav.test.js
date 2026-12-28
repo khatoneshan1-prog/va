@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
 import { villa } from '../src/world.js'
+import {restoreDoor} from '../src/doors.js'
 import { dist } from '../src/navigation.js'
 const w = villa(new Scene()),
   nav = w.layout
@@ -30,7 +31,7 @@ test('Closed gate, walls, locked door and furniture stop movement', () => {
 test('Interactable route from the gate to both bases, through all floors and back to the car', () => {
   let p = at(0, 0, 24.27)
   for (let d of nav.doors) {
-    d.open = true
+    restoreDoor(d,true)
     d.locked = false
   }
   let route = [
@@ -57,7 +58,7 @@ import { Group } from 'three'
 import { dict, chapter } from '../src/text.js'
 function cast() {
   for (let d of nav.doors) {
-    d.open = true
+    restoreDoor(d,true)
     d.locked = false
   }
   for (let name of ['friend', 'foe']) w[name] = { root: new Group(), animate() {} }

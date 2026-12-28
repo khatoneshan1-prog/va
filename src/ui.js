@@ -25,11 +25,20 @@ const icon = (name) =>
   '" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   shapes[name] +
   '"/></svg>'
+export function validSave(v){
+ if(!v||!Number.isInteger(v.stage)||v.stage<0||v.stage>13||!Array.isArray(v.items)||!Array.isArray(v.notes))return false
+ if(v.stage>=5&&!['dining','salon'].includes(v.base))return false
+ let p=v.position
+ return !!p&&[p.x,p.y,p.z,p.pitch,p.yaw].every(Number.isFinite)&&Math.abs(p.x)<14.71&&p.z>=-11&&p.z<=28&&p.y>=-3.61&&p.y<=7.21
+}
 export function read(k) {
   try {
-    return JSON.parse(localStorage.getItem('villa5.' + k))
+    let v=JSON.parse(localStorage.getItem('villa5.' + k))
+    if(k==='game'&&!validSave(v))return read('backup')
+    if(k==='backup'&&!validSave(v))return null
+    return v
   } catch {
-    return null
+    return k==='game'?read('backup'):null
   }
 }
 export function save(k, v) {
@@ -48,6 +57,7 @@ export const prefs = {
   quality: 1,
   sensitivity: 50,
   subtitles: true,
+  gentle: false,
   mute: false,
   ...read('prefs'),
 }
@@ -119,7 +129,7 @@ export function settings(back, onlyLang, change) {
     return
   }
   let html = ''
-  for (let key of ['quality', 'sensitivity', 'volume', 'music', 'fx', 'language', 'subtitles']) {
+  for (let key of ['quality', 'sensitivity', 'volume', 'music', 'fx', 'language', 'subtitles','gentle']) {
     let select =
       key === 'language' ? ['English', 'فارسی'] : key === 'quality' ? ['low', 'medium', 'high'] : null
     let value = key === 'language' ? prefs.lang : prefs[key]
@@ -141,14 +151,14 @@ export function settings(back, onlyLang, change) {
             )
             .join('') +
           '</select>'
-        : key === 'subtitles'
+        : key === 'subtitles'||key==='gentle'
           ? '<input type="checkbox" ' + (value ? 'checked' : '') + '>'
           : '<input type="range" min="0" max="100" value="' + value + '">') +
       '</label>'
   }
   dialog('settings', html, [['back', back]])
   Array.from($('panel').querySelectorAll('input,select')).forEach((el, i) => {
-    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles'][i]
+    let key = ['quality', 'sensitivity', 'volume', 'music', 'fx', 'lang', 'subtitles','gentle'][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)
       apply()

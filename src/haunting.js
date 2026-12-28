@@ -1,0 +1,135 @@
+import {dist,floorOf} from './navigation.js'
+import {uniforms,pi} from './mesh.js'
+import {sound,footstep} from './audio.js'
+import {setDoor} from './doors.js'
+
+// The apparition is separate from the hunting actor. None of these cues reveal the player's
+// position to the hunter or reposition it during a chase.
+export function haunting(world){
+ const {layout,friend,echo,ornaments}=world
+ let lastStage,remaining,next,still,kind,phase,steps,origin,previous,hiding,stress,mirrored,stared,heard
+ let pending=[]
+ function reset(){
+ lastStage=-1;remaining=still=steps=phase=hiding=stress=stared=0
+ kind=previous='';next=9;mirrored=false;heard=false
+ echo.root.visible=false;world.inGlass=false
+ for(let o of ornaments){o.seen=false;o.mesh.rotation.y=o.initial}
+ pending=[]
+ }
+ reset()
+ function eyeLine(p,q){
+ let dx=q.x-p.x,dz=q.z-p.z
+ return (Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/Math.max(.01,Math.hypot(dx,dz))
+ }
+ function projection(p,behind=false){
+ for(let d of [5.4,4.2,3.2,2.4,1.66])for(let a of [-.24,.19,0]){
+ let yaw=p.yaw+a+(behind?pi:0)
+ let at={x:p.x+d*Math.sin(yaw),z:p.z-d*Math.cos(yaw),y:p.y}
+ if(!layout.hit(at.x,at.z,at.y,.44)&&layout.see(p,at)&&Math.abs(at.z)<8.6&&Math.abs(at.x)<11&&
+ (Math.abs(at.z)>3||Math.abs(at.x)>3.4))return at
+ }
+ }
+ function trigger(id,p){
+ let point=projection(p,id==='steps'||id==='breath')
+ if(id==='door'){
+ let doors=layout.doors.filter(d=>d.id==='door'&&d.block.l===floorOf(p)&&!d.motion&&dist(p,d)>2.7&&dist(p,d)<8)
+ if(doors.length){
+ let d=doors[Math.floor(Math.random()*doors.length)]
+ setDoor(d,!d.open,null,d.open?'slam':'slow',sound)
+ }else id='whisper'
+ }
+ if(id==='shape'||id==='rush'){
+ if(!point)id='silence'
+ else{
+ echo.root.position.set(point.x,point.y,point.z)
+ echo.root.rotation.y=Math.atan2(p.x-point.x,p.z-point.z)
+ echo.root.visible=true
+ sound(id==='shape'?'inhale':'snarl',point)
+ }}
+ if(id==='mirror'){world.inGlass=true;mirrored=true;sound('hiss',p)}
+ if(id==='knock')sound('knock',{x:-2,y:p.y+2.9,z:p.z-1})
+ if(id==='whisper')sound('hiss',{x:p.x+(Math.random()<.5?2.45:-2.45),y:p.y+1.5,z:p.z+1})
+ if(id==='breath')sound('inhale',{x:p.x-.37,y:p.y+1.56,z:p.z+.18})
+ kind=id;phase=0;steps=0;origin=point||{x:p.x-2*Math.sin(p.yaw),y:p.y,z:p.z+2*Math.cos(p.yaw)}
+ remaining=({shape:1.55,silence:3.64,rush:1.82,steps:3.21,mirror:2.6,knock:1.6})[id]||2.45
+ next=remaining+9+Math.random()*17
+ if(friend.root.visible)friend.startle=id==='knock'?.4:.85
+ }
+ function tick(dt,t,p,n,film,hidden,speed,aiState){
+ let chase=aiState==='chasing'||aiState==='attacking'
+ if(n!==lastStage){
+ if(n===4)pending.push('steps')
+ if(n===5)pending.push('door')
+ if(n===7)pending.push('silence')
+ if(n===9)pending.push('shape')
+ if(n===12)pending.push('rush')
+ if(pending.length)next=3.1
+ lastStage=n
+ }
+ still=speed<.15?still+dt:0;hiding=hidden?hiding+dt:0
+ if(!hidden)heard=false
+ let indoors=p.z<8.9
+ if(chase||!indoors||n===13){
+ remaining=0;next=Math.max(next,4)
+ }
+ if(indoors&&!chase&&n>=2&&n<13){
+ next-=dt
+ if(hidden&&!heard&&hiding>3.7){heard=true;next=0}
+ if(!mirrored&&n>3&&floorOf(p)>=0&&floorOf(p)<2&&Math.abs(p.x+7.72)<1.17&&p.z>=-1.96&&p.z<1.38&&Math.cos(p.yaw)>.76)stared+=dt
+ else stared=0
+ if(remaining<=0&&(next<=0||stared>.93)){
+ let possible=n<4?['knock','steps']:['steps','door','whisper','silence','flicker','breath']
+ if(n>=5)possible.push('shape')
+ if(n>=7&&(still>2.7||film))possible.push('rush')
+ if(still>5)possible.push('breath','steps')
+ possible=possible.filter(k=>k!==previous)
+ trigger(stared>.93?'mirror':hidden?'steps':pending.shift()||possible[Math.floor(Math.random()*possible.length)],p)
+ previous=kind
+ }
+ }
+ let hush=false,beam=1,lamps=1
+ if(remaining>0){
+ remaining-=dt;phase+=dt
+ if(kind==='silence'){
+ hush=phase<2.76
+ if(!hush&&!steps++){sound('knock',origin);sound('inhale',p)}
+ }
+ if(kind==='steps'&&steps<4&&phase>steps*.614){
+ let f=steps*.186
+ footstep({x:origin.x*(1-f)+p.x*f,z:origin.z*(1-f)+p.z*f,y:p.y},'foe',2.4);steps++
+ }
+ if(kind==='flicker'||kind==='silence'||kind==='rush'){
+ let k=Math.pow(Math.max(0,Math.sin(phase*14.8+Math.cos(phase*4))),4)
+ lamps=kind==='silence'?.08:1-k
+ beam=kind==='silence'?.65:1-.63*k
+ }
+ if(kind==='shape'||kind==='rush'){
+ let q=echo.root.position
+ echo.animate(t,dt,0,false,.72,kind==='shape'?'observing':'stalking')
+ if(kind==='rush'&&phase>.77){
+ let d=dist(q,p)
+ if(d>.83)layout.move(q,(p.x-q.x)/d*dt*5.15,(p.z-q.z)/d*dt*5.15)
+ if(!steps++){sound('scream',q);lamps=.07}
+ }
+ if(eyeLine(p,q)<.33||!layout.see(p,q)||dist(q,p)<.75)remaining=0
+ }
+ }
+ if(remaining<=0){world.inGlass=false;echo.root.visible=false}
+ if(world.inGlass){
+ echo.root.position.set(-7.72,p.y+.02,-1.47)
+ echo.root.rotation.y=pi;echo.animate(t,dt,0,false,.66,'observing')
+ echo.root.visible=false
+ }
+ if(n>=4)for(let item of ornaments){
+ let q=item.mesh.position
+ if(dist(p,q)>7||Math.abs(q.y-p.y)>3.2)continue
+ if(eyeLine(p,q)>.75&&layout.see(p,{x:q.x,z:q.z,y:p.y}))item.seen=true
+ if(item.seen&&eyeLine(p,q)<-.27&&item.mesh.rotation.y===item.initial){
+ item.mesh.rotation.y+=pi;item.seen=false;sound('click',q)
+ }}
+ stress+=(Math.min(1,(chase?.92:0)+(remaining>0?.66:.03)+n*.016+(hidden?.16:0))-stress)*Math.min(1,dt*2.7)
+ uniforms.lightning.value=indoors?0:Math.pow(Math.max(0,Math.sin(t*.357)),145)*(.48+.26*Math.cos(t*22))
+ return {lamps,beam,hush,stress}
+ }
+ return {reset,tick,trigger,get active(){return remaining>0?kind:null}}
+}

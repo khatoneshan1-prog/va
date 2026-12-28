@@ -550,7 +550,7 @@ function updateObjects(dt) {
   let { stage: n } = state
   const bodies=mode==='parting'?[]:[p]
   for(let m of [world.friend,world.foe])if(m.root.visible)bodies.push(m.root.position)
-  world.clock.hand.rotation.z=n<7?.314:0
+  world.clock.hand.rotation.z=n<7?0:.314
   world.clock.weight.rotation.z=n<7?.255*Math.sin(time*3.14):0
   world.print.visible=n===11
   world.print.scale.y=prefs.gentle?1:.994+.006*Math.sin(time*21)
@@ -738,10 +738,15 @@ function drive(dt, ending) {
   camera.position.set(p.x + 0.49 * sign, 1.48 + Math.sin(t * 8) * 0.005, z + 0.229 * sign)
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
-    : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 6)
+    : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 8)
+  const glance = ending?0:Math.min(1,Math.max(0,(t-18.7)/2.8))
+  const tilt = glance*glance*(3-2*glance)
+  // Look past the headliner at the second floor before Arman points it out.
+  camera.position.y-=.151*tilt
+  camera.position.z-=.31*tilt
   camera.rotation.set(
-    -0.164 + 0.036 * Math.cos(t * 0.591) + (ending ? 0 : 0.325 * Math.min(1,Math.max(0, (t - 17.8) / 4.5))),
-    yaw + left - (ending?0:.18*Math.min(1,Math.max(0,(t-18)/4))),
+    (-0.164 + 0.036 * Math.cos(t * 0.591))*(1-tilt)+tilt*.154,
+    yaw + left*(1-tilt)-tilt*.217,
     0.012 * Math.cos(t * 0.83),
     'YXZ',
   )

@@ -1,0 +1,53 @@
+"""Production game in desktop WebKit with phone screen sizes and touch emulation."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import os
+
+with sync_playwright() as pw:
+    engine = os.environ.get('VILLA_BROWSER', 'webkit')
+    browser = (pw.webkit.launch() if engine == 'webkit' else pw.chromium.launch(
+        executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),
+        args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage']))
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+                            reduced_motion='reduce', locale='fa-IR', service_workers='block')
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: errors.append(m.text[:240]) if m.type == 'error' else None)
+    ev = page.evaluate
+    page.goto('http://127.0.0.1:3178/')
+    assert page.locator('html').get_attribute('lang') == 'fa', errors
+    def visible(ids):
+        failed=ev("""ids=>ids.filter(id=>{
+            const button=document.getElementById(id), b=button.getBoundingClientRect()
+            return !b.width||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight||
+             !button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+        })""",ids)
+        assert not failed, (failed, page.viewport_size)
+    visible(['new','settings','credits','language'])
+    page.tap('#settings')
+    assert page.locator('#panel input[type=checkbox]').last.is_checked()
+    page.tap('#panel button')
+    print(engine, browser.version, 'Persian menu, touch, reduced motion passed')
+    gl=ev("!!document.createElement('canvas').getContext('webgl2')")
+    assert gl, 'WebGL 2 unavailable on runner'
+    page.tap('#new')
+    page.wait_for_selector('#skip, #issue button', timeout=90000)
+    assert page.is_visible('#skip'), (errors, page.locator('#issue').text_content())
+    page.tap('#skip')
+    page.wait_for_selector('#hud')
+    for w,h in [(390,844),(844,390),(667,375),(932,430)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        page.wait_for_timeout(450)
+        visible(['joystick','bag','pause','sprint','lamp','crouch','use','record'])
+        assert page.locator('#task').get_attribute('dir') == 'rtl'
+    page.tap('#record')
+    page.wait_for_selector('#finder')
+    page.wait_for_timeout(1200)
+    page.tap('#record')
+    page.wait_for_function("JSON.parse(localStorage['villa5.tape']).length>0")
+    page.tap('#pause')
+    page.tap('#panel button:first-of-type')
+    page.wait_for_selector('#hud')
+    assert not errors,errors
+    print(engine, 'passed viewport rotation, control placement, start, recording and pause')
+    browser.close()

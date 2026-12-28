@@ -65,7 +65,7 @@ export function relics(w) {
     b(q,0,0,0,.197,.003,.258,white)
     b(q,0,.002,0,.173,.002,.212,[0xdbcdbb,j===2?9:18])
   }
-  // Mina's twin room. A wind-up music box with a brass bird and a folded letter.
+  // Mina's twin room. A wind-up music box with a brass bird and a portrait under the lid.
   const stand=group(geo,7.79,3.6,7.64)
   const block=layout.add(1,7.79,7.64,.98,.69,'low')
   stand.rotation.y=pi

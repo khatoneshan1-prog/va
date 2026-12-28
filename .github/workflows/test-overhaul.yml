@@ -8,11 +8,11 @@ permissions:
   contents: read
 concurrency:
   group: villa-development-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   web:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
         with:

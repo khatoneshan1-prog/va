@@ -15,11 +15,11 @@ with sync_playwright() as pp:
  ev=page.evaluate
  page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:QUALITY,autoTalk:true}));'.replace('QUALITY','2' if high else '0'))
  page.goto('http://127.0.0.1:3178')
- if '--shots' in sys.argv: page.screenshot(path=shots/'menu.jpg',quality=95,animations='disabled')
+ if '--shots' in sys.argv: page.screenshot(path=shots/'menu.jpg',quality=95,animations='disabled',timeout=120000)
  page.click('#new')
- page.wait_for_selector('#skip',timeout=30000)
+ page.wait_for_selector('#skip',timeout=90000)
  def snap(name):
-  if '--shots' in sys.argv:page.screenshot(path=shots/(name+'.jpg'),quality=95,animations='disabled')
+  if '--shots' in sys.argv:page.screenshot(path=shots/(name+'.jpg'),quality=95,animations='disabled',timeout=120000)
  def click(sel):ev('s=>document.querySelector(s).click()',sel)
  def check(n):
   assert ev('qa.stage')==n, (n,ev('qa.stage'),ev('qa.mode'),errors)

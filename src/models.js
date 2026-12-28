@@ -61,7 +61,7 @@ export function upholstery(parent, sofa = false) {
       metal ? -1 : fabric ? 14 : 2,
       metal ? 0.83 : 0.09,
     )
-    parent.add(new T.Mesh(g.toNonIndexed(), mat))
+    parent.add(new T.Mesh(g, mat))
   }
 }
 export function makeBone(parent, x = 0, y = 0, z = 0) {
@@ -94,7 +94,7 @@ export function fingers(p, sign, len) {
     }
     g.computeVertexNormals()
     const pose = group(palm)
-    pose.add(new T.Mesh(g.toNonIndexed(), mat))
+    pose.add(new T.Mesh(g, mat))
     pose.visible = !grip
     return freeze(pose)
   })

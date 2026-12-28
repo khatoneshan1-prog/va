@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 export const V = (...a) => new T.Vector3(...a),
   pi = Math.PI
 export const group = (parent, x = 0, y = 0, z = 0) => {
@@ -273,7 +273,9 @@ function geometry(key, fn, m, repeat) {
   let id = key + '|' + [color, t, g, r, repeat]
   if (cache.has(id)) return cache.get(id)
   let a = fn()
-  if (a.index) a = a.toNonIndexed()
+  // Keep the source topology through batching. RoundedBoxGeometry expands
+  // its corners, so weld only exact matches (UV and normal seams stay split).
+  if (!a.index) a = mergeVertices(a, 1e-6)
   let count = a.attributes.position.count
   let c = new Float32Array(count * 3),
     s = new Float32Array(count * 3),

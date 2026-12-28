@@ -34,6 +34,8 @@ export const library = [
   'wiper',
   'pulse7',
   'projector7',
+  'sliding7',
+  'throat7',
 ]
 let ctx,
   master,
@@ -182,7 +184,11 @@ export function murmur(k, voice) {
   shade.connect(channel)
   let speed = (arman ? 0.79 : 1.04) * rand(0.91, 1.08)
   if (eerie) clip('whisper', shade, 0.57, 6.8, 2.27, 0.83)
-  else if (fear) clip('fear', shade, 0.36, arman ? 1.87 : 0.93, 1.29, speed)
+  else if (fear) {
+    clip('fear', shade, 0.36, arman ? 1.87 : 0.93, 1.29, speed)
+    if (arman && /^go/.test(k)) clip('throat7', shade, 0.14, 4.89, 1.13, 0.91, 0.68)
+  } else if (arman && /^(intro1|chat.|fuseReply|gateEnd)$/.test(k))
+    clip('throat7', shade, 0.22, k === 'intro1' ? 1.04 : 4.19, 1.13, rand(0.91, 1.03))
   else clip('breath', shade, 0.14, rand(0.3, 4), 1.24, speed)
   return () => fade(channel, 0, 0.03)
 }
@@ -301,6 +307,19 @@ export function sound(k, pos) {
   let to = k === 'sweep' ? exterior : spatial(pos),
     r = rand(0.82, 1.13)
   switch (k) {
+    case 'draw':
+      clip('sliding7', to, 0.48, 1.08, 0.93, 1.48)
+      break
+    case 'drawBack':
+      clip('sliding7', to, 0.45, 4.48, 1.13, 1.56)
+      break
+    case 'crawl':
+      clip('timber', to, 0.53, 1.15, 0.88, r)
+      clip('shroud', to, 0.59, 1.53, 0.97, r)
+      break
+    case 'scrape':
+      clip('sliding7', to, 0.48, 2.73, 1.36, 0.71)
+      break
     case 'startProjector':
       clip('projector7', to, 0.75, 0.66, 2.58)
       break

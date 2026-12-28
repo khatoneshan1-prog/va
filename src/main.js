@@ -270,6 +270,7 @@ function reset(saved) {
   stamina = 1
   capture = elapsed = spook = 0
   message = line = ''
+  shelter?.openGap?.(0)
   hidden = current = shelter = null
   entering = 0
   subtitleQueue = []
@@ -432,7 +433,7 @@ function use() {
   if (hidden) {
     hidden = null
     exitAngle = p.yaw
-    sound('creep', p)
+    sound(shelter.openGap ? 'drawBack' : 'crawl', shelter)
     return
   }
   if (shelter) return
@@ -445,7 +446,7 @@ function use() {
     hidden = shelter = a
     entering = 0
     exitAngle = p.yaw
-    sound('creep', a)
+    sound(a.openGap ? 'draw' : 'crawl', a)
     film = run = false
     $('blind').className = a.hide
     p.yaw = a.yaw
@@ -741,8 +742,9 @@ function play(dt) {
   let { camera, layout, friend, foe } = world,
     n = state.stage
   let [s, f, shift] = input.read(dt)
-  entering = Math.min(1, Math.max(0, entering + dt * (hidden ? 2.45 : -2.95)))
+  entering = Math.min(1, Math.max(0, entering + dt * (hidden ? 1.78 : -2.03)))
   if (!entering && !hidden && shelter) {
+    shelter.openGap?.(0)
     shelter = null
     show('blind', false)
   }
@@ -783,14 +785,24 @@ function play(dt) {
   let yaw = p.yaw
   if (shelter) {
     let h = shelter
-    let a = h.yaw,
-      edge = h.hide === 'wardrobe' ? 0.224 : 0.122
-    let anchor = V(
-      h.x + Math.sin(a) * edge,
-      p.y + (h.hide === 'bed' ? 0.234 : 1.474),
-      h.z - Math.cos(a) * edge,
-    )
-    camera.position.lerp(anchor, u)
+    const a = h.yaw,
+      bed = h.hide === 'bed'
+    const smooth = (x) => {
+      x = Math.max(0, Math.min(1, x))
+      return x * x * (3 - 2 * x)
+    }
+    const forward = smooth((entering - 0.48) / 0.36)
+    const align = smooth((entering - 0.08) / 0.4)
+    const depth = bed ? 0.39 : 0.43
+    // Get down to the floor before sliding underneath the bed. Settle
+    // behind the join between both doors before drawing them almost shut.
+    const edge = 0.169 - (0.169 + depth) * forward
+    camera.position.x += (h.x + Math.sin(a) * edge - p.x) * align
+    camera.position.z += (h.z - Math.cos(a) * edge - p.z) * align
+    camera.position.y +=
+      (p.y + (bed ? 0.211 : 1.474) - camera.position.y) * smooth(entering / (bed ? 0.34 : 0.67))
+    const gap = 0.68 * smooth(entering / 0.36) - 0.44 * smooth((entering - 0.74) / 0.26)
+    h.openGap?.(gap)
     if (hidden)
       yaw = exitAngle + Math.atan2(Math.sin(p.yaw - exitAngle), Math.cos(p.yaw - exitAngle)) * u
   }
@@ -826,7 +838,7 @@ function play(dt) {
     dread.lamps = Math.max(0.82, dread.lamps)
     dread.beam = 1
   }
-  findTarget()
+  if (!shelter) findTarget()
   let hint = prompt()
   if ($('prompt').textContent !== hint) $('prompt').textContent = hint
   $('notice').textContent = expires > time ? tr(message) : ''
@@ -847,6 +859,7 @@ function play(dt) {
   $('vignette').style.background = threat
     ? 'radial-gradient(transparent 46%,rgba(112,8,2,' + (0.34 + 0.1 * Math.sin(time * 9)) + '))'
     : ''
+  if (hidden?.openGap && entering === 1) hidden.openGap(0.24 * (dread.aperture ?? 1))
   let power = (n < 4 ? 0 : n >= 7 ? 0.29 : 0.81) * dread.lamps
   torchLevel += ((hidden ? 0 : torch ? 1 : film ? 0.55 : 0) - torchLevel) * Math.min(1, dt * 16)
   world.draw(time, dt, torchLevel * dread.beam, film, power, false)
@@ -1021,8 +1034,10 @@ let input = controls(
     p.yaw += a
     p.pitch = Math.max(-1.25, Math.min(1.23, p.pitch + b))
     if (hidden) {
-      p.yaw = hidden.yaw + Math.max(-0.89, Math.min(0.89, p.yaw - hidden.yaw))
-      p.pitch = Math.max(-0.38, Math.min(0.46, p.pitch))
+      const bed = hidden.hide === 'bed',
+        arc = bed ? 0.89 : 0.32
+      p.yaw = hidden.yaw + Math.max(-arc, Math.min(arc, p.yaw - hidden.yaw))
+      p.pitch = Math.max(bed ? -0.22 : -0.62, Math.min(bed ? 0.29 : 0.61, p.pitch))
     }
   },
 )

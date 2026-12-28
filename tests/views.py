@@ -46,13 +46,21 @@ with sync_playwright() as pw:
     view('door-%02d'%(2+j*3+level*8),[2.74*side,level*3.6+1.6,-.5],[3.4*side,level*3.6+1.39,-.5],.54,.31)
  if 'hiding' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
-  places=ev('w.items.filter(a=>a.hide).map(a=>[a.hide,a.x,a.block.l,a.z,a.yaw])')
-  for j,(kind,x,level,z,a) in enumerate(places):
-   import math
-   edge=.224 if kind=='wardrobe' else .122
-   y=level*3.6+(1.474 if kind=='wardrobe' else .234)
-   sx,sz=math.sin(a),-math.cos(a)
-   view(f'{kind}-{j:02}',[x+sx*edge,y,z+sz*edge],[x+sx,y,z+sz],0,.29)
+  ev('document.getElementById("hud").style.display="";qa.stageSet(4);qa.settle()')
+  places=ev('w.items.filter(a=>a.hide).map(a=>a.hide)')
+  visited=set()
+  for j,kind in enumerate(places):
+   if not ev('j=>qa.hideAt(j)',j):
+    print('blocked side',kind,j,flush=True)
+    continue
+   ev('qa.finishHide()')
+   assert ev('qa.shelter')==kind
+   page.wait_for_timeout(225)
+   snap(f'{kind}-{j:02}')
+   visited.add(ev('j=>{let b=w.items.filter(a=>a.hide)[j].block;return w.items.findIndex(a=>a.block===b)}',j))
+   ev('qa.use();qa.finishHide()')
+   assert not ev('qa.shelter')
+  assert len(visited)==10,visited
  if 'rooms' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   for level in [0,1]:

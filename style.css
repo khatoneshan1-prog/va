@@ -541,12 +541,6 @@ article img {
   top: 1%;
   right: 30%;
 }
-#blind {
-  background: linear-gradient(90deg, #010203 12%, transparent 39% 61%, #010203 88%);
-}
-#blind.bed {
-  background: linear-gradient(#000 24%, transparent 44% 64%, #000 80%);
-}
 :lang(fa) {
   letter-spacing: normal;
 }
@@ -720,30 +714,10 @@ html.compact #hud:not([hidden]) ~ #sub {
   transition: opacity 0.13s ease-out;
 }
 #blind:not(.bed) {
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.79) 0%,
-    #030302 30%,
-    #100c09 36%,
-    #211811 37%,
-    #010101e0 37.5%,
-    transparent 40% 60%,
-    #080504e6 62%,
-    #211811 62.5%,
-    #0d0a08 64%,
-    #010101 72%,
-    #000e 100%
-  );
-}
-#blind:not(.bed):before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(2deg, #2c190e22 1px, transparent 4px 12px);
-  box-shadow: inset 0 0 calc(var(--vh) * 16) #000;
+  background: radial-gradient(ellipse at 50% 49%, transparent 20%, #08030240 62%, #000c);
 }
 #blind.bed {
-  background: linear-gradient(#000 14%, #0c0907 27%, transparent 32% 71%, #090603ee 79%, #000 89%);
+  background: linear-gradient(#000c, transparent 37% 67%, #080504bf);
 }
 #finder {
   z-index: 3;

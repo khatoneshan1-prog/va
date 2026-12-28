@@ -21,6 +21,9 @@ export function haunting(world) {
     exposures,
     recording,
     hiding,
+    hideDelay,
+    visits,
+    refuge,
     stress,
     mirrored,
     stared,
@@ -49,6 +52,8 @@ export function haunting(world) {
     exposures = 0
     recording = false
     next = 9
+    visits = 0
+    refuge = null
     mirrored = false
     heard = false
     echo.root.visible = false
@@ -83,10 +88,36 @@ export function haunting(world) {
           return at
       }
   }
-  function trigger(id, p) {
+  function trigger(id, p, place = null) {
     echo.root.visible = false
     world.inGlass = false
     let point = projection(p, id === 'steps' || id === 'breath' || id === 'silence')
+    if (id === 'visitor') {
+      // Only a second, false presence. Never lure the real hunter to a hiding
+      // place or put a second figure on top of it. A blocked aisle stays empty.
+      point = null
+      if (place?.hide) {
+        for (const d of [1.32, 1.66, 1.03]) {
+          const q = {
+            x: place.x + Math.sin(place.yaw) * d,
+            y: p.y,
+            z: place.z - Math.cos(place.yaw) * d,
+          }
+          if (layout.hit(q.x, q.z, q.y, 0.39) || !layout.see({ ...place, y: p.y }, q, place.block))
+            continue
+          if (world.foe.root.visible && dist(world.foe.root.position, q) < 2.78) continue
+          point = q
+          break
+        }
+      }
+      if (!point) id = 'breath'
+      else {
+        refuge = place
+        echo.root.position.set(point.x, point.y, point.z)
+        echo.root.rotation.y = Math.atan2(place.x - point.x, place.z - point.z)
+        sound('scrape', place)
+      }
+    }
     if (id === 'door') {
       let doors = layout.doors.filter(
         (d) =>
@@ -134,6 +165,7 @@ export function haunting(world) {
     origin = point || { x: p.x - 2 * Math.sin(p.yaw), y: p.y, z: p.z + 2 * Math.cos(p.yaw) }
     remaining =
       {
+        visitor: 5.94,
         negative: 13.2,
         shape: 1.55,
         silence: 3.64,
@@ -155,6 +187,10 @@ export function haunting(world) {
       lastStage = n
     }
     still = speed < 0.15 ? still + dt : 0
+    if (hidden && !hiding) {
+      hideDelay = visits++ === 0 ? 3.7 : 4.65 + Math.random() * 5.28
+      next = Math.max(next, hideDelay)
+    }
     hiding = hidden ? hiding + dt : 0
     if (!hidden) heard = false
     let indoors = p.z < 8.9
@@ -184,14 +220,21 @@ export function haunting(world) {
       }
     } else projector = null
     const portrait = film && n === 5 && world.foe.root.visible
-    if (portrait || (hidden && (echo.root.visible || kind === 'negative'))) remaining = 0
+    if (
+      kind === 'visitor' &&
+      (hidden !== refuge ||
+        (world.foe.root.visible && dist(world.foe.root.position, echo.root.position) < 2.45))
+    )
+      remaining = 0
+    if (portrait || (hidden && kind !== 'visitor' && (echo.root.visible || kind === 'negative')))
+      remaining = 0
     if (chase || !indoors || n === 13) {
       remaining = 0
       next = Math.max(next, 4)
     }
     if (indoors && !chase && !portrait && n >= 2 && n < 13 && !music) {
       next -= dt
-      if (hidden && !heard && hiding > 3.7) {
+      if (hidden && !heard && hiding >= hideDelay) {
         heard = true
         next = 0
       }
@@ -224,19 +267,55 @@ export function haunting(world) {
           stared > 0.93
             ? 'mirror'
             : hidden
-              ? 'steps'
+              ? n >= 7 &&
+                hidden.hide &&
+                !history.includes('visitor') &&
+                (visits > 1 || history.includes('steps'))
+                ? 'visitor'
+                : !history.includes('steps')
+                  ? 'steps'
+                  : previous === 'breath'
+                    ? 'knock'
+                    : 'breath'
               : pending || possible[Math.floor(Math.random() * possible.length)]
         if (chosen === pending) pending = null
-        trigger(chosen, p)
+        trigger(chosen, p, hidden)
         previous = kind
       }
     }
     let hush = false,
       beam = 1,
+      aperture = 1,
       lamps = 1
     if (remaining > 0) {
       remaining -= dt
       phase += dt
+      if (kind === 'visitor') {
+        // The doors drift apart, then the light dies. The visitor is gone
+        // before it comes back. Under a bed only the wet hem passes the gap.
+        const ramp = (a, b) => {
+          const u = Math.max(0, Math.min(1, (phase - a) / (b - a)))
+          return u * u * (3 - 2 * u)
+        }
+        const inSight = phase > 1.17 && phase < 4.96
+        aperture = 1 + 0.64 * ramp(0.28, 2.52) - 1.5 * ramp(4.44, 4.96) + 0.86 * ramp(5.03, 5.93)
+        lamps =
+          1 - 0.993 * (ramp(0.42, 1.1) - ramp(1.31, 2.76) + ramp(4.38, 4.91) - ramp(5.15, 5.94))
+        echo.root.visible = inSight
+        if (inSight) {
+          echo.animate(t, dt, 0, false, 0.12, 'watching')
+          if (echo.head) echo.head.rotation.z = -0.09 - 0.53 * ramp(3.43, 3.55)
+          if (!steps) {
+            steps++
+            footstep(origin, 'foe', 1.6)
+          }
+          if (phase > 3.44 && steps === 1) {
+            steps++
+            sound('inhale', origin)
+          }
+        }
+        hush = phase > 2.42 && phase < 3.36
+      }
       if (kind === 'silence') {
         hush = phase < 2.76
         if (!hush && !steps++) {
@@ -359,7 +438,7 @@ export function haunting(world) {
     uniforms.lightning.value = indoors
       ? 0
       : Math.pow(Math.max(0, Math.sin(t * 0.357)), 145) * (0.48 + 0.26 * Math.cos(t * 22))
-    return { lamps, beam, hush, stress }
+    return { lamps, beam, hush, stress, aperture }
   }
   return {
     reset,

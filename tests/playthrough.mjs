@@ -23,9 +23,21 @@ window.qa={
  },
  use,play,
  get audio(){return audioReport()},
- finishHide(){entering=hidden?1:0;play(.016)},
+ get shelter(){return hidden?.hide},
+ hideAt(index){
+   const h=world.items.filter(a=>a.hide)[index]
+   const y=h.block.l*3.6
+   for(let d=1.26;d>.32;d-=.09){
+     const x=h.x+Math.sin(h.yaw)*d,z=h.z-Math.cos(h.yaw)*d
+     if(world.layout.hit(x,z,y,.238)||!world.layout.see({x,y,z},{x:h.x,y,z:h.z},h.block))continue
+     try{this.aim(h.id,x,y,z)}catch(e){continue}
+     if(current===h){use();return true}
+   }
+   return false
+ },
+ finishHide(){entering=hidden?1:0;torchLevel=hidden?0:1;play(.016)},
  languages(index){prefs.lang=index;translate();play(.016)},
- trigger(name){haunt.trigger(name,p);play(.014)},
+ trigger(name){haunt.trigger(name,p,hidden);play(.014)},
  settle(){for(let i=0;i<60;i++)updateObjects(.035);time+=6.4;until=expires=0;subtitleQueue=[];play(.01)},
  get camera(){return world.camera.position.toArray()},
  get cue(){return haunt.active},

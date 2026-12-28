@@ -122,9 +122,54 @@ export function furnish(world) {
   }
   function wardrobe(x, z, a) {
     let p = place(x, z, 1.9, 0.85, a, false)
-    cabinet(p, 1.9, 2.38, 0.83)
-    for (let j of [-1, 1]) o(p, 0.7 * j, 2.43, 0, 0.075, 0.105, 0.075, gold)
-    action(p, 'wardrobe', 0, 1.34, 0.53, { hide: 'wardrobe', yaw: pi - a })
+    // Two recessed sliding doors. They travel inside the frame, so the floor
+    // footprint stays accurate even when the path in front is very narrow.
+    const inset = group(scene, x, l * 3.6, z)
+    inset.rotation.y = a
+    const leaves = []
+    b(p, 0, 1.18, -0.383, 1.9, 2.32, 0.074, oak)
+    for (const y of [0.09, 2.26, 2.35]) {
+      b(p, 0, y, 0, 1.94, 0.09, 0.865, wood, 0.014)
+      b(p, 0, y - 0.041, 0.42, 1.958, 0.014, 0.028, oak)
+    }
+    for (const sign of [-1, 1]) {
+      b(p, 0.908 * sign, 1.18, 0, 0.084, 2.32, 0.8, oak)
+      o(p, 0.7 * sign, 2.43, 0, 0.075, 0.105, 0.075, gold)
+      const leaf = group(inset, sign * 0.227, 0, 0.33)
+      leaves.push(leaf)
+      for (const fixed of [true, false]) {
+        const face = fixed ? p : leaf
+        const u = fixed ? sign * 0.679 : 0,
+          v = fixed ? 0.4 : 0
+        b(face, u, 1.17, v, 0.454, 2.14, 0.052, wood, 0.008)
+        for (const [center, height] of [
+          [0.622, 0.786],
+          [1.61, 1.014],
+        ]) {
+          b(face, u, center, v + 0.027, 0.363, height, 0.032, oak, 0.016)
+          b(face, u, center, v + 0.043, 0.329, height - 0.047, 0.018, wood, 0.009)
+          b(face, u, center, v - 0.026, 0.36, height, 0.018, oak)
+          for (const d of [-1, 1]) {
+            b(face, u + d * 0.17, center, v - 0.04, 0.022, height, 0.018, wood)
+            b(face, u, center + d * height * 0.485, v - 0.04, 0.36, 0.024, 0.018, wood)
+          }
+        }
+      }
+      for (const y of [0.18, 1.05, 2.168]) b(p, sign * 0.697, y, 0.446, 0.411, 0.016, 0.018, gold)
+      const grip = -sign * 0.19
+      for (const y of [1.046, 1.18]) o(leaf, grip, y, 0.035, 0.025, 0.025, 0.018, gold)
+      c(leaf, grip, 1.113, 0.055, 0.012, 0.14, gold)
+      c(leaf, -sign * 0.205, 1.124, -0.035, 0.007, 2.08, gold)
+      freeze(leaf)
+    }
+    action(p, 'wardrobe', 0, 1.34, 0.478, {
+      hide: 'wardrobe',
+      yaw: pi - a,
+      openGap(width) {
+        for (const [i, leaf] of leaves.entries())
+          leaf.position.x = (i * 2 - 1) * (0.227 + width * 0.5)
+      },
+    })
   }
   function sofa(x, z, a, w = 2.6, m = [0x86867a, 1]) {
     let p = place(x, z, w, 1.03, a)

@@ -279,3 +279,25 @@ test('The negative only moves between exposures and clears on a pursuit', () => 
   tick(true, 'chasing')
   assert.ok(!w.echo.root.visible && !a.active)
 })
+
+test('A visitor at the wardrobe yields to pursuit or leaving and never moves the hunter', () => {
+  reset()
+  const a = haunting(w),
+    hide = w.items.find((o) => o.hide === 'wardrobe' && o.block.l === 1 && o.x < 0)
+  const p = { ...pos(-5.46, 3.6, 7), yaw: hide.yaw },
+    real = w.foe.root.position.clone()
+  const advance = (inside, ai = 'searching') => a.tick(0.04, 1, p, 8, false, inside, 0, ai)
+  advance(hide)
+  a.trigger('visitor', p, hide)
+  for (let i = 0; i < 75; i++) advance(hide)
+  assert.equal(a.active, 'visitor')
+  assert.ok(w.echo.root.visible)
+  assert.ok(!nav.hit(w.echo.root.position.x, w.echo.root.position.z, 3.6, 0.38))
+  assert.ok(advance(hide).aperture > 1.4)
+  assert.deepEqual(w.foe.root.position, real)
+  assert.equal(advance(null).aperture, 1)
+  assert.ok(!w.echo.root.visible && !a.active)
+  a.trigger('visitor', p, hide)
+  advance(hide, 'chasing')
+  assert.ok(!a.active && !w.echo.root.visible)
+})

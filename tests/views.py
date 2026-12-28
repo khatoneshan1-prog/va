@@ -32,6 +32,15 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'cupboard' in sys.argv:
+  def case(name):
+   view('pantry-'+name,[7.61,1.48,-.405],[7.51,1.19,1.52],.66,.54)
+  case('shut')
+  ev('qa.aim("cabinet",7.51,0,.2);qa.use();document.querySelector("#panel button").click();qa.settle()')
+  assert ev("qa.target")=='cabinet'
+  case('slid')
+  ev('qa.use();qa.settle()')
+  assert ev('w.items.find(a=>a.cupboard).cupboard.position.x < -.295')
  if 'fixtures' in sys.argv:
   view('basin',[-7.18,1.49,-1.135],[-7.72,1.24,-2.538],.77,.53)
   view('towels',[-8.28,5.24,-1.254],[-6.55,4.81,1.796],.63,.52)

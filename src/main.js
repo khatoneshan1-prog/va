@@ -286,6 +286,7 @@ function reset(saved) {
   for (let a of world.items)
     if (a.slide || a.cupboard) {
       a.out = false
+      if (a.cupboard) a.movePanel(1)
       if (a.slide) moveDrawer(a, state.stage, 1, [])
     }
   position(world.friend, 1.71, 0, 23, pi)
@@ -526,10 +527,10 @@ function use() {
     }
     return
   }
-  if (!a.slide && a.id !== 'gramophone') sound('click', a)
+  if (!a.slide && !a.cupboard && a.id !== 'gramophone') sound('click', a)
   if (id === 'cabinet') {
     a.out = !a.out
-    sound('door', a)
+    sound(a.out ? 'draw' : 'drawBack', a)
     if (a.out && !state.notes.includes('rule')) {
       state.notes.push('rule')
       checkpoint()
@@ -664,6 +665,12 @@ function findTarget() {
       if (Number.isFinite(t)) check(a, pos.clone().addScaledVector(dir, t))
       continue
     }
+    if (a.cupboard) {
+      if (p.z >= a.z) continue
+      check(a)
+      check(a, { x: a.x - a.cupboard.position.x - 0.232, y: a.y, z: a.z })
+      continue
+    }
     if (a.slide) {
       if ((p.z - a.face) * a.direction < 0.04) continue
       const z = a.z + a.direction * a.slide.position.z
@@ -694,7 +701,7 @@ function prompt() {
   if (a.leaf && a.locked) return tr('padlock') + ' · ' + tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
   if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
-  if (a.cupboard && a.out) return tr('shut')
+  if (a.cupboard && a.out) return tr('shutCabinet')
   if (a.slide && a.out) {
     if (canTake(a, n)) return tr(a.item === 'key' ? 'takeKey' : 'takeFuse')
     if (available(a, n)) return a.stopped ? tr('drawerSpace') : ''
@@ -721,8 +728,7 @@ function updateObjects(dt) {
     if (a.leaf) {
       tickDoor(a, dt, bodies)
     }
-    if (a.cupboard)
-      a.cupboard.rotation.y += ((a.out ? -2.94 : 0) - a.cupboard.rotation.y) * Math.min(1, dt * 6)
+    if (a.cupboard) a.movePanel(dt)
     if (a.slide) moveDrawer(a, n, dt, bodies)
     if (a.rig) a.rig.visible = a.id === state.base
   }

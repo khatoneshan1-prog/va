@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Raycaster, Vector3 } from 'three'
+import { Scene, Raycaster, Vector3, Box3 } from 'three'
 import { villa } from '../src/world.js'
 import { flights, H, run, elevation } from '../src/navigation.js'
 import { panelDistance, restoreDoor, doorAim } from '../src/doors.js'
@@ -109,10 +109,28 @@ test('Hall lights are above head height and bathroom fixtures have physical boun
     assert.ok(w.layout.hit(-5.08, 1.63, y, 0.02))
     assert.ok(w.layout.hit(-7.23, 1.79, y, 0.02))
     for (const x of [-0.59, 0, 0.59]) {
-      const hits = new Raycaster(origin(x, y + 0.11, 5.5), up, 0, 3.44)
-        .intersectObjects(w.geo.children)
+      const hits = new Raycaster(origin(x, y + 0.11, 5.5), up, 0, 3.44).intersectObjects(
+        w.geo.children,
+      )
       assert.ok(hits.some((h) => h.point.y <= y + 2.84))
       assert.ok(hits.every((h) => h.point.y > y + 2.18))
     }
+  }
+})
+test('Every point of the moving pantry door and handle stays within the cabinet footprint', () => {
+  const a = w.items.find((o) => o.cupboard)
+  const box = new Box3()
+  for (const open of [true, false]) {
+    a.out = open
+    for (let i = 0; i < 50; i++) {
+      a.movePanel(1 / 30)
+      box.setFromObject(a.cupboard, true)
+      for (const axis of ['X', 'Z']) {
+        assert.ok(box.min[axis.toLowerCase()] >= a.block['min' + axis])
+        assert.ok(box.max[axis.toLowerCase()] <= a.block['max' + axis])
+      }
+    }
+    assert.equal(box.getCenter(new Vector3()).x < a.x, open)
+    assert.ok(!w.layout.hit(7.51, 0.2, 0))
   }
 })

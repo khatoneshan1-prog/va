@@ -92,6 +92,7 @@ attic|Attic|زیرشیروانی
 vault|Projection room|اتاق نمایش
 locked|The keyhole is shaped like a camera.|سوراخ قفل شبیه دوربین است.
 sealed|There is no handle on this side anymore.|دستگیرهٔ این طرف در ناپدید شده.
+shutCabinet|Close cabinet|بستن کابینت
 cabinet|Open cabinet|باز کردن کابینت
 rule|A loose page|برگ جداشده
 ruleText|Mother kept the wardrobe doors oiled. When the Witness came looking, we put out the lamp and slipped inside. If she saw where we hid, even the strongest lock could not keep her out.|مادر همیشه لولای در کمدها را روغن می‌زد. وقتی شاهد به دنبالمان می‌آمد چراغ را خاموش می‌کردیم و آرام توی کمد می‌رفتیم. اگر می‌دید کجا پنهان شدیم، محکم‌ترین قفل هم مانعش نمی‌شد.

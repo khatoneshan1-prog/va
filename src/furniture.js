@@ -432,22 +432,49 @@ export function furnish(world) {
   base(5.05, 3.12, 'dining')
   cabinet(place(10.73, 5.3, 2.94, 0.76, -pi / 2, false), 2.94, 1.89, 0.76)
   // The shallow pantry cabinet contains the photographer's instructions.
-  p = place(7.51, 1.52, 1.32, 0.68, pi, false)
-  b(p, 0, 1.13, -0.32, 1.32, 2.26, 0.072, oak)
-  for (let i of [-1, 1]) b(p, 0.634 * i, 1.13, 0, 0.061, 2.26, 0.68, wood)
-  for (let y of [0.08, 0.66, 1.1, 1.63, 2.21]) b(p, 0, y, 0, 1.32, 0.064, 0.68, wood)
-  for (let x of [-0.42, -0.19, 0.34]) c(p, x, 0.835, 0.03, 0.067, 0.31, glass, 0.098)
-  book(p, 0.21, 1.16, 0.098, 0.25)
-  b(p, -0.24, 1.155, 0.096, 0.264, 0.018, 0.35, cream)
-  vase(p, 0.117, 1.664, 0)
-  let hinge = group(scene, 8.13, 0, 1.16),
-    door = group(hinge)
-  b(door, -0.631, 1.13, 0, 1.26, 2.19, 0.064, wood, 0.022)
-  b(door, -0.631, 1.13, -0.043, 1.03, 1.91, 0.039, oak)
-  b(door, -0.631, 1.13, -0.07, 0.95, 1.83, 0.019, wood)
-  c(door, -1.107, 1.18, -0.116, 0.022, 0.253, gold)
+  p = place(7.51, 1.441, 1.32, 0.838, pi, false)
+  const body = group(p, 0, 0, -0.079)
+  b(body, 0, 1.13, -0.32, 1.32, 2.26, 0.072, oak)
+  for (const side of [-1, 1]) {
+    b(body, 0.628 * side, 1.13, 0.054, 0.061, 2.26, 0.79, wood)
+    b(body, 0, 1.13 + 1.08 * side, 0.062, 1.32, 0.091, 0.8, wood)
+    b(body, 0, 1.13 + 1.025 * side, 0.404, 1.265, 0.017, 0.105, gold)
+  }
+  for (const y of [0.66, 1.1, 1.63]) b(body, 0, y, 0, 1.26, 0.064, 0.68, wood)
+  for (const x of [-0.42, -0.19, 0.34]) c(body, x, 0.842, 0.03, 0.067, 0.31, glass, 0.098)
+  book(body, 0.21, 1.14, 0.098, 0.25)
+  const page = group(body, -0.289, 1.138, 0.104)
+  page.rotation.y = -0.18
+  b(page, 0, 0, 0, 0.246, 0.012, 0.345, cream)
+  for (let row = 0; row < 9; row++) {
+    const width = 0.179 - (row % 3) * 0.024
+    b(page, -0.092 + width / 2, 0.006, -0.109 + 0.02 * row, width, 0.001, 0.004, oak)
+  }
+  vase(body, -0.261, 1.664, 0)
+  // A bypass door travels over a recessed stationary panel. The full track
+  // and the pull remain inside the pantry footprint, even at arm's length.
+  const cupboard = group(scene, 7.51, 0, 1.52)
+  cupboard.rotation.y = pi
+  const door = group(cupboard, -0.296, 0, 0.426)
+  for (const moving of [false, true]) {
+    const front = moving ? door : group(body, 0.296, 0, 0.359)
+    b(front, 0, 1.13, 0, 0.604, 2.034, 0.032, wood, 0.008)
+    for (const y of [0.647, 1.614]) {
+      b(front, 0, y, 0.019, 0.51, 0.862, 0.018, oak, 0.006)
+      b(front, 0, y, 0.029, 0.448, 0.778, 0.014, wood, 0.005)
+      for (const sign of [-1, 1]) b(front, sign * 0.228, y, 0.034, 0.008, 0.782, 0.009, gold)
+    }
+  }
+  for (const y of [1.105, 1.283]) rod(door, [0.232, y, 0.012], [0.232, y, 0.058], 0.016, gold)
+  c(door, 0.232, 1.194, 0.057, 0.013, 0.216, gold)
   freeze(door)
-  action(p, 'cabinet', 0, 1.33, 0.43, { cupboard: door })
+  action(p, 'cabinet', 0, 1.26, 0.409, {
+    cupboard: door,
+    movePanel(dt) {
+      const end = this.out ? 0.296 : -0.296
+      door.position.x += (end - door.position.x) * Math.min(1, dt * 8)
+    },
+  })
   sillBench()
   shelf(6.08, -2.51, 0, false)
   wardrobe(5.66, 1.48, pi)

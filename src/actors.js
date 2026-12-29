@@ -195,6 +195,8 @@ function witnessHead(head) {
       ]
     })
   }
+  const tails = group(crown)
+  crown.userData.tails = tails
   // Slivers of the missing film trail from the torn edge down one shoulder.
   for (let k = 0; k < 5; k++) {
     const strip = (u, v) => [
@@ -205,15 +207,16 @@ function witnessHead(head) {
         0.094 * Math.sin(pi * v) +
         0.029 * u * Math.sin(11 * v),
     ]
-    patch(crown, 0x191719, 3, 23, strip)
+    patch(tails, 0x191719, 3, 23, strip)
     for (let j = 1; j < 21; j++) {
-      patch(crown, [0x9a8b76, 15], 1, 1, (u, v) => {
+      patch(tails, [0x9a8b76, 15], 1, 1, (u, v) => {
         const q = strip(0.03 + u * 0.14, (j + 0.36 * v) / 22)
         q[2] += 0.004
         return q
       })
     }
   }
+  freeze(tails)
   freeze(maw)
   return freeze(crown)
 }
@@ -455,6 +458,7 @@ export function actor(scene, monster = false) {
     let ease = 1 - Math.exp(-dt * 9),
       panic = behavior === 'panic',
       attack = behavior === 'attacking'
+    const passenger = monster && behavior === 'passenger'
     let running = speed > 3 || panic
     stride += (Math.min(1, speed * 0.62) - stride) * ease
     stress += ((panic ? 1 : fear) - stress) * ease
@@ -499,7 +503,26 @@ export function actor(scene, monster = false) {
         head.rotation.y *= 0.12
         body.rotation.x = 0.114
       }
-      skirt.rotation.x = -body.rotation.x + 0.092 * stride
+      // Fold at the waist over the seat. The face stays on the centre
+      // aisle and turns independently of the veil's tip under the headliner.
+      if (passenger) {
+        const rise = Math.min(1, Math.max(0, (t - 10.63) / 1.44))
+        const listen = rise * rise * (3 - 2 * rise)
+        body.rotation.set(1.015 - 0.121 * listen + 0.009 * breathe, 0.021, -0.041)
+        head.rotation.set(
+          -body.rotation.x + 0.111 - 0.126 * listen,
+          -0.025 + 0.05 * breathe,
+          -0.36 + 0.29 * listen + 0.022 * breathe,
+        )
+        hairpiece.rotation.z = -0.018 * breathe
+        jaw.scale.y = 0.94 + 0.54 * listen + 0.064 * breathe
+      }
+      // Gather the trailing cloth where it meets the seat, keeping the band above the eyes.
+      hairpiece.scale.y = passenger ? 0.63 : 1
+      hairpiece.position.y = passenger ? 0.073 : 0
+      hairpiece.userData.tails.scale.y = passenger ? 0.73 : 1
+      skirt.scale.y = passenger ? 0.49 : 1
+      skirt.rotation.x = (passenger ? -2.05 : 0) - body.rotation.x + 0.092 * stride
       skirt.rotation.y = -body.rotation.y * 0.87
       skirt.rotation.z = gait * 0.074
     }
@@ -518,7 +541,12 @@ export function actor(scene, monster = false) {
         Math.max(0, Math.cos(1.79 * t + 0.34 * Math.cos(2.4 * t))),
         200,
       )
-    } else uniforms.alarm.value = attack ? Math.min(1, lean * 1.87) : lean * 0.5 + jit * 0.28
+    } else
+      uniforms.alarm.value = passenger
+        ? 0.32
+        : attack
+          ? Math.min(1, lean * 1.87)
+          : lean * 0.5 + jit * 0.28
     for (let [a, q, palm, i] of arms) {
       if (!monster) palm.userData.grip(drive)
       let raised = stress * (i === 1 ? 0.71 : 0.37)
@@ -533,6 +561,13 @@ export function actor(scene, monster = false) {
           ? -0.22 - 0.21 * Math.sin(t * 2 + i) - lean * 0.39
           : -0.31 - (running ? 0.82 : 0.13) * stride - raised
       if (monster) {
+        if (passenger) {
+          a.rotation.set(-body.rotation.x - 0.036, 0, -0.08 * i)
+          q.rotation.set(-2.28, 0, -0.11 * i)
+          palm.rotation.set(0.832, 0.063 * i, 0.082 * i)
+          continue
+        }
+        palm.rotation.y = 0
         const broken = i === -1 ? 0.68 : 0.12
         a.rotation.z += i * (broken * 0.36 + lean * 0.27)
         a.rotation.x -= 0.32 * broken + 0.14 * jit
@@ -555,9 +590,18 @@ export function actor(scene, monster = false) {
     }
     for (let [a, q, boot, i] of legs) {
       let swing = Math.max(0, i * Math.cos(phase)) * stride
-      a.rotation.x = drive ? -1.36 : -gait * i * (running ? 0.78 : 0.54) - swing * 0.33
-      q.rotation.x = drive ? 1.44 : 0.057 + swing * (running ? 1.36 : 0.81)
-      boot.rotation.x = drive ? 0 : -(a.rotation.x + q.rotation.x) * (0.96 - 0.45 * swing)
+      a.rotation.z = passenger ? 0.38 * i : 0
+      a.rotation.x = passenger
+        ? -2.7
+        : drive
+          ? -1.85
+          : -gait * i * (running ? 0.78 : 0.54) - swing * 0.33
+      q.rotation.x = passenger ? 2.59 : drive ? 1.04 : 0.057 + swing * (running ? 1.36 : 0.81)
+      boot.rotation.x = passenger
+        ? 0.11
+        : drive
+          ? 0.28
+          : -(a.rotation.x + q.rotation.x) * (0.96 - 0.45 * swing)
     }
     if (camera) {
       camera.visible = !drive

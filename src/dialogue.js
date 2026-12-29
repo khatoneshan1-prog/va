@@ -133,7 +133,11 @@ export function sceneStep(mode, t, dt, allowed, manual) {
   if (!manual || !scenes[mode]) return t + dt
   const [count, length] = scenes[mode]
   const boundary = (allowed + 1) * length
-  if (allowed >= count) return Math.min(t + dt * 6, length * count + 0.01)
+  if (allowed >= count) {
+    // A second tap can finish the text immediately. Let the camera finish turning.
+    const turning = mode === 'ending' && t < (count - 1) * length + 1.6
+    return Math.min(t + dt * (turning ? 1 : 6), length * count + 0.01)
+  }
   if (t < allowed * length) return Math.min(allowed * length, t + dt * 6)
   // Hold before the exit fade so the last subtitle is always readable.
   return Math.min(t + dt, boundary - (allowed === count - 1 ? 0.89 : 0.02))

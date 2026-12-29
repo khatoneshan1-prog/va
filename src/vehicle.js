@@ -466,3 +466,12 @@ export function car(scene) {
   move(0, 0)
   return { root, wheel, wheels, wipers, move, glass }
 }
+
+// The car faces back down the road during the final shot.
+export function backSeat(foe, x, z, t, dt) {
+  foe.root.visible = true
+  foe.root.position.set(x - 0.029, -0.377, z - 1.111)
+  foe.root.rotation.set(0, 0, 0)
+  foe.phase = 0
+  foe.animate(t, dt, 0, false, 0, 'passenger')
+}

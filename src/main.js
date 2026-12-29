@@ -1,3 +1,4 @@
+import { backSeat } from './vehicle.js'
 import { phonograph } from './music-room.js'
 import { moveDrawer, canTake, available } from './drawers.js'
 import { subtitles, sceneStep, scenes } from './dialogue.js'
@@ -891,6 +892,7 @@ function play(dt) {
   camera.rotation.set(p.pitch, -yaw, 0.007 * bob + 0.016 * Math.sin(u * pi), 'YXZ')
   if (n === 13 && p.z > 23.54 && Math.hypot(p.x + 1.88, p.z - 25.61) < 2.85) {
     clearExchange()
+    $('vignette').style.background = ''
     change('ending')
     return
   }
@@ -996,14 +998,18 @@ function drive(dt, ending) {
     0.012 * Math.cos(t * 0.83),
     'YXZ',
   )
-  if (ending && t > 10) {
+  // The third line can be held indefinitely. Turn only once the last line begins.
+  const reveal = (scenes.ending[0] - 1) * scenes.ending[1]
+  if (ending && t >= reveal) {
     if (!foe.root.visible) sound('hiss')
-    position(foe, p.x + 0.032, -0.637, z - 1.039, 0)
-    foe.animate(t, dt, 0)
-    let glimpse = Math.min(1, (t - 10) * 0.9)
+    backSeat(foe, p.x, z, t, dt)
+    const turn = Math.min(1, (t - reveal) * 0.9),
+      glimpse = turn * turn * (3 - 2 * turn)
     camera.position.x += 0.455 * glimpse
-    camera.rotation.y = pi + 0.25 + (pi - 0.25) * glimpse
-    camera.rotation.x = 0.136 * glimpse
+    camera.position.y -= 0.123 * glimpse
+    camera.position.z += 0.232 * glimpse
+    camera.rotation.y += (2 * pi - camera.rotation.y) * glimpse
+    camera.rotation.x += (-0.089 - camera.rotation.x) * glimpse
   } else foe.root.visible = false
   show('finder', !ending || t > 7)
   $('rec').textContent = '● ' + tr('recording')

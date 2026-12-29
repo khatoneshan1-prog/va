@@ -32,6 +32,12 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'ending' in sys.argv:
+  ev('document.getElementById("hud").style.display="";qa.stageSet(13);qa.moveEnd()')
+  assert ev('qa.mode')=='ending'
+  for t in (9.17,10.36,10.71,11.13,11.37,11.64,12.31,13.07):
+   ev('t=>qa.simulate(t)',t)
+   snap('turn-%d'%round(100*t))
  if 'darkroom' in sys.argv:
   ev('qa.stageSet(7);qa.settle();qa.aim("develop",7,3.6,.184)')
   view('1-east-1',[4.11,5.16,.23],[8.15,4.92,-.79],.65,.53)

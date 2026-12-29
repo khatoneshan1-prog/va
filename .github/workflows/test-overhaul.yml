@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [story, walk, escape, dialogue, offline, standalone, touch]
+        suite: [story, walk, escape, dialogue, conversations, offline, standalone, touch]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -74,6 +74,7 @@ jobs:
             walk) python3 -u tests/walk.py ;;
             escape) python3 -u tests/escape.py ;;
             dialogue) python3 -u tests/dialogue.py ;;
+            conversations) python3 -u tests/conversations.py ;;
             offline) python3 -u tests/offline.py http://127.0.0.1:3178/ --shots ;;
             standalone) python3 -u tests/standalone.py ;;
             touch) VILLA_BROWSER=chromium python3 -u tests/webkit.py ;;

@@ -1,3 +1,4 @@
+import { darkroom } from './darkroom.js'
 import { receiver } from './receiver.js'
 import { washstand, faucet, linens, kitchen } from './fixtures.js'
 import { gramophone } from './music-room.js'
@@ -587,6 +588,9 @@ export function furnish(world) {
   wardrobe(9.3, 2.62, 0)
   sillBench()
   wardrobe(6.2, -2.38, 0)
+  p = place(7.59, 1.36, 3.04, 0.99, pi, false)
+  table(p, 3.04, 0.99, 0.835)
+  darkroom(world, p)
   sofa(10.5, -5.31, -pi / 2)
   rug(7, -6, 3, 4)
   shelf(5.036, -8.43, 0)

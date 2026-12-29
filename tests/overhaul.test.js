@@ -392,3 +392,53 @@ test('The cut television lead shows the exit once. A recording brings the answer
   assert.ok(a.tune(7, 'observing'))
   assert.ok(tick(4.8).answer)
 })
+test('The darkroom needs darkness and proximity, yields to pursuit and restores the wardrobe', () => {
+  reset()
+  const a = haunting(w),
+    t = w.tray
+  const p = pos(7, 3.6, 0.184)
+  const press = w.items.find((o) => o.hide === 'wardrobe' && o.x === 6.2)
+  const old = press.openGap
+  let gap = 0
+  press.openGap = (v) => {
+    gap = v
+    old(v)
+  }
+  const tick = (dt, torch = false, state = 'observing', hide = null) =>
+    a.tick(dt, 0, p, 7, false, hide, 0, state, false, torch)
+  try {
+    assert.equal(w.layout.hit(7, 1.3, 3.6), t.item.block)
+    assert.ok(!w.layout.hit(p.x, p.z, p.y))
+    assert.ok(!w.layout.hit(6.2, -1.02, 3.6))
+    assert.ok(w.layout.see(p, { x: 6.2, y: 3.6, z: -1.9 }, press.block))
+    assert.ok(t.start())
+    assert.ok(!t.start())
+    tick(3.6, true)
+    assert.equal(t.amount, 0)
+    tick(1.6)
+    assert.equal(t.amount, 0.5)
+    tick(0.01, false, 'chasing')
+    assert.ok(!t.active && !t.complete && !t.amount)
+    assert.ok(t.start())
+    p.z = 3.1
+    tick(0.09)
+    assert.ok(!t.active)
+    p.z = 0.184
+    assert.ok(t.start())
+    assert.ok(tick(3.21).printed)
+    assert.ok(!tick(1.8).printed)
+    assert.ok(gap > 0.35 && gap < 0.42)
+    tick(0.01, false, 'observing', press)
+    assert.equal(gap, 0)
+    assert.ok(t.complete && !t.active && !t.start())
+    a.reset()
+    assert.ok(!t.complete && t.start())
+    assert.ok(tick(3.33).printed)
+    tick(1.94)
+    tick(0.02, false, 'attacking')
+    assert.ok(!t.active && !gap)
+  } finally {
+    press.openGap = old
+    a.reset()
+  }
+})

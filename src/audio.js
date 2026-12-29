@@ -39,6 +39,7 @@ export const library = [
   'bureau7',
   'filmtear7',
   'shellac7',
+  'tray7',
 ]
 let ctx,
   master,
@@ -178,7 +179,7 @@ export function audioLayout(layout) {
 export function murmur(k, voice) {
   if (!ctx) return
   const fear =
-    /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|chairReply|musicSecond|paperPromise/.test(
+    /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|pressReply|chairReply|musicSecond|paperPromise/.test(
       k,
     )
   const eerie = voice === 'The Witness' || voice === 'شاهد'
@@ -341,6 +342,14 @@ export function sound(k, pos) {
   let to = k === 'sweep' ? exterior : spatial(pos),
     r = rand(0.82, 1.13)
   switch (k) {
+    case 'expose':
+      clip('tray7', to, 0.71, 0.22, 0.59, 0.9)
+      clip('tray7', to, 1.69, 0.99, 2.83, 0.91, 0.38)
+      break
+    case 'shutter':
+      clip('tray7', to, 1.15, 5.28, 0.97, 0.92)
+      clip('sliding7', to, 0.39, 1.08, 1.16, 0.71, 0.28)
+      break
     case 'pullDrawer':
       clip('bureau7', to, 0.37, 0.18, 0.958, 1.39 * r)
       break

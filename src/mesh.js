@@ -38,6 +38,8 @@ export const uniforms = {
   atlas: { value: null },
   face: { value: null },
   photo: { value: null },
+  press: { value: null },
+  proof: { value: null },
   chair: { value: null },
   occupied: { value: null },
   departure: { value: null },
@@ -182,7 +184,8 @@ export const mat = new T.ShaderMaterial({
  if(outside)light+=vec3(.155,.239,.36)*max(0.,dot(n,moon));
  else if(P.y>=0.&&P.y<7.2)light+=vec3(.046,.108,.205)*rim*ao;
  vec3 bulb=vec3(abs(P.x)<3.4?0.:sign(P.x)*7.4,floorY+2.55,P.z>2.?5.5:(P.z< -3.?-6.:-.5));
- float watts=power;
+ bool inLab=P.y>3.59 && P.y<7.16 && P.x>3.49 && P.z<1.91 && P.z> -2.91;
+ float watts=inLab?power*.13:power;
  if(!outside){
    if(abs(P.x)<3.4&&P.z<=2.&&P.z>=-3.)watts*=.14;
    if(P.y<0.&&abs(P.x)>3.4)watts*=.17;
@@ -209,6 +212,10 @@ export const mat = new T.ShaderMaterial({
  vec3 l=normalize(delta+vec3(.0001));
  vec3 warm=vec3(1.,.564,.256)*watts*5.18/(1.+dot(delta,delta)*.64);
  light+=warm*(.134+.91*max(0.,dot(n,l)))*(.42+.58*ao);
+ if(inLab){
+   vec3 safe=P-vec3(6.98,5.51,1.61);
+   light+=vec3(1.81,.043,.012)*min(1.,power*5.)/(1.+dot(safe,safe)*2.65);
+ }
  vec3 q=L.xyz/max(.0001,L.w)*.5+.5;
  float r=length(q.xy-.5);
  float cone=(1.-smoothstep(.15,.49,r))*(.7+.3*(1.-smoothstep(.05,.18,r)))*step(.0,L.w);
@@ -282,6 +289,8 @@ export async function textures(progress) {
     'props',
     'sky',
     'relief',
+    'press',
+    'proof',
     'chair',
     'occupied',
     'departure',

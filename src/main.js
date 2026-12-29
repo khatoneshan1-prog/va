@@ -201,6 +201,7 @@ function progress(n) {
   expires = 0
   state.stage = n
   world.handle.visible = n < 7 || n === 13
+  world.tray.sheet.visible = n >= 7
   if (n === 3) exchange('fuseFound', 'fuseReply')
   if (n === 8) exchange('letterReply')
   if (n === 9) {
@@ -475,6 +476,21 @@ function use() {
     else exchange(n < 2 ? 'chat0' : 'chat1')
     return
   }
+  if (id === 'develop') {
+    if (world.tray.complete) {
+      say('pressStill')
+    } else if (n === 13) {
+      notify('unsafe')
+    } else if (n < 7) {
+      say('noPaper')
+    } else if (ai.state === 'chasing' || ai.state === 'attacking') {
+      notify('unsafe')
+    } else if (world.tray.start()) {
+      sound('expose', a)
+      ai.hear(p, 3.8)
+    }
+    return
+  }
   if (id === 'gramophone') {
     if (world.recordPlayer.start() && n >= 7 && !state.heardRecord) {
       state.heardRecord = true
@@ -718,6 +734,10 @@ function prompt() {
   if (a.leaf && a.motion) return tr('movingDoor')
   if (a.leaf && a.locked) return tr('padlock') + ' · ' + tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
+  if (a.id === 'develop') {
+    if (world.tray.active) return world.tray.complete || !torch ? '' : tr('dimLamp')
+    if (world.tray.complete || n < 7 || n === 13) return tr('lookTray')
+  }
   if (a.id === 'tv' && world.receiver.active) return tr('tvOff')
   if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
   if (a.cupboard && a.out) return tr('shutCabinet')
@@ -894,7 +914,8 @@ function play(dt) {
     }
   } else if (n >= 7) ai.tick(dt, time, p, duck, torch, !!hidden, n, die)
   if (!playing()) return
-  let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle)
+  let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle, torch)
+  if (dread.printed) say('pressReply')
   if (dread.answer) say('tvAnswer')
   const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
   if (world.projector.update(dt, time, p, n, prefs.gentle, busy, film)) {

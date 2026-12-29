@@ -56,6 +56,7 @@ export function haunting(world) {
   function reset() {
     world.projector.reset()
     receiver.reset()
+    world.tray.reset()
     lastStage = -1
     remaining = still = steps = phase = hiding = stress = stared = 0
     kind = previous = ''
@@ -189,7 +190,7 @@ export function haunting(world) {
     next = remaining + respite + Math.random() * 16
     if (friend.root.visible) friend.startle = id === 'knock' ? 0.4 : 0.85
   }
-  function tick(dt, t, p, n, film, hidden, speed, aiState, gentle = false) {
+  function tick(dt, t, p, n, film, hidden, speed, aiState, gentle = false, torch = true) {
     let chase = aiState === 'chasing' || aiState === 'attacking'
     if (n !== lastStage) {
       pending = { 4: 'steps', 5: 'door', 7: 'silence', 9: 'shape', 12: 'rush' }[n]
@@ -206,6 +207,26 @@ export function haunting(world) {
     if (!hidden) heard = false
     let indoors = p.z < 8.9
     let answer = false
+    let printed = false
+    if (world.tray.active) {
+      const stop =
+        chase ||
+        n < 7 ||
+        n === 13 ||
+        hidden ||
+        floorOf(p) !== 1 ||
+        p.z >= 1.9 ||
+        dist(p, { ...world.tray.item, y: p.y }) > 2.42
+      const origin = world.tray.tick(dt, !torch, stop)
+      if (world.tray.active) {
+        next = Math.max(next, 8)
+        remaining = music = 0
+        if (origin) {
+          sound('shutter', origin)
+          printed = true
+        }
+      }
+    }
     if (receiver.active) {
       const abort =
         chase || n === 13 || hidden || floorOf(p) !== 0 || p.x > -3.4 || p.z < 2 || p.z > 8.9
@@ -463,7 +484,7 @@ export function haunting(world) {
     uniforms.lightning.value = indoors
       ? 0
       : Math.pow(Math.max(0, Math.sin(t * 0.357)), 145) * (0.48 + 0.26 * Math.cos(t * 22))
-    return { lamps, beam, hush, stress, aperture, answer }
+    return { lamps, beam, hush, stress, aperture, answer, printed }
   }
   return {
     reset,

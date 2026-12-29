@@ -198,6 +198,7 @@ export function villa(scene) {
         if (l === -1 && Z > 0) continue
         if (X === 0 && Z === -0.5) continue
         if ((l === 0 || l === 1) && X === 0 && Z === 5.5) continue // Chandelier in the stair hall.
+        if (l === 1 && X > 0 && Z === -0.5) continue // Safelight in the print room.
         lamp(geo, X, l * H + 2.61, Z)
         o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
       }

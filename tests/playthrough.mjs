@@ -51,7 +51,7 @@ window.qa={
  advanceCue(seconds){
    for(let i=0;i<Math.round(seconds*40);i++){
      time+=.025
-     haunt.tick(.025,time,p,state.stage,film,hidden,0,ai.state)
+     haunt.tick(.025,time,p,state.stage,film,hidden,0,ai.state,prefs.gentle,torch)
    }
    play(.016)
  },

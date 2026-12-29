@@ -105,6 +105,13 @@ wardrobe|Hide in wardrobe|پنهان شدن داخل کمد
 bed|Hide under bed|پنهان شدن زیر تخت
 leave|Leave hiding place|بیرون آمدن
 tv|Switch on television|روشن کردن تلویزیون
+develop|Develop the photograph|ظاهر کردن عکس
+dimLamp|Turn off the flashlight|چراغ‌قوه را خاموش کن
+unsafe|Lose her first.|اول گمش کن.
+lookTray|Examine the tray|بررسی سینی
+noPaper|Me — Nothing in the developer. Just my reflection.|من — توی محلول ظهور چیزی نیست. فقط بازتاب خودمه.
+pressReply|Me — That shutter was behind me.|من — صدای شاتر از پشت سرم اومد.
+pressStill|Me — That’s the wardrobe behind me.|من — این همون کمدیه که پشت سرمه.
 gramophone|Play the record|پخش صفحه
 spinning|Record playing|در حال پخش صفحه
 musicFirst|Me — That tune carries right down the stairs.|من — صدای این آهنگ تا پایین پله‌ها می‌ره.

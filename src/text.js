@@ -112,7 +112,10 @@ musicSecond|Me — Let her follow the music. I need to move.|من — بذار �
 bird|Wind the music box|کوک کردن جعبهٔ موسیقی
 birdSong|Me — I know this tune. Mum used to hum it.|من — این آهنگ رو بلدم. مامانم همیشه زمزمه‌اش می‌کرد.
 birdReply|The Witness — You missed a note.|شاهد — یه نُت رو جا انداختی.
-static|The cable’s cut. Why is it still warm?|سیم قطع شده. پس چرا هنوز گرمه؟
+tvOff|Switch off television|خاموش کردن تلویزیون
+static|Me — That’s our hallway. The cord’s been cut.|من — این که راهروی خودمونه. سیمش رو بریدن.
+tvDoor|Me — That’s Arman leaving. Who filmed this?|من — این آرمانه که داره می‌ره. کی ازش فیلم گرفته؟
+tvAnswer|The Witness — He left you here.|شاهد — اینجا تنهات گذاشت.
 breaker|Repair breaker|تعمیر جعبه‌فیوز
 on|The circuit is live.|برق وصل است.
 setup|Set up camera|آماده کردن دوربین

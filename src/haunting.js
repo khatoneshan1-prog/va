@@ -29,6 +29,15 @@ export function haunting(world) {
     stared,
     heard
   let pending, music, note, projector
+  const receiver = world.receiver
+  const television = world.items.find((a) => a.id === 'tv')
+  function tune(stage, state) {
+    if (state === 'chasing' || state === 'attacking' || !receiver.play(stage)) return false
+    music = remaining = 0
+    echo.root.visible = world.inGlass = false
+    next = Math.max(next, 13)
+    return true
+  }
   function wind() {
     if (music > 0) return false
     music = 6.9
@@ -46,6 +55,7 @@ export function haunting(world) {
   }
   function reset() {
     world.projector.reset()
+    receiver.reset()
     lastStage = -1
     remaining = still = steps = phase = hiding = stress = stared = 0
     kind = previous = ''
@@ -179,7 +189,7 @@ export function haunting(world) {
     next = remaining + respite + Math.random() * 16
     if (friend.root.visible) friend.startle = id === 'knock' ? 0.4 : 0.85
   }
-  function tick(dt, t, p, n, film, hidden, speed, aiState) {
+  function tick(dt, t, p, n, film, hidden, speed, aiState, gentle = false) {
     let chase = aiState === 'chasing' || aiState === 'attacking'
     if (n !== lastStage) {
       pending = { 4: 'steps', 5: 'door', 7: 'silence', 9: 'shape', 12: 'rush' }[n]
@@ -195,6 +205,19 @@ export function haunting(world) {
     hiding = hidden ? hiding + dt : 0
     if (!hidden) heard = false
     let indoors = p.z < 8.9
+    let answer = false
+    if (receiver.active) {
+      const abort =
+        chase || n === 13 || hidden || floorOf(p) !== 0 || p.x > -3.4 || p.z < 2 || p.z > 8.9
+      const watching =
+        eyeLine(p, television) > 0.89 && Math.abs(p.pitch || 0) < 0.78 && p.z > television.z
+      const cue = receiver.tick(dt, watching, film, abort, gentle)
+      if (cue === 'reveal') {
+        sound('filmBreak', television)
+        answer = true
+      }
+      if (cue === 'off') sound('click', television)
+    }
     // Keep the music box in the bedroom. Its answer follows the player.
     if (chase || n === 13) music = 0
     if (music > 0) {
@@ -234,7 +257,7 @@ export function haunting(world) {
       remaining = 0
       next = Math.max(next, 4)
     }
-    if (indoors && !chase && !portrait && n >= 2 && n < 13 && !music) {
+    if (indoors && !chase && !portrait && n >= 2 && n < 13 && !music && !receiver.active) {
       next -= dt
       if (hidden && !heard && hiding >= hideDelay) {
         heard = true
@@ -440,12 +463,13 @@ export function haunting(world) {
     uniforms.lightning.value = indoors
       ? 0
       : Math.pow(Math.max(0, Math.sin(t * 0.357)), 145) * (0.48 + 0.26 * Math.cos(t * 22))
-    return { lamps, beam, hush, stress, aperture }
+    return { lamps, beam, hush, stress, aperture, answer }
   }
   return {
     reset,
     tick,
     trigger,
+    tune,
     wind,
     get musicNote() {
       return note

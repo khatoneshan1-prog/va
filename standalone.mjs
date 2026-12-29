@@ -13,7 +13,11 @@ let licenses = []
 for (const path of readdirSync('assets', { recursive: true })) {
   let f = 'assets/' + path
   if (f.endsWith('.txt')) licenses.push(text(f))
-  if (/^(atlas|photo|face|props|witness|fabric|sky|relief|chair|occupied)\.|\.mp3$/.test(path))
+  if (
+    /^(atlas|photo|face|props|witness|fabric|sky|relief|chair|occupied|departure|vacant|return)\.|\.mp3$/.test(
+      path,
+    )
+  )
     content[f] = data(f)
 }
 const bundle = await build({

@@ -32,6 +32,21 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'signal' in sys.argv:
+  ev('qa.stageSet(7);qa.aim("tv",-4.75,0,4.89);qa.use();qa.advanceCue(1)')
+  assert ev('w.receiver.active')
+  def television(name):
+   view('tv-'+name,[-4.92,1.467,4.55],[-4.693,1.226,3.54],.41,.2)
+  television('departure')
+  ev('qa.advanceCue(1.7)')
+  assert not ev('w.receiver.changed')
+  television('empty')
+  ev('document.getElementById("record").click();qa.play(.027)')
+  assert ev('w.receiver.changed')
+  television('return')
+  ev('document.getElementById("record").click();qa.advanceCue(4.3)')
+  assert not ev('w.receiver.active')
+  television('off')
  if 'cupboard' in sys.argv:
   def case(name):
    view('pantry-'+name,[7.61,1.48,-.405],[7.51,1.19,1.52],.66,.54)

@@ -57,7 +57,7 @@ let line = '',
   message = '',
   expires = 0,
   elapsed = 0,
-  spook = 0
+  hallKnock = false
 let allowed = 0
 const manual = () => prefs.subtitles && !prefs.autoTalk
 const talk = subtitles(() => {
@@ -209,7 +209,7 @@ function progress(n) {
   }
   if (n === 10) exchange('counts')
   if (n === 12) exchange('lastFilm')
-  spook = 0
+  hallKnock = false
   capture = 0
   if (n === 5) {
     sound('knock', { x: 0, y: 3.6, z: 5 })
@@ -270,7 +270,8 @@ function reset(saved) {
   run = duck = film = exhausted = false
   torch = true
   stamina = 1
-  capture = elapsed = spook = 0
+  capture = elapsed = 0
+  hallKnock = false
   message = line = ''
   shelter?.openGap?.(0)
   hidden = current = shelter = null
@@ -527,7 +528,8 @@ function use() {
     }
     return
   }
-  if (!a.slide && !a.cupboard && a.id !== 'gramophone') sound('click', a)
+  if (!a.slide && !a.cupboard && !['gramophone', 'tv', 'breaker', 'reel'].includes(a.id))
+    sound('click', a)
   if (id === 'cabinet') {
     a.out = !a.out
     sound(a.out ? 'draw' : 'drawBack', a)
@@ -576,9 +578,20 @@ function use() {
     if (!haunt.wind()) return
     exchange('birdSong', 'birdReply')
   } else if (id === 'tv') {
-    sound('static', a)
-    say('static')
-    spook = 2
+    if (world.receiver.active) {
+      world.receiver.stop()
+      sound('click', a)
+    } else if (haunt.tune(n, ai.state)) {
+      sound('tune', a)
+      if (n < 7 && !state.sawHall) {
+        state.sawHall = true
+        say('static')
+      }
+      if (n >= 7 && !state.sawExit) {
+        state.sawExit = true
+        say('tvDoor')
+      }
+    } else sound('click', a)
   } else if (id === 'press') {
     if (!state.notes.includes(id)) {
       state.notes.push(id)
@@ -665,6 +678,7 @@ function findTarget() {
       if (Number.isFinite(t)) check(a, pos.clone().addScaledVector(dir, t))
       continue
     }
+    if (a.id === 'tv' && p.z <= a.z) continue
     if (a.cupboard) {
       if (p.z >= a.z) continue
       check(a)
@@ -700,6 +714,7 @@ function prompt() {
   if (a.leaf && a.motion) return tr('movingDoor')
   if (a.leaf && a.locked) return tr('padlock') + ' · ' + tr(a.id)
   if (a.leaf) return a.open ? tr('shut') : tr('open') + ' · ' + tr(a.id)
+  if (a.id === 'tv' && world.receiver.active) return tr('tvOff')
   if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
   if (a.cupboard && a.out) return tr('shutCabinet')
   if (a.slide && a.out) {
@@ -734,11 +749,6 @@ function updateObjects(dt) {
   }
   world.switch.rotation.x +=
     ((n >= 4 ? -0.76 : 0.76) - world.switch.rotation.x) * Math.min(1, dt * 7)
-  world.screen.visible = spook > 1.1
-  if (world.screen.visible) {
-    spook -= dt
-    world.screen.scale.y = prefs.gentle ? 0.94 : 0.74 + Math.random() * 0.23
-  }
   world.marks.visible = film && n >= 9
 }
 let lastObjective = ''
@@ -874,13 +884,14 @@ function play(dt) {
       position(foe, -1.35, -0.25, -3.12 - 0.12 * turn, pi - 0.42 * (1 - turn))
       foe.animate(time, dt, 0, false, 0.68, 'stalking')
     }
-    if (spook === 0 && p.z < 4) {
-      spook = 1
+    if (!hallKnock && p.z < 4) {
+      hallKnock = true
       sound('knock', { x: 0, y: 3.6, z: -5 })
     }
   } else if (n >= 7) ai.tick(dt, time, p, duck, torch, !!hidden, n, die)
   if (!playing()) return
-  let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state)
+  let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle)
+  if (dread.answer) say('tvAnswer')
   const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
   if (world.projector.update(dt, time, p, n, prefs.gentle, busy, film)) {
     sound('filmBreak', world.spools[0].position)

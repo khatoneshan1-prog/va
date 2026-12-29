@@ -429,6 +429,14 @@ export function sound(k, pos) {
     case 'breaker':
       clip('current', to, 0.94, 0.13, 2.9, 1)
       break
+    case 'tune':
+      clip('latch', to, 0.51, 0.25, 0.31, 1.13)
+      clip('current', to, 0.32, 0.35, 2.67, 0.86)
+      clip('noise', to, 0.082, 0, 0.54, 0.77, 0.168)
+      break
+    case 'click':
+      clip('latch', to, 0.42, 0.25, 0.234, 1.21 * r)
+      break
     case 'static':
       clip('noise', to, 0.078, 0, 0.32)
       break

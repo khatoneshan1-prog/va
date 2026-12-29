@@ -6,6 +6,7 @@ import { hunter, position } from '../src/ai.js'
 import { dist } from '../src/navigation.js'
 import { doorHit, reachDoor, setDoor, tickDoor, doorAim, restoreDoor } from '../src/doors.js'
 import { surfaceAt, gait, stride } from '../src/surfaces.js'
+import { uniforms } from '../src/mesh.js'
 import { haunting } from '../src/haunting.js'
 const w = villa(new Scene()),
   nav = w.layout,
@@ -360,4 +361,34 @@ test('Wind-up record draws the hunter to a reachable point and cannot interrupt 
   assert.equal(record.playing, false)
   assert.equal(starts, 1)
   assert.equal(ends, 1)
+})
+test('The cut television lead shows the exit once. A recording brings the answer forward. Pursuit interrupts it.', () => {
+  reset()
+  const a = haunting(w),
+    p = { ...pos(-4.75, 0, 4.9), yaw: 0 }
+  const tick = (dt, film = false, state = 'observing') => a.tick(dt, 0, p, 7, film, false, 0, state)
+  tick(0.02)
+  const empty = uniforms.vacant.value
+  uniforms.departure.value = { name: 'departure' }
+  assert.ok(a.tune(7, 'observing'))
+  assert.equal(uniforms.vacant.value, empty)
+  uniforms.departure.value = null
+  assert.ok(!a.tune(7, 'observing'))
+  tick(2.4)
+  assert.equal(w.receiver.changed, false)
+  p.yaw = Math.PI
+  assert.ok(!tick(0.01, true).answer)
+  p.yaw = 0
+  assert.ok(tick(0.01, true).answer && w.receiver.changed)
+  assert.ok(!tick(0.03, true).answer)
+  tick(0.05, false, 'chasing')
+  assert.ok(!w.receiver.active)
+  assert.ok(!a.tune(7, 'chasing') && !a.tune(13, 'observing'))
+  assert.ok(a.tune(7, 'observing'))
+  assert.ok(!tick(2.34, true).answer)
+  tick(1.45)
+  assert.ok(!w.receiver.active)
+  a.reset()
+  assert.ok(a.tune(7, 'observing'))
+  assert.ok(tick(4.8).answer)
 })

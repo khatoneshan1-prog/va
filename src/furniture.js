@@ -1,3 +1,4 @@
+import { receiver } from './receiver.js'
 import { washstand, faucet, linens } from './fixtures.js'
 import { gramophone } from './music-room.js'
 import { mountDrawer } from './drawers.js'
@@ -394,17 +395,8 @@ export function furnish(world) {
   b(p, 0, 1.18, 0, 1.35, 1.05, 0.72, wood, 0.088)
   b(p, -0.097, 1.19, 0.364, 1.03, 0.82, 0.16, black, 0.078)
   b(p, -0.097, 1.19, 0.403, 0.944, 0.733, 0.119, glass, 0.059)
-  for (let j of [-1, 1]) {
-    c(p, 0.536, 1.2 + j * 0.24, 0.398, 0.077, 0.085, iron).rotation.x = pi / 2
-    rod(p, [0, 1.71, 0], [j * 0.49, 2.34, 0], 0.011, iron)
-  }
-  let screen = group(scene, -4.747, 1.19, 3.558)
-  b(screen, 0, 0, 0, 0.92, 0.72, 0.01, [0x708c91, 5, 1.45])
-  for (let i = 0; i < 16; i++)
-    b(screen, 0, 0.04 * i - 0.31, 0.01, 0.895, 0.014, 0.01, i % 3 ? glass : lit)
-  world.screen = freeze(screen)
-  screen.visible = false
-  action(p, 'tv', 0, 1.3, 0.51)
+  world.receiver = receiver(world, p)
+  action(p, 'tv', -0.097, 1.19, 0.51)
   shelf(-8.15, 2.49, 0)
   wardrobe(-4.06, 7.53, -pi / 2)
   bathroom()

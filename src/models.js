@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { mat, group, orb, rod, patch, freeze, rand, pi } from './mesh.js'
+import { mat, group, orb, patch, freeze, rand, pi } from './mesh.js'
 import human from './models/human.js'
 import chairs from './models/chair.js'
 import sofas from './models/settee.js'
@@ -109,7 +109,7 @@ export function likeness(body, head) {
   // Skin weights make the upper neck rotate with the skull and leave the
   // clavicle edge rooted inside the collar. The shader deforms brows and jaw.
   const g = paint(read(human[0]).clone(), 0xfff3e8, 10)
-  const { position: p, uv, surface } = g.attributes
+  const { position: p, uv, surface, pigment } = g.attributes
   const weight = new Float32Array(p.count * 4),
     bone = new Uint16Array(p.count * 4)
   for (let j = 0; j < p.count; j++) {
@@ -121,11 +121,28 @@ export function likeness(body, head) {
     bone.set([0, 1, 0, 0], 4 * j)
     const v = 0.604 + (y - 0.0407) * 5.5
     uv.setXY(j, 0.5 + x * 5.58, v)
+    // Fade the frontal projection into the cheek before it can stretch
+    // around the jaw. Shade the pinna and the hair roots in bind space.
+    const smooth = T.MathUtils.smoothstep
     const blend =
-      T.MathUtils.smoothstep(z, 0.028, 0.067) *
-      T.MathUtils.smoothstep(y, -0.097, -0.069) *
-      (1 - 0.91 * T.MathUtils.smoothstep(Math.abs(x), 0.065, 0.081))
+      smooth(z, 0.011, 0.069) *
+      smooth(y, -0.086, -0.049) *
+      (1 - smooth(Math.abs(x), 0.059, 0.078)) *
+      smooth(z + Math.min(0, y + 0.004) * 0.54, 0.024, 0.069)
     surface.setZ(j, 1 - blend)
+    const ear =
+      smooth(Math.abs(x), 0.0755, 0.082) *
+      smooth(y, -0.018, 0.001) *
+      (1 - smooth(y, 0.043, 0.055)) *
+      (1 - smooth(Math.abs(z), 0.012, 0.022))
+    const concha = ear * (1 - smooth(Math.abs(x), 0.079, 0.089))
+    const roots = smooth(y, 0.011, 0.061) * (1 - smooth(z, 0.022, 0.062)) * (1 - ear)
+    const beard =
+      smooth(z, 0.004, 0.044) * smooth(y, -0.094, -0.054) * (1 - smooth(y, -0.012, 0.025))
+    const sideburn =
+      smooth(y, 0.003, 0.036) * smooth(z, 0.009, 0.023) * (1 - smooth(z, 0.027, 0.054))
+    const warmth = 1 - 0.66 * roots - 0.29 * concha - 0.23 * beard * (1 - blend) - 0.19 * sideburn
+    pigment.setXYZ(j, warmth * (1 + ear * 0.07), warmth * 0.957, warmth * 0.91)
   }
   g.translate(head.position.x, head.position.y, head.position.z)
   g.setAttribute('skinWeight', new T.BufferAttribute(weight, 4))
@@ -151,19 +168,27 @@ export function likeness(body, head) {
   const hair = group(head)
   const tau = pi * 2
   function wave(a, v, d) {
-    let k = v * (1.58 - 0.785 * Math.cos(a) + 0.074 * Math.sin(5 * a) + 0.05 * Math.cos(8 * a)),
+    // Cut an arc around the helix, then grow down behind the ear to the nape.
+    const side = Math.cos(a)
+    const rim =
+      1.48 -
+      0.65 * side +
+      0.44 * (1 - T.MathUtils.smoothstep(side, -0.58, -0.12)) +
+      0.036 * Math.sin(5 * a) +
+      0.043 * Math.cos(8 * a)
+    let k = v * rim,
       f = Math.sin(k)
     return [
-      (d + 0.09) * Math.sin(a) * f - 0.006 * (1 - v),
+      (d + 0.088 - 0.008 * v * v) * Math.sin(a) * f - 0.006 * (1 - v),
       0.048 + (0.109 + d) * Math.cos(k),
-      0.003 + (0.108 + d) * Math.cos(a) * f,
+      0.004 + (0.111 + d) * Math.cos(a) * f,
     ]
   }
   patch(hair, 0x191515, 48, 18, (u, v) => wave(tau * u, v, 0.002))
   for (let i = 0; i < 165; i++) {
     const a = tau * rand(),
       width = 0.09 + 0.26 * rand(),
-      reach = 0.91 + rand() * 0.21,
+      reach = 0.939 + rand() * 0.117,
       bend = rand() * 0.15 + 0.31
     patch(hair, [0x26211f, 0x181414, 0x2a211d, 0x211c1a][i % 4], 3, 9, (u, v) => {
       let ang = a + (u - 0.5) * width * (1 - v * v) + bend * (1 - v) + 0.036 * Math.sin(v * 9 + i)
@@ -176,16 +201,28 @@ export function likeness(body, head) {
     })
   }
   for (const i of [-1, 1]) {
-    for (let j = 0; j < 12; j++) {
-      let z = 0.022 + j * 0.002
-      rod(
-        hair,
-        [i * 0.074, 0.084, z],
-        [i * (0.069 + rand() * 0.005), 0.015 + rand() * 0.019, z + 0.005],
-        0.004,
-        0x281e19,
-        0.001,
-      )
+    // Taper short swept locks from the crown into the temple. The lower
+    // edge lies against the cheek, just ahead of the ear.
+    for (let j = 0; j < 24; j++) {
+      const t = j / 23
+      const length = 0.094 + rand() * 0.012 - 0.022 * Math.abs(t - 0.45) - 0.035 * t * t
+      const pigment = [0x281e19, 0x211c1a, 0x161414, 0x201818][j % 4]
+      patch(hair, pigment, 2, 7, (u, v) => {
+        let z =
+          0.011 +
+          0.038 * t +
+          0.008 * (u - 0.5) * (1 - v * v) +
+          0.004 * Math.sin(6.7 * v + t) +
+          0.003 * v
+        let y = 0.107 - v * length
+        let x =
+          0.0767 -
+          (z - 0.021) * 0.196 +
+          0.005 * Math.sin(pi * v) -
+          0.0049 * v * v +
+          0.0013 * Math.sin(pi * u)
+        return [i * x, y, z]
+      })
     }
   }
   freeze(hair)

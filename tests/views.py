@@ -194,6 +194,9 @@ with sync_playwright() as pw:
   ev('w.friend.root.visible=true; w.friend.root.position.set(0,0,17);w.friend.root.rotation.y=0;w.friend.animate(1,.2,0,false,.35)')
   view('face',[0,1.64,17.425],[0,1.64,17],.48)
   view('profile',[.34,1.66,17.31],[0,1.64,17],.55)
+  view('ear',[.39,1.64,17.014],[0,1.64,17],.62)
+  view('reverse',[-.313,1.65,17.302],[0,1.64,17],.54)
+  view('neck',[-.25,1.65,16.695],[0,1.64,17],.48)
   view('body',[.47,1.57,18.75],[0,1,17],.79)
  assert not errors,errors
  b.close()

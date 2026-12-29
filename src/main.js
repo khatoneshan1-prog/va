@@ -1001,7 +1001,6 @@ function drive(dt, ending) {
   // The third line can be held indefinitely. Turn only once the last line begins.
   const reveal = (scenes.ending[0] - 1) * scenes.ending[1]
   if (ending && t >= reveal) {
-    if (!foe.root.visible) sound('hiss')
     backSeat(foe, p.x, z, t, dt)
     const turn = Math.min(1, (t - reveal) * 0.9),
       glimpse = turn * turn * (3 - 2 * turn)
@@ -1016,7 +1015,7 @@ function drive(dt, ending) {
   $('counter').textContent = new Date((ending ? 180000 : 0) + t * 1000).toISOString().slice(11, 19)
   $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
   world.draw(time, dt, 0.09, false, 0, true)
-  mix(dt, mode, p, 0, false, false, { sweep })
+  mix(dt, mode, p, 0, false, false, { sweep, whisper: ending && t >= reveal })
 }
 function frame(now) {
   fitScreen()

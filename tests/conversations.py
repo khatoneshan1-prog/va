@@ -14,6 +14,16 @@ with sync_playwright() as pw:
     page.on('console', lambda m: errors.append(m.text[:400]) if m.type=='error' else None)
     page.route('**/game.js',lambda route:route.fulfill(path=base/'qa.js',content_type='application/javascript'))
     page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:0,autoTalk:false}))')
+    # Observe Web Audio scheduling without replacing the audio engine or the buffers.
+    page.add_init_script("""{
+        const start = AudioBufferSourceNode.prototype.start
+        window.cues = []
+        AudioBufferSourceNode.prototype.start = function(when,offset,...rest) {
+            const result = start.call(this,when,offset,...rest)
+            if (!this.loop) cues.push([offset,this.buffer.duration])
+            return result
+        }
+    }""")
     page.goto('http://127.0.0.1:3178')
     page.click('#new')
     page.wait_for_selector('#skip', timeout=90000)
@@ -28,6 +38,7 @@ with sync_playwright() as pw:
             lines=set()
             for j in range(count):
                 boundary=(j+1)*duration
+                ev('window.cues.length=0')
                 ev('t=>qa.simulate(t+2.35)',boundary)
                 assert ev('qa.mode')==mode and ev('qa.clock') < boundary
                 if mode=='ending':
@@ -36,6 +47,8 @@ with sync_playwright() as pw:
                         assert ev('Math.cos(qa.world.camera.rotation.y)<-.7')
                     if j==3:
                         assert ev('Math.cos(qa.world.camera.rotation.y)>.99')
+                        # Two different takes. The ambient hiss used to double one at random.
+                        assert ev('cues.filter(([offset,d])=>d>9.9&&d<10.2).map(([offset])=>offset)')==[6.84,.42]
                 speaker=page.inner_text('#speaker')
                 text=page.text_content('#speech')
                 assert speaker and text and text not in lines, (mode,speaker,text)
@@ -52,5 +65,17 @@ with sync_playwright() as pw:
             ev('t=>qa.simulate(t+.1)',count*duration)
             assert ev('qa.mode')==('play' if mode=='parting' else 'panel')
             print(lang,mode,len(lines),'lines held, revealed and advanced',flush=True)
+    ev('qa.restart();qa.captions=false;qa.stageSet(6);qa.aim("entry",0,0,7.3);qa.use()')
+    ev('cues.length=0;qa.simulate(.2)')
+    assert ev('qa.world.friend.speaking && document.getElementById("sub").hidden')
+    assert ev('cues.some(([offset])=>offset===1.87)')
+    ev('qa.simulate(1.2)')
+    assert ev('cues.filter(([offset])=>offset===1.87).length===1')
+    ev('qa.simulate(3.8)')
+    assert ev('!qa.world.friend.speaking && document.getElementById("sub").hidden')
+    assert ev('cues.some(([offset])=>offset===.93)')
+    ev('qa.simulate(10.4)')
+    assert ev('qa.mode')=='play'
+    print('Hidden subtitles retained voice cues, speaker animation and automatic progress',flush=True)
     assert not errors,errors
     browser.close()

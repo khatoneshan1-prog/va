@@ -13,6 +13,7 @@ window.qa={
  restart(){reset()},
  get lighting(){return uniforms},get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
  set auto(v){prefs.autoTalk=v},
+ set captions(v){prefs.subtitles=v},
  stageSet(n){state.base="salon";progress(n)},
  get stage(){return state.stage},get mode(){return mode},
  simulate(d){sceneTime=d;frame(performance.now()+16)},

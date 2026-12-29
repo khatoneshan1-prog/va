@@ -36,7 +36,6 @@ export function subtitles(onNext, skipExchange) {
       reveal(1)
       return
     }
-    stop?.()
     onNext()
   }
   let held,
@@ -74,7 +73,7 @@ export function subtitles(onNext, skipExchange) {
       return this.talking && (speaker.textContent === 'Arman' || speaker.textContent === 'آرمان')
     },
     get talking() {
-      return !!line && !label.hidden && elapsed < (duration || 1.15) + 0.36
+      return !!line && elapsed < (duration || 1.15) + 0.36
     },
     clear() {
       clearTimeout(held)
@@ -87,7 +86,7 @@ export function subtitles(onNext, skipExchange) {
       // Text should be readable in roughly a second even if a slow GPU
       // has forced the simulation to clamp its timestep.
       const clock = performance.now() * 0.001
-      if (!k || !prefs.subtitles) {
+      if (!k) {
         if (line) this.clear()
         return
       }
@@ -122,7 +121,10 @@ export function subtitles(onNext, skipExchange) {
         done = false
       }
       elapsed = clock - since
-      label.hidden = false
+      // The captions switch affects presentation only. The voice and face
+      // keep their own cue even when the player wants an unobstructed view.
+      label.hidden = !prefs.subtitles
+      if (label.hidden) return
       if (!done) reveal(duration ? Math.min(1, elapsed / duration) : 1)
       else hint.textContent = hintText()
     },

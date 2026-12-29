@@ -460,7 +460,7 @@ export function mix(
   speed,
   threat,
   enemy,
-  { hidden = false, hush = false, stress = 0, sweep = -1 } = {},
+  { hidden = false, hush = false, stress = 0, sweep = -1, whisper = false } = {},
 ) {
   if (!ctx) return
   let on = ['intro', 'ending', 'play', 'parting', 'attack'].includes(mode),
@@ -472,7 +472,9 @@ export function mix(
   }
   let active = on && !hush,
     outside = drive || p?.z > 9
-  fade(exterior, active ? 1 : 0, 0.085)
+  // Pull the road and wipers away together as the last voice reaches the
+  // passenger. Its two takes have separate onsets and bypass this bus.
+  fade(exterior, active ? (whisper ? 0.15 : 1) : 0, 0.085)
   fade(reverb, outside ? 0.034 : p?.y < 0 ? 0.58 : 0.26)
   filter.frequency.setTargetAtTime(hidden ? 620 : drive ? 2800 : 17400, ctx.currentTime, 0.12)
   fade(wind, drive ? 0.14 : outside ? 0.054 : 0.014)
@@ -490,7 +492,7 @@ export function mix(
     fade(channel, clear ? 1 : below ? 0.28 : 0.51)
     if (src) src.playbackRate.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.019)
   }
-  fade(scoreBus, active && !threat ? (gramophone ? 0.045 : 0.39) : 0, 0.24)
+  fade(scoreBus, active && !threat && !whisper ? (gramophone ? 0.045 : 0.39) : 0, 0.24)
   if (drive && active && sweep >= 0 && sweep !== lastSweep) sound('sweep', { backward: sweep % 2 })
   lastSweep = drive ? sweep : -1
   if (!active) return
@@ -508,7 +510,7 @@ export function mix(
       threat ? 1.1 : hidden ? 0.78 : 0.93,
     )
   }
-  if (!threat && score <= 0) {
+  if (!threat && !whisper && score <= 0) {
     let rate = drive ? 1 : rand(0.79, 1.13)
     score = 19 / rate + rand(7, enemy ? 14 : 28)
     clip('membrane', scoreBus, drive ? 0.54 : 1, 0, 19, rate)

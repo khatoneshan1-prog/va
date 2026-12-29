@@ -56,7 +56,7 @@ export class Layout {
     }
     return false
   }
-  see(a, b, skip) {
+  see(a, b, skip, siblings) {
     let len = dist(a, b)
     if (Math.abs(a.y - b.y) > 2.2) return false
     for (let i = 0.08; i < len - 0.09; i += 0.09) {
@@ -69,7 +69,7 @@ export class Layout {
         false,
         true,
       )
-      if (h && h !== skip) return false
+      if (h && h !== skip && !siblings?.includes(h)) return false
     }
     return true
   }
@@ -139,10 +139,20 @@ export class Layout {
     let start = node(Math.round(a.x / grid), Math.round(a.z / grid), 0, null)
     let open = [start],
       best = start,
-      seen = new Map()
-    let valid = (i, j) =>
-      !this.hit(i * grid, j * grid, y, 0.25, true) &&
-      Math.abs(elevation(i * grid, j * grid, y) - y) < 0.12
+      seen = new Map(),
+      costs = new Map(),
+      passable = new Map()
+    // The occupancy of a cell can change between calls as doors swing.
+    const valid = (i, j) => {
+      const key = i * 200 + j
+      if (!passable.has(key))
+        passable.set(
+          key,
+          !this.hit(i * grid, j * grid, y, 0.25, true) &&
+            Math.abs(elevation(i * grid, j * grid, y) - y) < 0.12,
+        )
+      return passable.get(key)
+    }
     for (let it = 0; open.length && it < 3400; it++) {
       let min = 0
       for (let i = 1; i < open.length; i++) if (open[i].f < open[min].f) min = i
@@ -158,12 +168,17 @@ export class Layout {
         for (let dz = -1; dz <= 1; dz++) {
           let i = n.i + dx,
             j = n.j + dz
+          const key = i * 200 + j,
+            cost = n.g + (dx && dz ? Math.SQRT2 : 1)
           if (
-            !seen.has(i * 200 + j) &&
+            !seen.has(key) &&
+            cost < (costs.get(key) ?? Infinity) &&
             valid(i, j) &&
             (!dx || !dz || (valid(i, n.j) && valid(n.i, j)))
-          )
-            open.push(node(i, j, n.g + Math.hypot(dx, dz), n))
+          ) {
+            costs.set(key, cost)
+            open.push(node(i, j, cost, n))
+          }
         }
     }
     let result = []

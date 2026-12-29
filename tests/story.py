@@ -72,7 +72,7 @@ with sync_playwright() as pp:
  ev('qa.advanceCue(1.8)')
  assert not ev('qa.cue')
  aim('portrait',-1.35,0,-4.86)
- click('#record');ev('qa.play(.016)');snap('portrait')
+ click('#record');ev('qa.play(.016);qa.stepScene(36)');assert ev('qa.lighting.latent.value')>.9;snap('portrait')
  def clue(key):
   frame=ev("key=>JSON.parse(localStorage.getItem('villa5.game')).stills[key]",key)
   assert frame.startswith('data:image/jpeg;base64,/9j/')

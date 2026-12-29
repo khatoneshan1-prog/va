@@ -303,6 +303,11 @@ function reset(saved) {
   }
   address(newName)
   tapePolicy(nightmare())
+  world.vehicle.openDoors(0)
+  world.endShot = -1
+  world.boarded = false
+  world.noiseUntil = 0
+  world.tripped = world.threat = false
   if (!saved && !nightmare()) {
     save('tape', null)
     save('backup', null)
@@ -338,6 +343,10 @@ function reset(saved) {
   lastCue = ''
   world.variant = scenario.variant
   for (const [i, a] of world.items.filter((a) => a.slide).entries()) {
+    // Loot is baked separately from its drawer. Dispose its merged buffer on reroll.
+    a.pickup?.traverse((m) => {
+      if (m.userData.baked) m.geometry.dispose()
+    })
     a.pickup?.removeFromParent()
     a.item = itemAt(scenario, i)
     a.slot = i
@@ -437,6 +446,7 @@ async function start(continuing = false) {
       world.foe.root.visible = false
       world.friend.root.visible = true
       world.kit.reset()
+      world.vehicle.openDoors(0)
       world.road = { z: 120, speed: 5.2 }
       world.kit.chat('live0')
       world.stage = 0
@@ -668,6 +678,9 @@ function use() {
         return
       }
       a.out = !a.out
+      if (a.out)
+        for (const other of world.items)
+          if (other !== a && other.slide?.parent === a.slide.parent) other.out = false
       sound(a.out ? 'pullDrawer' : 'pushDrawer', a)
       return
     }
@@ -803,9 +816,9 @@ function findTarget() {
     let dot = dir.dot(v.normalize())
     let factor =
       dot -
-      d * 0.023 +
+      d * (a.slide ? 0.002 : 0.023) +
       (film && subject ? 0.32 : 0) +
-      (a.slide && a.out && available(a, state.stage) ? 0.086 : 0) +
+      (a.slide && a.out && available(a, state.stage) ? 0.003 : 0) +
       (a.track && a.out ? 0.026 : 0) +
       (a.leaf && !a.open ? 0.065 : 0) -
       (a.leaf && a.open ? 0.082 : 0)
@@ -830,7 +843,7 @@ function findTarget() {
       factor <= score
     )
       return
-    if (!layout.see(p, { x: target.x, y: p.y, z: target.z }, a.block)) return
+    if (!layout.see(p, { x: target.x, y: p.y, z: target.z }, a.block, a.obstructions)) return
     best = a
     score = factor
   }
@@ -1099,7 +1112,7 @@ function play(dt) {
     foe.root.visible = false
     const focused = film && current?.id === 'portrait'
     lights.latent.value = focused ? Math.min(1, Math.max(0, (capture - 0.19) * 1.24)) : 0
-    if (focused && capture <= dt * 0.5)
+    if (focused && capture === 0)
       sound(
         'shutter',
         world.items.find((a) => a.id === 'portrait'),
@@ -1203,17 +1216,22 @@ function drive(dt, ending) {
     road.z = Math.max(stop, road.z - road.speed * dt)
     road.red = waiting
     if (!manual()) road.z = 25.61 + 94.39 * Math.pow(Math.max(0, 1 - t / duration), 1.326)
-    if (manual() && t >= duration && road.z > 25.63) {
+    if (manual() && t > duration - 1.13 && road.z > 25.63) {
       t = duration - 1.13
       sceneTime = t
     }
     world.signals[0].visible = waiting
     world.signals[1].visible = !waiting
   }
-  let z = ending ? 25 + 78 * (1 - Math.exp(-sceneMotion * 0.07)) : road.z
+  let z = ending ? 25.61 + 78 * (1 - Math.exp(-Math.max(0, sceneMotion - 1.76) * 0.07)) : road.z
   if (t >= duration) {
     if (ending) endGame()
-    else reset()
+    else {
+      road.exit = 0
+      sound('latch')
+      change('alight')
+      show('skip', true)
+    }
     return
   }
   if (ending && state.outcome > 1) {
@@ -1255,11 +1273,23 @@ function drive(dt, ending) {
     }
     $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
     world.draw(time, dt, evidence ? 0.59 : 0.16, false, evidence ? 0.2 : 0.81, false)
-    mix(dt, mode, p, 0, false, false)
+    mix(
+      dt,
+      'play',
+      {
+        x: camera.position.x,
+        y: camera.position.y - 1.5,
+        z: camera.position.z,
+        yaw: -camera.rotation.y,
+      },
+      0,
+      false,
+      false,
+    )
     return
   }
   world.holding = !ending && t < 3.6 ? 'live' : null
-  world.litWindow.visible = !ending && t < 22.5
+  world.litWindow.visible = !ending && (manual() ? road.z > 31.8 : t < 22.5)
   let yaw = ending ? pi : 0
   p.z = z
   p.x = -1.85 + Math.sin(z * 0.09) * 0.15
@@ -1271,7 +1301,11 @@ function drive(dt, ending) {
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   subtitle(
-    (ending ? 'out' : 'intro') + (ending ? Math.min(3, Math.floor(t / 3.5)) : Math.floor(t / 4.5)),
+    ending
+      ? 'out' + Math.min(3, Math.floor(t / 3.5))
+      : manual() && (allowed >= 6 || (allowed === 5 && z > 39))
+        ? ''
+        : 'intro' + Math.floor(t / 4.5),
   )
   friend.speaking = talk.speakingAsArman
   friend.animate(time, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
@@ -1294,6 +1328,22 @@ function drive(dt, ending) {
     0.012 * Math.cos(t * 0.83),
     'YXZ',
   )
+  if (ending) {
+    // Reverse the boarding movement before the return drive.
+    const u = Math.min(1, t / 1.76),
+      s = u * u * (3 - 2 * u)
+    const open = Math.min(1, u * 5, Math.max(0, (1 - u) * 3.4))
+    vehicle.openDoors(open * open * (3 - 2 * open))
+    camera.position.x -= 1.17 * (1 - s)
+    camera.position.z += 0.42 * Math.sin(s * pi)
+    camera.position.y += 0.23 * (1 - s) - 0.29 * Math.sin(s * pi)
+    camera.rotation.y += 1.38 * (1 - s)
+    camera.rotation.z -= 0.09 * Math.sin(s * pi)
+    if (t > 1.61 && !world.boarded) {
+      world.boarded = true
+      sound('latch')
+    }
+  }
   // The third line can be held indefinitely. Turn only once the last line begins.
   const reveal = (scenes.ending[0] - 1) * scenes.ending[1]
   if (ending && t >= reveal) {
@@ -1333,6 +1383,59 @@ function frame(now) {
     return
   }
   let { camera, friend, foe } = world
+  if (mode === 'alight') {
+    const t = sceneTime
+    const smooth = (x) => {
+      x = Math.max(0, Math.min(1, x))
+      return x * x * (3 - 2 * x)
+    }
+    if (t >= 3.65) {
+      reset()
+      return
+    }
+    const open = smooth(t / 0.79) - smooth((t - 2.09) / 0.64)
+    const rise = smooth((t - 1.11) / 0.93),
+      step = smooth((t - 0.68) / 1.21),
+      walk = smooth((t - 2.1) / 1.55)
+    // Keep the eye below the headliner until the passenger clears the door frame.
+    world.vehicle.openDoors(open)
+    world.vehicle.root.position.set(-1.88, 0, 25.61)
+    world.vehicle.move(time, 25.61, time)
+    camera.position.set(
+      -1.425 + step * 1.35 + walk * 0.075,
+      1.33 - 0.22 * Math.sin(step * pi) + rise * 0.28,
+      25.62 - 0.48 * Math.sin(step * pi) - walk * 1.35,
+    )
+    camera.rotation.set(
+      -0.31 * (1 - walk) + 0.16 * walk,
+      -1.29 * (1 - smooth((t - 1.3) / 1.3)),
+      0.08 * Math.sin(step * pi),
+      'YXZ',
+    )
+    position(
+      friend,
+      -2.349 - step * 1.15,
+      -0.303 * (1 - rise),
+      25.61 - 0.36 * Math.sin(step * pi) - walk * 2.7,
+      pi + 1.23 * Math.sin(step * pi),
+    )
+    friend.animate(time, dt, walk ? 2.45 : 0, step < 0.64, 0.15)
+    if (t >= 2.55 && !world.road.exit) {
+      sound('slam')
+      world.road.exit = 1
+    }
+    $('view').style.filter = 'brightness(' + Math.min(1, t * 3.1, (3.65 - t) * 3.2) + ')'
+    world.draw(time, dt, 0, false, 0, false)
+    mix(
+      dt,
+      'play',
+      { x: camera.position.x, y: 0, z: camera.position.z, yaw: -camera.rotation.y },
+      0,
+      false,
+      false,
+    )
+    return
+  }
   if (mode === 'parting') {
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
     friend.speaking = talk.speakingAsArman
@@ -1518,7 +1621,7 @@ $('full').onclick = async () => {
 }
 if (!document.documentElement.requestFullscreen) show('full', false)
 $('skip').onclick = () => {
-  if (mode === 'intro') reset()
+  if (mode === 'intro' || mode === 'alight') reset()
   else if (mode === 'parting') depart()
   else if (mode === 'ending') endGame()
 }

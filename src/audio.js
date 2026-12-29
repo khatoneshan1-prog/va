@@ -192,7 +192,7 @@ export function audioLayout(layout) {
 export function murmur(k, voice) {
   if (!ctx) return
   const fear =
-    /^go|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|pressReply|chairReply|musicSecond|paperPromise/.test(
+    /^go|^proof|^free|^out|panic|alone|vow|steps|Whisper|portrait|bird|counts|Film|pressReply|chairReply|musicSecond|paperPromise/.test(
       k,
     )
   const eerie = voice === 'The Witness' || voice === 'شاهد'
@@ -457,8 +457,8 @@ export function sound(k, pos) {
       break
     }
     case 'currentFail':
-      clip('current',to,.37,.45,2.1,.69)
-      clip('latch',to,.36,.33,.31,1.05,1.74)
+      clip('current', to, 0.37, 0.45, 2.1, 0.69)
+      clip('latch', to, 0.36, 0.33, 0.31, 1.05, 1.74)
       break
     case 'breaker':
       clip('current', to, 0.94, 0.13, 2.9, 1)

@@ -182,7 +182,6 @@ export async function renderWorld(progress) {
     u.ambient.value = drive ? 1 : (world.rules?.dark ?? 1) * (world.blackout ? 0.52 : 1)
     u.power.value = power
     u.beam.value = lamp
-    world.lights.visible = power > 0.4
     beam.position.copy(camera.position)
     beam.quaternion.copy(camera.quaternion)
     // Off-axis handheld light. A light fixed at the pupil occludes its own

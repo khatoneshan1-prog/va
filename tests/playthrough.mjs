@@ -11,6 +11,9 @@ await build({
       `
 seedOverride=1982;window.qa={
  restart(){reset()},
+ get data(){return state}, get options(){return prefs}, get lit(){return torch}, get targetObject(){return current},
+ run(seed,d=0){seedOverride=seed;difficulty=d;reset()}, get puzzle(){return solution(scenario)},
+ save(){checkpoint()},get playing(){return playing()},
  get lighting(){return uniforms},get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
  set auto(v){prefs.autoTalk=v},
  set captions(v){prefs.subtitles=v},

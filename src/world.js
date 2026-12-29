@@ -31,15 +31,14 @@ import { lamp, furnish } from './furniture.js'
 export function villa(scene) {
   let geo = group(scene),
     layout = new Layout(),
-    items = [],
-    lights = group(scene)
+    items = []
   function add(id, x, y, z, extra = {}) {
     let item = { id, x, y, z, range: 2.55, ...extra }
     items.push(item)
     return item
   }
   const shell = group(scene)
-  let world = { scene, geo, layout, add, items, lights, shell }
+  let world = { scene, geo, layout, add, items, shell }
   function door(l, x, z, w, a = 0, id = 'door', opened = false) {
     let y = l * H,
       vert = !!a,
@@ -212,7 +211,6 @@ export function villa(scene) {
         if ((l === 0 || l === 1) && X === 0 && Z === 5.5) continue // Chandelier in the stair hall.
         if (l === 1 && X > 0 && Z === -0.5) continue // Safelight in the print room.
         lamp(geo, X, l * H + 2.61, Z)
-        o(lights, X, l * H + 2.52, Z, 0.115, 0.141, 0.115, lit)
       }
   }
   slab(3, -11.65, 11.65, -9.25, 9.25, oak)
@@ -277,11 +275,11 @@ export function villa(scene) {
     else {
       b(p, 0, 1.27, 0.14, 2.81, 0.036, 0.055, gold)
       for (const sign of [-1, 1]) {
-        const cloth = group(scene, x, y, z)
+        const cloth = group(scene, x, y + 1.262, z)
         cloth.rotation.y = a
         const mesh = patch(cloth, [0x96796a, 14], 20, 18, (u, v) => [
           sign * (0.63 + 0.72 * u + 0.09 * Math.sin(pi * v)),
-          1.262 - 2.91 * v + 0.027 * v * Math.sin(29 * u),
+          -2.91 * v + 0.027 * v * Math.sin(29 * u),
           0.23 + 0.077 * Math.cos(u * 31.416 + 0.9 * v) + 0.048 * v * v,
         ])
         ;(world.drapes ??= []).push({
@@ -478,7 +476,6 @@ export function villa(scene) {
   world.loose = looseObjects(world)
   freeze(shell, 10)
   freeze(geo, 6)
-  freeze(lights)
   return world
 }
 function tree(g, x, z, s) {

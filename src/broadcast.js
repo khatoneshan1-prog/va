@@ -105,10 +105,10 @@ export function equipment() {
     lens.aspect = aspect
     lens.updateProjectionMatrix()
     let sway = prefs.gentle ? 0 : 0.004 * Math.sin(t * (2 + speed))
-    const x = target === phone ? -0.29 : target === cam ? 0.195 : 0.209
+    const x = target === phone ? -0.186 : target === cam ? 0.195 : 0.209
     target.position.set(
       x * Math.min(1, aspect / 1.94),
-      (target === phone ? -0.081 : target === cam ? -0.17 : -0.196) -
+      (target === phone ? -0.047 : target === cam ? -0.17 : -0.196) -
         0.19 * (1 - stream) ** 2 +
         sway,
       -0.425,
@@ -138,7 +138,7 @@ export function equipment() {
         ctx.fillText('◉  ' + audience, 220, 70)
         ctx.font = '25px monospace'
         ctx.fillStyle = '#cebc9a'
-        ctx.fillText('NIGHT / 0' + (step + 1), 22, 154)
+        ctx.fillText(prefs.lang ? 'گفت‌وگوی زنده' : 'LIVE CHAT', 22, 154)
         ctx.direction = prefs.lang ? 'rtl' : 'ltr'
         ctx.textAlign = 'start'
         queue.forEach((key, i) => {

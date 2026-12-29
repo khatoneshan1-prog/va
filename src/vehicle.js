@@ -130,7 +130,7 @@ function glazing() {
  }`,
   })
 }
-function skin(p, glass) {
+function skin(p, glass, doors) {
   const width = (z) => 0.948 - 0.022 * ((z * z) / 4) - 0.116 * Math.pow(abs(z) / 2.155, 12)
   const belt = (z) => 0.954 + 0.017 * z - 0.082 * Math.pow(abs(z) / 2.155, 6)
   const sill = (z) => 0.231 + Math.max(0, abs(z) - 1.75) * 0.118
@@ -139,6 +139,8 @@ function skin(p, glass) {
     return [i * (width(z) + 0.032 * sin(pi * v) - 0.054 * (1 - v) ** 6 - 0.022 * v ** 8), y, z]
   }
   for (const i of [-1, 1]) {
+    const door = doors[i === 1 ? 1 : 0].panel
+    const front = (z) => (z >= -0.946 && z < 0.156 ? door : p)
     const lip = (z) => {
       const d = Math.min(abs(z - axle), abs(z + axle))
       return d > 0.403 ? sill(z) : 0.35 + 0.391 * Math.sqrt(Math.max(0, 1 - (d / 0.403) ** 2))
@@ -146,11 +148,13 @@ function skin(p, glass) {
     for (const [a, d] of [
       [-2.155, -axle - 0.404],
       [-axle - 0.404, -axle + 0.404],
-      [-axle + 0.404, axle - 0.404],
+      [-axle + 0.404, -0.946],
+      [-0.946, 0.156],
+      [0.156, axle - 0.404],
       [axle - 0.404, axle + 0.404],
       [axle + 0.404, 2.155],
     ]) {
-      patch(p, paint, 36, 14, (u, v) => {
+      patch(front(a), paint, d - a < 0.1 ? 2 : 24, 14, (u, v) => {
         let z = a + (d - a) * u
         const min = (lip(z) - sill(z)) / (belt(z) - sill(z))
         return point(i, z, min + v * (1 - min))
@@ -169,12 +173,17 @@ function skin(p, glass) {
       })
     }
     for (const level of [0.74, 0.95]) {
-      patch(p, level > 0.8 ? trim : rubber, 52, 2, (u, v) => {
-        let z = -2.135 + 4.27 * u
-        let q = point(i, z, level + v * 0.026)
-        q[0] += i * (0.006 + 0.004 * sin(pi * v))
-        return q
-      })
+      for (const [a, d] of [
+        [-2.135, -0.946],
+        [-0.946, 0.156],
+        [0.156, 2.135],
+      ])
+        patch(front(a), level > 0.8 ? trim : rubber, 24, 2, (u, v) => {
+          let z = a + (d - a) * u
+          let q = point(i, z, level + v * 0.026)
+          q[0] += i * (0.006 + 0.004 * sin(pi * v))
+          return q
+        })
     }
     for (const z of [-0.946, 0.156, 1.193]) {
       patch(p, rubber, 1, 16, (u, v) => {
@@ -186,13 +195,19 @@ function skin(p, glass) {
       })
     }
     for (const z of [-0.039, 0.935]) {
-      o(p, i * 0.955, 0.841, z, 0.014, 0.032, 0.118, rubber)
-      rod(p, [0.987 * i, 0.842, z - 0.092], [0.987 * i, 0.842, z + 0.092], 0.014, trim)
+      o(front(z), i * 0.955, 0.841, z, 0.014, 0.032, 0.118, rubber)
+      rod(front(z), [0.987 * i, 0.842, z - 0.092], [0.987 * i, 0.842, z + 0.092], 0.014, trim)
       for (let j of [-1, 1])
-        rod(p, [0.985 * i, 0.842, z + j * 0.084], [0.922 * i, 0.842, z + j * 0.084], 0.015, trim)
+        rod(
+          front(z),
+          [0.985 * i, 0.842, z + j * 0.084],
+          [0.922 * i, 0.842, z + j * 0.084],
+          0.015,
+          trim,
+        )
     }
-    rod(p, [i * 0.893, 0.935, -0.804], [i * 1.036, 1.036, -0.748], 0.027, steel)
-    const mirror = group(p, i * 1.095, 1.046, -0.749)
+    rod(door, [i * 0.893, 0.935, -0.804], [i * 1.036, 1.036, -0.748], 0.027, steel)
+    const mirror = group(door, i * 1.095, 1.046, -0.749)
     mirror.rotation.y = -i * 0.29
     o(mirror, 0, 0, 0, 0.136, 0.083, 0.073, paint, 18)
     o(mirror, 0, 0, 0.044, 0.126, 0.071, 0.037, trim, 18)
@@ -203,8 +218,15 @@ function skin(p, glass) {
       0.938 + v * 0.615 + 0.027 * u,
       -1.074 + 0.606 * v + u * (2.61 - 1.144 * v),
     ]
-    const pane = patch(p, 0, 12, 5, side)
-    pane.material = glass
+    for (const [a, d, parent] of [
+      [0.024, 0.491, door],
+      [0.491, 1, p],
+    ]) {
+      const pane = patch(parent, 0, 12, 5, (u, v) => side(a + (d - a) * u, v))
+      pane.material = glass
+      for (let v of [0, 1]) rod(parent, side(a, v), side(d, v), 0.025, trim)
+    }
+    for (let u of [0.029, 0.483]) rod(door, side(u, 0), side(u, 1), 0.018, steel)
     for (let [a, d] of [
       [0, 0.029],
       [0.486, 0.526],
@@ -218,7 +240,6 @@ function skin(p, glass) {
       })
       for (const at of [a, d]) rod(p, side(at, 0), side(at, 1), 0.018, trim)
     }
-    for (let v of [0, 1]) rod(p, side(0, v), side(1, v), 0.025, trim)
   }
   // Crown each panel and roll the last few centimetres into the wings.
   for (const s of [-1, 1]) {
@@ -363,7 +384,7 @@ function fittings(p) {
     }
   }
 }
-function cabin(p) {
+function cabin(p, doors) {
   b(p, 0, 0.303, 0, 1.72, 0.068, 2.93, liner, 0.03)
   b(p, 0, 0.785, -0.878, 1.737, 0.41, 0.42, rubber, 0.08)
   b(p, 0, 0.94, -0.871, 1.742, 0.098, 0.47, liner, 0.045)
@@ -400,10 +421,16 @@ function cabin(p) {
     rim(p, i * 0.128, 0.8, -0.539, 0.022, 0.027, trim)
     for (let j = 0; j < 5; j++)
       b(p, i * 0.76, 0.772 + j * 0.019, -0.603, 0.124, 0.013, 0.046, liner)
-    b(p, 0.89 * i, 0.642, 0.19, 0.081, 0.641, 2.51, liner, 0.036)
-    b(p, 0.843 * i, 0.809, 0.211, 0.036, 0.093, 2.26, burl, 0.016)
-    b(p, 0.81 * i, 0.65, 0.13, 0.129, 0.072, 0.69, rubber, 0.035)
-    b(p, 0.815 * i, 0.83, -0.208, 0.067, 0.028, 0.138, trim, 0.012)
+    const door = doors[i === 1 ? 1 : 0].panel
+    for (const [a, d, parent] of [
+      [-0.946, 0.156, door],
+      [0.156, 1.445, p],
+    ]) {
+      b(parent, 0.89 * i, 0.642, (d + a) * 0.5, 0.081, 0.641, d - a, liner, 0.036)
+      b(parent, 0.843 * i, 0.809, (d + a) * 0.5, 0.036, 0.093, d - a, burl, 0.016)
+    }
+    b(door, 0.81 * i, 0.65, -0.26, 0.129, 0.072, 0.69, rubber, 0.035)
+    b(door, 0.815 * i, 0.83, -0.208, 0.067, 0.028, 0.138, trim, 0.012)
     rod(p, [i * 0.835, 0.86, 0.206], [i * 0.685, 1.562, 0.271], 0.046, rubber)
     const chair = group(p, i * 0.463, 0.461, 0.11)
     b(chair, 0, 0, 0, 0.616, 0.196, 0.673, hide, 0.087)
@@ -431,9 +458,17 @@ export function car(scene) {
   const root = group(scene),
     glass = glazing(),
     shell = group(root)
-  skin(shell, glass)
+  const doors = [-1, 1].map((side) => {
+    const hinge = group(root, 0.92 * side, 0, -0.946)
+    return { hinge, side, panel: group(hinge, -0.92 * side, 0, 0.946) }
+  })
+  function openDoors(amount) {
+    for (const { hinge, side } of doors) hinge.rotation.y = 1.147 * side * amount
+  }
+  skin(shell, glass, doors)
   fittings(shell)
-  cabin(shell)
+  cabin(shell, doors)
+  doors.forEach((d) => freeze(d.hinge))
   freeze(shell)
   let wheels = [],
     wipers = []
@@ -464,7 +499,7 @@ export function car(scene) {
     return Math.floor((weather * 3.4) / pi)
   }
   move(0, 0)
-  return { root, wheel, wheels, wipers, move, glass }
+  return { root, wheel, wheels, wipers, move, glass, doors, openDoors }
 }
 
 // The car faces back down the road during the final shot.

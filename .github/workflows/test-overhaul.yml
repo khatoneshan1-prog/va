@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [story, walk, escape, dialogue, conversations, offline, standalone, touch]
+        suite: [story, survival, walk, escape, dialogue, conversations, offline, standalone, touch]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -71,6 +71,7 @@ jobs:
           trap 'kill "$!"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3178/ -o /dev/null
           case "${{ matrix.suite }}" in
+            survival) python3 -u tests/survival.py ;;
             story) python3 -u tests/story.py --high --shots ;;
             walk) python3 -u tests/walk.py ;;
             escape) python3 -u tests/escape.py ;;

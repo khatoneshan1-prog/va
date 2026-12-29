@@ -55,7 +55,7 @@ nosave|Local storage unavailable. Keep this tab open.|ذخیره‌سازی در
 loadfail|Could not load the game. Check WebGL 2 and the downloaded files.|بازی بارگذاری نشد. پشتیبانی از وب‌جی‌ال ۲ و فایل‌های دانلودشده را بررسی کن.
 help|Controls|راهنمای بازی
 guide|Move with the left stick and drag to look. Aim and tap the hand to interact. Tap sprint or crouch to toggle. Film clues with the camera. Review evidence in the journal. If you’re followed, break line of sight before hiding.|با اهرم سمت چپ حرکت کن و با کشیدن انگشت اطراف را ببین. نشانه را روی وسیله بگیر و دکمهٔ دست را بزن. برای دویدن یا نشستن یک بار بزن. از سرنخ‌ها فیلم بگیر و در دفترت مرورشان کن. اگر تعقیبت کردند، قبل از پنهان شدن از دیدشان خارج شو.
-keys|WASD move · Drag or arrows look · E use · Shift sprint · C crouch · F light · R record · I journal · Esc pause|حرکت WASD · نگاه با کشیدن یا جهت‌ها · تعامل E · دویدن Shift · نشستن C · چراغ F · ضبط R · کیف I · توقف Esc
+keys|WASD move · Drag or arrows look · E use · Shift sprint · C crouch · F light · R record · P phone · Double-click for mouse look · I journal · Esc pause|حرکت WASD · نگاه با کشیدن یا جهت‌ها · تعامل E · دویدن Shift · نشستن C · چراغ F · ضبط R · گوشی P · دو کلیک برای قفل نشانگر · کیف I · توقف Esc
 tip|Left stick to move  ·  Drag to look  ·  Hand to interact|اهرم چپ برای حرکت · کشیدن برای نگاه · دست برای تعامل
 tipPC|WASD to move  ·  Drag to look  ·  E to interact|حرکت WASD · کشیدن برای نگاه · تعامل E
 credit|2007 Studio|ساخته استودیو ۲۰۰۷
@@ -259,7 +259,7 @@ emptyCell|The flashlight is dead.|باتری چراغ‌قوه تمام شد.
 locket|Silver locket|گردنبند نقره
 locketText|Two initials inside the lid. D and R. Inside, a curl of black hair is sewn into blue silk.|روی درِ قاب دو حرف حک شده، «د» و «ر». یک دسته موی سیاه را به آستر ابریشمیِ آبی دوخته‌اند.
 receipt|Studio invoice|رسید عکاسخانه
-receiptText|Rana Nouri. Twelve copies. Retouch the burn on the left cheek. Do not send a copy to the house. The last package was opened.|رعنا نوری، دوازده قطعه. جای سوختگی روی گونهٔ چپ را رتوش کنید. به خانه نفرستید. بستهٔ قبلی را باز کرده بودند.
+receiptText|Rana Nouri. Twelve copies. Retouch the burn on the left cheek. Do not send a copy to the house. The last package was opened. Enclosed with the order, a photograph of my locket and a shellac record.|رعنا نوری، دوازده قطعه. جای سوختگی روی گونهٔ چپ را رتوش کنید. به خانه نفرستید. بستهٔ قبلی را باز کرده بودند. عکس گردنبندم و یک صفحهٔ گرامافون را هم همراه سفارش فرستاده‌ام.
 photograph|Torn photograph|عکس پاره
 photographText|On the back, in Mina’s hand. “Mother, a week before the fire. They told me she’d already gone.”|پشت عکس، به خط مینا: «مادرم، یک هفته قبل از آتش‌سوزی. به من گفته بودند آن موقع دیگر اینجا نبوده.»
 fromLeft|The notches read from left to right.|خط‌ها را از چپ به راست می‌خواندند.

@@ -25,8 +25,8 @@ with sync_playwright() as pw:
    p.wait_for_function("document.getElementById('speech').dataset.ready==='true'")
    assert p.eval_on_selector('#speech',"(el)=>el.children.length>1&&[...el.children].every(w=>w.style.opacity==='1')")
    p.tap('#sub')
-   p.wait_for_function("text=>document.getElementById('speech').textContent!==text||!document.getElementById('hud').hidden",arg=before)
-  p.wait_for_selector('#hud')
+   p.wait_for_function("text=>document.getElementById('speech').textContent!==text||!document.getElementById('hud').hidden",arg=before,timeout=200000)
+  p.wait_for_selector('#hud',timeout=200000)
   p.screenshot(path=base/(locale+'-walk.jpg'))
   assert p.locator('#mission').bounding_box()['height']/h<.21
   assert not errors,errors

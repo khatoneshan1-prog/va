@@ -40,6 +40,7 @@ export function storage(w, p, width, h, d, fridge = false, sink = false) {
         }
     }
   }
+  const obstructions = []
   const mount = group(w.scene, ...origin.toArray())
   mount.rotation.y = angle
   for (let sign of [-1, 1]) {
@@ -66,6 +67,7 @@ export function storage(w, p, width, h, d, fridge = false, sink = false) {
     const a = w.add(fridge ? 'fridge' : 'locker', ...pos.toArray(), {
       block,
       track,
+      obstructions,
       angle,
       width: W,
       height: H,
@@ -105,6 +107,7 @@ export function storage(w, p, width, h, d, fridge = false, sink = false) {
     if (fridge) {
       const end = origin.z + W / 2
       a.bounds = w.layout.add(0, origin.x - z - W / 2, end - W / 2, W + 0.14, W + 0.14, 'tall')
+      obstructions.push(a.bounds)
       // Narrow the sweep to its current leaf (the two heights share this footprint).
       a.bounds.minX = origin.x - z - 0.055
       a.bounds.maxZ = end + 0.069

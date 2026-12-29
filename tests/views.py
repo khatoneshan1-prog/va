@@ -32,6 +32,18 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'parting' in sys.argv:
+  ev('document.getElementById("hud").style.display="";qa.auto=false;qa.stageSet(6);qa.aim("entry",0,0,7.3);qa.use()')
+  for i,n in enumerate([60,80,94,19,25,28,42,110,48]):
+   if i in (2,3):
+    ev('''()=>{const s=document.getElementById("sub")
+      if(document.getElementById("speech").dataset.ready!=="true")s.click()
+      s.click()}''')
+   ev('n=>qa.stepScene(n)',n)
+   assert ev('qa.mode')=='parting'
+   if i==4: assert ev('w.friend.root.position.z>10')
+   if i==8: assert ev('w.friend.root.position.z>23.5')
+   snap('parting-%d'%i)
  if 'ending' in sys.argv:
   ev('document.getElementById("hud").style.display="";qa.stageSet(13);qa.moveEnd()')
   assert ev('qa.mode')=='ending'

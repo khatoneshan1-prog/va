@@ -65,6 +65,29 @@ with sync_playwright() as pw:
             ev('t=>qa.simulate(t+.1)',count*duration)
             assert ev('qa.mode')==('play' if mode=='parting' else 'panel')
             print(lang,mode,len(lines),'lines held, revealed and advanced',flush=True)
+    # Rapid reveals still allow the door swing, exit and camera turn to finish.
+    advance = """()=>{const el = document.querySelector('#sub')
+        if (document.querySelector('#speech').dataset.ready!='true') el.click()
+        el.click()}"""
+    ev('qa.restart();qa.stageSet(6);qa.aim("entry",0,0,7.3);qa.use();qa.stepScene(1)')
+    for mode,count in [('parting',3),('ending',4)]:
+        if mode=='ending':
+            ev('qa.stageSet(13);qa.moveEnd();qa.stepScene(1)')
+        for i in range(count):
+            assert ev('qa.mode')==mode
+            assert ev('document.getElementById("speech").textContent')
+            ev(advance)
+            if i+1<count:
+                ev('qa.stepScene(19)')
+        ev('qa.stepScene(44)')
+        assert ev('qa.mode')==mode
+        if mode=='parting':
+            assert ev('qa.world.friend.root.position.z > 10 && qa.world.friend.root.visible')
+        else:
+            assert ev('qa.world.foe.root.visible && Math.cos(qa.world.camera.rotation.y)>.99')
+        ev('qa.stepScene(26)')
+        assert ev('qa.mode')==('play' if mode=='parting' else 'panel')
+        print(mode,'rapid advances preserved the action',flush=True)
     ev('qa.restart();qa.captions=false;qa.stageSet(6);qa.aim("entry",0,0,7.3);qa.use()')
     ev('cues.length=0;qa.simulate(.2)')
     assert ev('qa.world.friend.speaking && document.getElementById("sub").hidden')

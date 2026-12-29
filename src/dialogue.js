@@ -136,9 +136,12 @@ export function sceneStep(mode, t, dt, allowed, manual) {
   const [count, length] = scenes[mode]
   const boundary = (allowed + 1) * length
   if (allowed >= count) {
-    // A second tap can finish the text immediately. Let the camera finish turning.
-    const turning = mode === 'ending' && t < (count - 1) * length + 1.6
-    return Math.min(t + dt * (turning ? 1 : 6), length * count + 0.01)
+    // A quick tap can finish the text before the door has even opened.
+    // Give Arman time to cross the threshold, or the camera time to turn.
+    // The explicit Skip button still takes effect immediately.
+    const settle = mode === 'parting' ? 1.85 : mode === 'ending' ? 1.6 : 0
+    const moving = t < (count - 1) * length + settle
+    return Math.min(t + dt * (moving ? 1 : 6), length * count + 0.01)
   }
   if (t < allowed * length) return Math.min(allowed * length, t + dt * 6)
   // Hold before the exit fade so the last subtitle is always readable.

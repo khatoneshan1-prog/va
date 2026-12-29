@@ -17,6 +17,15 @@ window.qa={
  stageSet(n){state.base="salon";progress(n)},
  get stage(){return state.stage},get mode(){return mode},
  simulate(d){sceneTime=d;frame(performance.now()+16)},
+ // Step game time and the actor rigs together. Draw the last frame at full quality.
+ stepScene(n,hz=30){
+   const draw=world.draw
+   try{
+     world.draw=()=>{}
+     for(let i=1;i<n;i++)frame(last+1000/hz)
+   } finally {world.draw=draw}
+   frame(last+1000/hz)
+ },
  aim(id,x,y,z,variant){
  let a=world.items.filter(a=>a.id===id&&(!variant||a.item===variant)).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0]
  if(!a)throw Error(id)

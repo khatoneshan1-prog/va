@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b0d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Villa 7 Preview" />
+    <meta name="robots" content="noindex" />
+    <title>Abandoned Villa 7 Preview • 2007 Studio</title>
+    <link rel="manifest" href="game.webmanifest" />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="vignette"></div>
+    <div id="blind" hidden></div>
+    <main id="menu">
+      <canvas id="rain"></canvas>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 42 40" fill="currentColor">
+            <path
+              d="M7 3L12 0 10 38 7 32ZM15 4L20 1 17 40 14 35ZM24 1L28 5 24 37 22 33ZM31 3L36 6 30 39 29 28ZM0 28L42 9 38 14Z"
+            /></svg
+          >2007 STUDIO
+        </div>
+        <div class="utility">
+          <button id="audio" data-icon="sound"></button><button id="full" data-icon="full"></button>
+        </div>
+      </header>
+      <section class="home">
+        <div class="title">
+          <h1 id="logo">Abandoned<br />Villa</h1>
+        </div>
+        <p class="tag" data-t="tag"></p>
+        <nav id="options">
+          <button id="new" data-icon="play" data-t="new"></button>
+          <button id="continue" data-icon="continue" data-t="continue" disabled></button>
+          <button id="settings" data-icon="settings" data-t="settings"></button>
+          <button id="language" data-icon="language" data-t="language"></button>
+          <button id="credits" data-icon="credits" data-t="credits"></button>
+        </nav>
+      </section>
+      <footer>
+        <span id="phones" data-icon="phones" data-t="phones"></span
+        ><span id="version">V 7.0 • DEVELOPMENT</span>
+      </footer>
+    </main>
+    <section id="loading" hidden>
+      <div class="brand">2007 STUDIO</div>
+      <h2 data-t="title"></h2>
+      <progress id="progress" max="1"></progress>
+      <p data-t="phones"></p>
+      <p id="issue"></p>
+    </section>
+    <section id="hud" hidden>
+      <div id="mission">
+        <small id="chapter"></small>
+        <div id="task"></div>
+      </div>
+      <div id="top">
+        <button id="bag" data-icon="bag"></button><button id="pause" data-icon="pause"></button>
+      </div>
+      <div id="joystick"><div id="thumb"></div></div>
+      <div id="controls">
+        <button id="sprint" data-icon="sprint"></button><button id="crouch" data-icon="crouch"></button
+        ><button id="lamp" data-icon="lamp"></button><button id="record" data-icon="record"></button
+        ><button id="use" data-icon="use"></button>
+      </div>
+      <div id="cross"></div>
+      <div id="prompt"></div>
+      <div id="stamina"><div></div></div>
+      <div id="notice"></div>
+    </section>
+    <div id="finder" hidden><b id="rec"></b><span id="counter"></span><i></i><i></i><i></i><i></i></div>
+
+    <button id="sub" hidden><b id="speaker"></b><span id="speech"></span><small id="nextLine"></small></button>
+    <button id="skip" hidden data-t="skip"></button>
+    <div id="overlay" hidden><article id="panel"></article></div>
+    <script defer src="game.js"></script>
+  </body>
+</html>

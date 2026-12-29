@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: villa-development-${{ github.ref }}
+  group: villa-development-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   web:
@@ -39,11 +39,11 @@ jobs:
           retention-days: 7
   chromium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 26
     strategy:
       fail-fast: false
       matrix:
-        suite: [quality, story, survival, walk, escape, dialogue, conversations, offline, standalone, touch]
+        suite: [quality, story, survival, walk, escape, dialogue-fa, dialogue-en, conversations, offline, standalone, touch]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -76,7 +76,8 @@ jobs:
             story) python3 -u tests/story.py --high --shots ;;
             walk) python3 -u tests/walk.py ;;
             escape) python3 -u tests/escape.py ;;
-            dialogue) python3 -u tests/dialogue.py ;;
+            dialogue-fa) python3 -u tests/dialogue.py fa-IR ;;
+            dialogue-en) python3 -u tests/dialogue.py en-US ;;
             conversations) python3 -u tests/conversations.py ;;
             offline) python3 -u tests/offline.py http://127.0.0.1:3178/ --shots ;;
             standalone) python3 -u tests/standalone.py ;;

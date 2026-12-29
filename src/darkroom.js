@@ -195,8 +195,8 @@ export function darkroom(world, bench) {
     get amount() {
       return amount.value
     },
-    reset() {
-      complete = false
+    reset(developed=false) {
+      complete = developed
       close()
     },
     start() {

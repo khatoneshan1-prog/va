@@ -11,6 +11,7 @@ with sync_playwright() as pw:
         w,h=sizes[0]
         page = browser.new_page(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=True,
                                 reduced_motion='reduce', locale='fa-IR', service_workers='block')
+        page.set_default_timeout(120000)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text[:240]) if m.type == 'error' else None)
@@ -58,7 +59,7 @@ with sync_playwright() as pw:
             if w<h:
                 assert page.is_visible('#rotate') and not page.is_visible('#hud')
                 continue
-            visible(['joystick','bag','pause','sprint','lamp','crouch','use','record'])
+            visible(['joystick','phone','bag','pause','sprint','lamp','crouch','use','record'])
             assert page.locator('#task').get_attribute('dir') == 'rtl'
         page.tap('#record')
         page.wait_for_selector('#finder')

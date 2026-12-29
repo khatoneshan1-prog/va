@@ -373,6 +373,7 @@ function reset(saved) {
   grip.phase = 0
   world.recordPlayer.reset()
   haunt.reset()
+  world.tray.reset(state.notes.includes('proofNote'))
   for (let [i, d] of world.layout.doors.entries()) {
     restoreDoor(d, state.doors?.[i] ?? d.defaultOpen, state.swings?.[i])
     d.locked = false
@@ -606,6 +607,7 @@ function use() {
     if (world.recordPlayer.start() && n >= 7 && !state.heardRecord) {
       state.heardRecord = true
       if (!state.notes.includes('recordNote')) state.notes.push('recordNote')
+      checkpoint()
       exchange('musicFirst', 'musicSecond')
     }
     return
@@ -1131,7 +1133,10 @@ function play(dt) {
   if (!playing()) return
   let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle, torch)
   if (dread.printed) say('pressReply')
-  if (world.tray.complete && !state.notes.includes('proofNote')) state.notes.push('proofNote')
+  if (world.tray.complete && !state.notes.includes('proofNote')) {
+   state.notes.push('proofNote')
+   checkpoint()
+  }
   if (dread.answer) say('tvAnswer')
   const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
   if (world.projector.update(dt, time, p, n, prefs.gentle, busy, film)) {

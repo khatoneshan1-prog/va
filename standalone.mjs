@@ -10,7 +10,8 @@ function data(path) {
 }
 let content = {}
 let licenses = []
-for (const path of readdirSync('assets', { recursive: true })) {
+for (const relative of readdirSync('assets', { recursive: true }).sort()) {
+  const path = relative.replaceAll('\\', '/')
   let f = 'assets/' + path
   if (f.endsWith('.txt')) licenses.push(text(f))
   if (
@@ -30,7 +31,7 @@ const bundle = await build({
     {
       name: 'inline-files',
       setup(api) {
-        api.onLoad({ filter: /src\/(mesh|audio|ui)\.js$/ }, (args) => {
+        api.onLoad({ filter: /src[\\/](mesh|audio|ui)\.js$/ }, (args) => {
           const contents = text(args.path)
             .replace(
               "loader.loadAsync('assets/' + name + '.webp')",
@@ -68,4 +69,8 @@ let page = text('index.html')
       licenses.join('\n').replaceAll('<', '&lt;') +
       '</template></body>',
   )
-writeFileSync(process.argv[2] || '../Abandoned-Villa-7.0-dev.html', page)
+for (const key of ['assets/sound/wood.mp3','assets/atlas.webp','assets/witness.webp']) {
+  if(!content[key] || !page.includes('embedded[')) throw Error('Offline references missing: '+key)
+}
+if(/fetch\(["']assets|loadAsync\(["']assets/.test(page))throw Error('Network dependency in offline game')
+writeFileSync(process.argv[2] || '../Abandoned-Villa-8.0-dev.html', page)

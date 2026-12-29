@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   apple:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 22
     steps:
       - uses: actions/checkout@v5

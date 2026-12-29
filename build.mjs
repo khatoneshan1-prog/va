@@ -16,7 +16,7 @@ let files = [
   'game.webmanifest',
   ...readdirSync('assets', { recursive: true, withFileTypes: true })
     .filter((f) => f.isFile())
-    .map((f) => f.parentPath + '/' + f.name),
+    .map((f) => f.parentPath.replaceAll('\\', '/') + '/' + f.name),
 ].sort()
 let hash = createHash('sha256')
 for (const f of files) hash.update(f).update(readFileSync(f))

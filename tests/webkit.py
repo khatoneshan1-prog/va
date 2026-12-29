@@ -24,14 +24,18 @@ with sync_playwright() as pw:
                  !button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
             })""",ids)
             assert not failed, (failed, page.viewport_size)
+        if h>w:
+            assert page.is_visible('#rotate') and not page.is_visible('#new')
+            page.close()
+            return
         visible(['new','settings','credits','language'])
         page.tap('#settings')
-        assert page.locator('#panel input[type=checkbox]').last.is_checked()
+        assert page.locator('#panel input[type=checkbox]').nth(2).is_checked()
         page.tap('#panel button')
         print(engine, browser.version, 'Persian menu, touch, reduced motion passed')
         gl=ev("!!document.createElement('canvas').getContext('webgl2')")
         assert gl, 'WebGL 2 unavailable on runner'
-        page.tap('#new')
+        page.tap('#new');page.tap('#begin')
         page.wait_for_selector('#skip, #issue button', timeout=90000)
         assert page.is_visible('#skip'), (errors, page.locator('#issue').text_content())
         page.tap('#skip')
@@ -51,6 +55,9 @@ with sync_playwright() as pw:
                const b=document.getElementById('hud').getBoundingClientRect()
                return Math.abs(b.width-innerWidth)<1 && Math.abs(b.height-innerHeight)<1
             }""")
+            if w<h:
+                assert page.is_visible('#rotate') and not page.is_visible('#hud')
+                continue
             visible(['joystick','bag','pause','sprint','lamp','crouch','use','record'])
             assert page.locator('#task').get_attribute('dir') == 'rtl'
         page.tap('#record')
@@ -64,7 +71,7 @@ with sync_playwright() as pw:
         assert not errors,errors
         print(engine, 'passed control placement, start, recording and pause',sizes)
         page.close()
-    sizes=[(390,844),(844,390),(667,375),(932,430)]
+    sizes=[(844,390),(390,844),(667,375),(932,430)]
     if engine=='webkit':
         # Playwright's emulated mobile WebKit can retain the original virtual screen on resize.
         # Test true mobile emulation at launch in each orientation, then resize a touch window.

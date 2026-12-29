@@ -164,11 +164,11 @@ window.walkCampaign = function (base, hz = 30) {
     wait(1.1)
     walk([0, 6], [0, -4.3], [2.46, -6])
     door()
-    walk([5.75, -6], [5.75, -3.6], [7.45, -3.39])
+    walk([5.75, -6], [6.14, -4.86])
     interact('drawer', 'fuse')
     stage(3)
     walk(
-      [5.75, -3.6],
+      [5.75, -5.23],
       [5.75, -6],
       [1.35, -6],
       [1.35, -3.52],
@@ -226,7 +226,7 @@ window.walkCampaign = function (base, hz = 30) {
         [0, 3.58],
       )
       interact('vault')
-      for (const digit of [4, 1, 7]) button(digit)
+      for (const digit of [7,1,3]) button(digit)
     })
     leg(11, () => {
       wait(1.19)

@@ -27,6 +27,23 @@ export function contents(slide, item) {
     rod(bow, [-0.173, 0, 0], [-0.021, 0, 0], 0.009, brass)
     for (let j = 0; j < 3; j++)
       box(bow, -0.166 + 0.015 * j, 0, 0.017, 0.01, 0.013, j === 1 ? 0.024 : 0.042, brass)
+  } else if (item === 'battery') {
+    for (let j of [-1, 1]) {
+      const z = j * 0.038
+      rod(object, [-0.09, 0.033, z], [0.09, 0.033, z], 0.032, [0x342f22, -1, 0, 0.46])
+      rod(object, [0.04, 0.033, z], [0.08, 0.033, z], 0.033, brass)
+      rod(object, [0.09, 0.033, z], [0.099, 0.033, z], 0.012, ivory)
+    }
+  } else if (item === 'locket') {
+    tube(object, 0, 0.021, 0, 0.073, 0.028, brass, 0.073, 20)
+    ring(object, 0, 0.041, 0, 0.05, 0.009, ivory).rotation.x = pi / 2
+    ring(object, 0.088, 0.022, 0, 0.023, 0.008, brass).rotation.x = pi / 2
+  } else if (item === 'receipt' || item === 'photograph') {
+    box(object, 0, 0.008, 0, 0.25, 0.012, 0.235, ivory)
+    box(object, 0, 0.017, 0, 0.223, 0.202, 0.003, [
+      0xe6c6a9,
+      item === 'receipt' ? 0 : 9,
+    ]).rotation.x = -pi / 2
   } else if (item === 'fuse') {
     const barrel = (x, w, r, m) =>
       rod(object, [x - w / 2, 0.036, 0], [x + w / 2, 0.036, 0], r, m, r, 18)
@@ -55,6 +72,8 @@ export function mountDrawer(layout, level, x, z, angle, slide, item) {
 }
 
 export function available(a, stage) {
+  if (a.taken) return false
+  if (['battery', 'locket', 'receipt', 'photograph'].includes(a.item)) return true
   return (a.item === 'key' && stage === 7) || (a.item === 'fuse' && stage === 2)
 }
 export function canTake(a, stage) {

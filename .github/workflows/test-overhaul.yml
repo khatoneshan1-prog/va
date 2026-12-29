@@ -4,6 +4,7 @@ on:
     branches:
       - overhaul-6-qa
       - rebuild-7
+      - overhaul-8
 permissions:
   contents: read
 concurrency:

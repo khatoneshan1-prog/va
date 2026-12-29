@@ -27,7 +27,7 @@ def run(browser, bundle, base, lang, rate):
             "localStorage.setItem('villa5.prefs', JSON.stringify(" + json.dumps(prefs) + "))"
         )
         page.goto("http://127.0.0.1:3178/")
-        page.locator("#new").click()
+        page.locator("#new").click();page.locator("#begin").click()
         page.wait_for_selector("#skip", timeout=90000)
         result = page.evaluate(
             """([base, rate]) => {

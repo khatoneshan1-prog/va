@@ -161,10 +161,10 @@ export function details(w) {
   portrait(-5.42, 5.48, -8.78, 0, 1.03, 1.29, 19, 0.07)
   portrait(10.39, 5.26, -3.16, pi, 1.27, 1.19, 18, 0.19)
   candles(-7.66, 0.86, -6.8, 3)
-  candles(7.435, 1.07, -4.756, 2)
+  candles(6.11, 1.07, -3.423, 2)
   stand(-5.51, 4.91, 2.69, 0.06)
   stand(-7.88, 1.08, -7.07, 0.21)
-  stand(7.82, 1.29, -4.69, 0.08)
+  stand(5.66, 1.29, -3.5, pi + .08)
   stand(8.15, 4.91, -3.64, pi)
   // The kitchenette, pantry and work room.
   for (let i = 0; i < 6; i++) {

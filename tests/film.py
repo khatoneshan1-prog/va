@@ -12,7 +12,7 @@ with sync_playwright() as pw:
  page.route('**/game.js',lambda route:route.fulfill(path=scratch/'qa.js',content_type='application/javascript'))
  page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:2,autoTalk:true}))')
  page.goto('http://127.0.0.1:3178')
- page.click('#new')
+ page.click('#new');page.click('#begin')
  page.wait_for_selector('#skip',timeout=90000)
  page.evaluate('window.requestAnimationFrame=()=>0;document.querySelector("#skip").click();qa.settle()')
  for occupied in [False,True]:

@@ -1,3 +1,20 @@
+import { generate, solution, settingsForRun, safeName, itemAt } from './runs.js'
+import { contents } from './drawers.js'
+import { tapePolicy } from './recording.js'
+import { address } from './ui.js'
+let newName = '',
+  difficulty = 0,
+  scenario,
+  seedOverride
+const nightmare = () => difficulty === 2
+const objective = () =>
+  tr(
+    difficulty === 2
+      ? 'ch' + chapter(state.stage)
+      : difficulty
+        ? 'hard' + state.stage
+        : 'obj' + state.stage,
+  )
 import { backSeat } from './vehicle.js'
 import { phonograph } from './music-room.js'
 import { moveDrawer, canTake, available } from './drawers.js'
@@ -96,6 +113,7 @@ function change(next) {
   show('loading', mode === 'loading')
   show('skip', ['intro', 'ending', 'parting'].includes(mode))
   if (mode === 'menu') {
+    $('stats').hidden = true
     home()
     $('view').style.filter = ''
     $('vignette').style.background = ''
@@ -138,7 +156,7 @@ function menu() {
 function openSettings(back, onlyLang = false) {
   settings(back, onlyLang, () => {
     audioSettings()
-    if (p) updateHUD()
+    if (p && state) updateHUD()
     if (line && until > time) until = manual() ? Infinity : time + 4.2
   })
 }
@@ -154,12 +172,12 @@ function pause() {
   }
   change('panel')
   let panel = () =>
-    dialog('pause', note('obj' + state.stage), [
+    dialog('pause', '<p>' + objective() + '</p>', [
       ['resume', resume],
       ['bag', journal],
       ['help', () => dialog('help', note('guide') + note('keys'), [['back', panel]])],
       ['settings', () => openSettings(panel)],
-      ['retry', () => start(true)],
+      ...(nightmare() ? [] : [['retry', () => start(true)]]),
       ['menu', menu],
     ])
   panel()
@@ -173,7 +191,14 @@ function journal() {
   let items = state.items.map(tr).join(' · ')
   dialog(
     'bag',
-    note('obj' + state.stage) + '<p>' + tr('inventory') + ' • ' + (items || tr('empty')) + '</p>',
+    '<p>' +
+      objective() +
+      '</p>' +
+      '<p>' +
+      tr('inventory') +
+      ' • ' +
+      (items || tr('empty')) +
+      '</p>',
     [
       ...state.notes.map((k) => [k, () => inspect(k, journal)]),
       ...(hasTape() ? [['tape', () => playback(journal)]] : []),
@@ -183,9 +208,10 @@ function journal() {
 }
 function inspect(k, back = resume) {
   change('panel')
-  dialog(k, page(k, state.stills?.[k]), [['close', back]])
+  dialog(k, page(k, state.stills?.[k], scenario), [['close', back]])
 }
 function checkpoint() {
+  if (nightmare()) return
   state.position = { ...p }
   state.chapter = chapter(state.stage)
   state.swings = world.layout.doors.map((d) => d.sign)
@@ -249,7 +275,13 @@ function progress(n) {
   updateHUD()
 }
 function reset(saved) {
-  if (!saved) {
+  if (saved) {
+    difficulty = saved.difficulty ?? 0
+    newName = safeName(saved.name) || tr('visitorName')
+  }
+  address(newName)
+  tapePolicy(nightmare())
+  if (!saved && !nightmare()) {
     save('tape', null)
     save('backup', null)
     save('previous', null)
@@ -260,12 +292,35 @@ function reset(saved) {
   torchLevel = 1
   world.litWindow.visible = false
   state = saved || {
+    name: newName,
+    difficulty,
+    seed: seedOverride ?? (Math.random() * 4294967296) >>> 0,
     stage: 0,
     items: [],
     notes: [],
     base: null,
     position: { x: 0, y: 0, z: 24.27, yaw: 0, pitch: 0.16 },
   }
+  state.seed ??= 1982
+  scenario = generate(state.seed, difficulty)
+  world.rules = settingsForRun[difficulty]
+  state.looted ??= []
+  state.charge ??= 1
+  state.cells ??= 0
+  state.elapsed ??= 0
+  state.cut ??= []
+  for (const [i, a] of world.items.filter((a) => a.slide).entries()) {
+    a.pickup?.removeFromParent()
+    a.item = itemAt(scenario, i)
+    a.slot = i
+    a.taken = state.looted.includes(i)
+    a.pickup = a.item ? contents(a.slide, a.item) : null
+  }
+  world.marks.children.forEach((g, i) => {
+    const count = scenario.pattern[Math.floor(i / 7)]
+    g.visible = i % 7 < count
+    g.position.x = (7 - count) * 0.0275
+  })
   p = { ...state.position }
   eye = 1.62
   run = duck = film = exhausted = false
@@ -286,9 +341,9 @@ function reset(saved) {
     d.locked = false
   }
   for (let a of world.items)
-    if (a.slide || a.cupboard) {
+    if (a.slide || a.movePanel) {
       a.out = false
-      if (a.cupboard) a.movePanel(1)
+      if (a.movePanel) a.movePanel(4, [])
       if (a.slide) moveDrawer(a, state.stage, 1, [])
     }
   position(world.friend, 1.71, 0, 23, pi)
@@ -323,6 +378,8 @@ function reset(saved) {
   resume()
 }
 async function start(continuing = false) {
+  if (!continuing) address(newName)
+  screen.orientation?.lock?.('landscape')?.catch(() => {})
   if (loading) return
   loading = true
   change('loading')
@@ -417,7 +474,7 @@ function keypad() {
               panel()
               return
             }
-            if (code === '417') {
+            if (code === solution(scenario)) {
               let d = world.items.find((k) => k.id === 'vault')
               d.locked = false
               setDoor(d, true, p, 'hand', sound)
@@ -450,6 +507,7 @@ function use() {
   if (a.hide) {
     if (film) keepTape()
     current = null
+    if (!nightmare()) torch = false
     ai.hide(p, duck, torch)
     hidden = shelter = a
     entering = 0
@@ -546,7 +604,13 @@ function use() {
   }
   if (!a.slide && !a.cupboard && !['gramophone', 'tv', 'breaker', 'reel'].includes(a.id))
     sound('click', a)
-  if (id === 'cabinet') {
+  if (a.track) {
+    a.out = !a.out
+    if (a.out && !a.fridge)
+      for (const other of world.items)
+        if (other !== a && other.track?.parent === a.track.parent) other.out = false
+    sound(a.fridge ? 'iron' : a.out ? 'draw' : 'drawBack', a)
+  } else if (id === 'cabinet') {
     a.out = !a.out
     sound(a.out ? 'draw' : 'drawBack', a)
     if (a.out && !state.notes.includes('rule')) {
@@ -566,7 +630,23 @@ function use() {
     }
     a.pickup.visible = false
     sound('collect', a)
+    a.taken = true
+    state.looted.push(a.slot)
+    if (a.item === 'battery') {
+      if (state.charge < 0.01) {
+        state.charge = 1
+        torch = true
+      } else state.cells++
+      notify('battery')
+      return
+    }
     state.items.push(a.item)
+    if (!['key', 'fuse'].includes(a.item)) {
+      state.notes.push(a.item)
+      checkpoint()
+      inspect(a.item)
+      return
+    }
     if (a.item === 'fuse') {
       progress(3)
       notify('fuse')
@@ -654,16 +734,26 @@ function findTarget() {
       d = v.length()
     if (d > a.range || d < 0.04) return
     let dot = dir.dot(v.normalize())
-    let factor = dot - d * 0.038 + (a.leaf && !a.open ? 0.065 : 0) - (a.leaf && a.open ? 0.082 : 0)
+    let factor =
+      dot -
+      d * 0.023 +
+      (a.slide && a.out && available(a, state.stage) ? 0.086 : 0) +
+      (a.track && a.out ? 0.026 : 0) +
+      (a.leaf && !a.open ? 0.065 : 0) -
+      (a.leaf && a.open ? 0.082 : 0)
     const radius = a.hide
-      ? 0.58
-      : a.id === 'friend'
-        ? 0.31
-        : a.rig
-          ? 0.44
-          : a.id === 'portrait'
-            ? 0.65
-            : 0.335
+      ? 0.91
+      : a.track
+        ? 0.59
+        : a.slide
+          ? 0.285
+          : a.id === 'friend'
+            ? 0.31
+            : a.rig
+              ? 0.44
+              : a.id === 'portrait'
+                ? 0.65
+                : 0.335
     if (
       dot <= 0 ||
       (!a.leaf && d * Math.sqrt(Math.max(0, 1 - dot * dot)) > radius) ||
@@ -699,6 +789,13 @@ function findTarget() {
       check(a, { x: a.rig.position.x, y: a.rig.position.y + 0.48, z: a.rig.position.z + 0.16 })
     }
     if (a.id === 'tv' && p.z <= a.z) continue
+    if (a.track) {
+      if ((p.x - a.x) * Math.sin(a.angle) + (p.z - a.z) * Math.cos(a.angle) < -0.09) continue
+      const centre = a.track.localToWorld(V(a.fridge ? -a.width / 2 : 0, 0, 0.048))
+      check(a, centre)
+      if (a.out) check(a)
+      continue
+    }
     if (a.cupboard) {
       if (p.z >= a.z) continue
       check(a)
@@ -709,7 +806,12 @@ function findTarget() {
       if ((p.z - a.face) * a.direction < 0.04) continue
       const z = a.z + a.direction * a.slide.position.z
       // Keep the moving grip and visible contents within the interaction area.
-      check(a, { x: a.x, y: a.y, z })
+      const x = Math.min(
+        a.x + 0.68,
+        Math.max(a.x - 0.68, pos.x + dir.x * ((z - pos.z) / (dir.z || 0.0001))),
+      )
+      check(a, { x, y: a.y, z })
+      if (a.out) check(a)
       if (a.out) check(a, { x: a.x, y: a.y - 0.048, z: z - 0.3 * a.direction })
       continue
     }
@@ -740,9 +842,11 @@ function prompt() {
   }
   if (a.id === 'tv' && world.receiver.active) return tr('tvOff')
   if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
+  if (a.track && a.out) return tr('shutCabinet')
   if (a.cupboard && a.out) return tr('shutCabinet')
   if (a.slide && a.out) {
-    if (canTake(a, n)) return tr(a.item === 'key' ? 'takeKey' : 'takeFuse')
+    if (canTake(a, n))
+      return tr(a.item === 'key' ? 'takeKey' : a.item === 'fuse' ? 'takeFuse' : a.item)
     if (available(a, n)) return a.stopped ? tr('drawerSpace') : ''
     return tr('push')
   }
@@ -767,7 +871,7 @@ function updateObjects(dt) {
     if (a.leaf) {
       tickDoor(a, dt, bodies)
     }
-    if (a.cupboard) a.movePanel(dt)
+    if (a.movePanel) a.movePanel(dt, bodies)
     if (a.slide) moveDrawer(a, n, dt, bodies)
     if (a.rig) a.rig.visible = a.id === state.base
   }
@@ -781,7 +885,7 @@ function updateHUD() {
   let n = state.stage
   let label = tr('ch' + chapter(n))
   if (label !== $('chapter').textContent) $('chapter').textContent = label
-  let task = tr('obj' + n) + (n === 12 ? ' · ' + tr(state.base) : '')
+  let task = objective()
   if (task !== lastObjective) {
     $('task').textContent = task
     lastObjective = task
@@ -868,7 +972,7 @@ function play(dt) {
   if (shelter) {
     let h = shelter
     const a = h.yaw,
-      bed = h.hide === 'bed'
+      bed = h.hide !== 'wardrobe'
     const smooth = (x) => {
       x = Math.max(0, Math.min(1, x))
       return x * x * (3 - 2 * x)
@@ -1076,7 +1180,7 @@ function frame(now) {
     if (sceneTime > 1.45) {
       change('panel')
       dialog('dead', note('advice'), [
-        ['retry', () => start(true)],
+        nightmare() ? ['restart', () => start()] : ['retry', () => start(true)],
         ['menu', menu],
       ])
       return
@@ -1127,20 +1231,56 @@ let input = controls(
     p.yaw += a
     p.pitch = Math.max(-1.25, Math.min(1.23, p.pitch + b))
     if (hidden) {
-      const bed = hidden.hide === 'bed',
+      const bed = hidden.hide !== 'wardrobe',
         arc = bed ? 0.89 : 0.32
       p.yaw = hidden.yaw + Math.max(-arc, Math.min(arc, p.yaw - hidden.yaw))
       p.pitch = Math.max(bed ? -0.22 : -0.62, Math.min(bed ? 0.29 : 0.61, p.pitch))
     }
   },
 )
-$('new').onclick = () =>
-  read('game')
-    ? dialog('new', note('confirm'), [
-        ['restart', () => start()],
-        ['back', menu],
-      ])
-    : start()
+function setup() {
+  dialog(
+    'new',
+    '<div class="setup"><label>' +
+      tr('yourName') +
+      '<input autocomplete="off" dir="auto" maxlength="22" id="alias"></label><label>' +
+      tr('difficulty') +
+      '<select id="difficulty">' +
+      ['normal', 'hard', 'nightmare']
+        .map((k, i) => '<option value="' + i + '">' + tr(k) + '</option>')
+        .join('') +
+      '</select></label><p id="rules"></p></div>',
+    [
+      [
+        'begin',
+        () => {
+          difficulty = Number($('difficulty').value)
+          newName = safeName($('alias').value) || tr('visitorName')
+          address(newName)
+          start()
+        },
+      ],
+      ['back', menu],
+    ],
+  )
+  const input = $('alias')
+  input.value = newName
+  input.placeholder = tr('visitorName')
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      $('begin').click()
+    }
+  }
+  $('panel').querySelector('button').id = 'begin'
+  $('difficulty').onchange = () => {
+    $('rules').textContent =
+      tr('rules' + $('difficulty').value) +
+      (read('game') && $('difficulty').value !== '2' ? ' ' + tr('confirm') : '')
+  }
+  $('difficulty').onchange()
+}
+$('new').onclick = setup
 $('continue').onclick = () => start(true)
 $('settings').onclick = () => openSettings(menu)
 $('language').onclick = () => openSettings(menu, true)

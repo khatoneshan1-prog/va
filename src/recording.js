@@ -6,7 +6,16 @@ image.width = 320
 image.height = 180
 const ctx = image.getContext('2d', { alpha: false })
 const clip = recording()
-let playing
+let playing,
+  temporary = false,
+  memory = []
+export function tapePolicy(nightmare) {
+  temporary = nightmare
+  memory = []
+}
+function getTape() {
+  return temporary ? memory : read('tape')
+}
 
 export function recordStart() {
   clip.reset()
@@ -15,7 +24,7 @@ export function recordStart() {
 export const latestFrame = () => clip.latest
 
 export function hasTape() {
-  return clipFrames(read('tape')).length > 0
+  return clipFrames(getTape()).length > 0
 }
 
 function capture(interference) {
@@ -44,12 +53,12 @@ export function sample(dt, interference) {
 }
 
 export function keepTape() {
-  return clip.flush((frames) => save('tape', frames))
+  return clip.flush((frames) => (temporary ? ((memory = frames), true) : save('tape', frames)))
 }
 
 export function playback(back) {
   clearInterval(playing)
-  const tape = clipFrames(read('tape'))
+  const tape = clipFrames(getTape())
   if (!tape.length) return back()
   let i = 0
   const persian = document.documentElement.lang === 'fa'

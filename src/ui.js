@@ -73,7 +73,12 @@ for (const [key, value] of Object.entries(defaults)) {
   const max = key === 'lang' ? 1 : ['quality', 'resolution'].includes(key) ? 3 : 100
   if (typeof value === 'number' && Number.isInteger(v) && v >= 0 && v <= max) prefs[key] = v
 }
-export const tr = (k) => dict[k]?.[prefs.lang] ?? k
+let player = ''
+export function address(name) {
+  player = name
+}
+export const tr = (k) =>
+  (dict[k]?.[prefs.lang] ?? k).replaceAll('{name}', '\u2068' + player + '\u2069')
 export function translate() {
   document.documentElement.lang = prefs.lang ? 'fa' : 'en'
   for (let el of document.querySelectorAll('[data-icon],[data-t]')) {
@@ -212,10 +217,16 @@ export function settings(back, onlyLang, change) {
   })
 }
 export const note = (k) => '<p>' + tr(k) + '</p>'
-export function page(k, frame) {
+export function page(k, frame, run) {
   const print = '<img class="print" src="assets/photo.webp" alt="">'
-  const tally = '<span class="tally" dir="ltr">⁄⁄⁄⁄　 ⁄　 ⁄⁄⁄⁄⁄⁄⁄</span>'
-  const text = note(k + 'Text')
+  const tally =
+    '<span class="tally" dir="ltr">' + run.pattern.map((n) => '⁄'.repeat(n)).join('　') + '</span>'
+  const text =
+    note(k + 'Text') +
+    (['plate', 'letter'].includes(k)
+      ? note(run.difficulty && run.inverse ? 'fromRight' : 'fromLeft') +
+        (run.difficulty === 2 ? note('complement') : '')
+      : '')
   if (k !== 'portrait' && k !== 'plate') return text
   if (!isFrame(frame)) return (k === 'portrait' ? print : tally) + text
   const still = '<img class="still" src="' + frame + '" alt="' + tr(k) + '">'

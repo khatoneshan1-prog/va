@@ -29,7 +29,7 @@ with sync_playwright() as pw:
  context.set_offline(True)
  p.reload()
  assert ev('document.documentElement.lang')=='fa'
- click('#new');p.wait_for_selector('#skip');click('#skip')
+ click('#new');click('#begin');p.wait_for_selector('#skip');click('#skip')
  p.wait_for_selector('#hud')
  snap('faGame')
  client=context.new_cdp_session(p)

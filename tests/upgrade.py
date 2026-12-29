@@ -92,7 +92,7 @@ def verify(browser, url):
     p.wait_for_function("navigator.serviceWorker.ready.then(r=>r.waiting?.state==='installed')")
     assert "6.0" in p.inner_text("#version")
     assert set(p.evaluate("caches.keys()")) == {old, new}
-    print("7.0 waited for the open 6.0 tab to close", flush=True)
+    print("8.0 waited for the open 6.0 tab to close", flush=True)
     # Keep this context alive without any document controlled by the game worker.
     q = ctx.new_page()
     q.set_default_timeout(90000)
@@ -109,7 +109,7 @@ def verify(browser, url):
     q.wait_for_function("caches.keys().then(a=>a.length===1)")
     assert q.evaluate("caches.keys()") == [new]
     assert q.evaluate("name=>caches.open(name).then(c=>c.keys()).then(k=>k.length)", new) == count
-    assert "7.0" in q.inner_text("#version")
+    assert "8.0" in q.inner_text("#version")
     assert q.evaluate("document.documentElement.lang") == "fa"
     assert q.evaluate("JSON.parse(localStorage['villa5.prefs']).quality") == 0
     assert q.evaluate("JSON.parse(localStorage['villa5.game'])") == before
@@ -124,7 +124,7 @@ def verify(browser, url):
     q.wait_for_selector("#replay")
     q.wait_for_function("document.querySelector('#replay img').naturalWidth===320")
     assert not errors, errors
-    print("7.0 resumed offline with Persian, quality, checkpoint and playable 6.0 footage", flush=True)
+    print("8.0 resumed offline with Persian, quality, checkpoint and playable 6.0 footage", flush=True)
     ctx.close()
 
 

@@ -195,7 +195,7 @@ test('Every actual bed and wardrobe has a walkable approach and a clear view out
       break
     }
   }
-  assert.equal(options.size, 10)
+  assert.equal(options.size, 13)
   for (const [b, group] of options) {
     assert.ok(group.length > 0, JSON.stringify(b))
     follow(at(0, b.l * 3.6, -4.74), group[0])

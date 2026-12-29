@@ -9,7 +9,7 @@ await build({
       '\n;\n' +
       readFileSync('tests/walk.js', 'utf8') +
       `
-window.qa={
+seedOverride=1982;window.qa={
  restart(){reset()},
  get lighting(){return uniforms},get world(){return world},get player(){return p},get target(){return current?.id},get clock(){return sceneTime},get ai(){return ai},
  set auto(v){prefs.autoTalk=v},

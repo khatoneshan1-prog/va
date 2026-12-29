@@ -1,3 +1,4 @@
+import { storage } from './storage.js'
 import { darkroom } from './darkroom.js'
 import { receiver } from './receiver.js'
 import { washstand, faucet, linens, kitchen } from './fixtures.js'
@@ -58,17 +59,6 @@ function chair(p, x, z, a) {
   q.rotation.y = a
   upholstery(q)
   q.scale.set(0.91, 1.1, 1.02)
-}
-function cabinet(p, w, h, d, metal = false) {
-  let m = metal ? iron : wood
-  b(p, 0, h / 2, 0, w, h, d, metal ? iron : oak)
-  for (let y of [0.09, h - 0.05, h]) b(p, 0, y, 0, w + 0.08, 0.075, d + 0.08, m)
-  for (let i of [-1, 1]) {
-    b(p, i * w * 0.248, h / 2, d * 0.5, w * 0.475, h - 0.23, 0.07, m, 0.018)
-    b(p, i * w * 0.248, h / 2, d * 0.5 + 0.039, w * 0.36, h - 0.41, 0.023, metal ? black : oak)
-    b(p, i * w * 0.248, h / 2, d * 0.5 + 0.053, w * 0.317, h - 0.49, 0.024, m)
-    c(p, i * 0.08, h * 0.49, d * 0.5 + 0.1, 0.017, 0.19, gold)
-  }
 }
 function book(p, x, y, z, a = 0) {
   let q = group(p, x, y, z)
@@ -311,39 +301,47 @@ export function furnish(world) {
     p.rotation.y = a
     legs(p, 1.68, 0.28, 0.78)
     b(p, 0, 1.02, 0, 1.68, 0.088, 0.78, wood, 0.02)
-    b(p, 0, 0.477, 0, 1.58, 0.492, 0.69, oak)
-    b(p, 0, 0.849, -0.359, 1.58, 0.253, 0.026, oak)
-    for (const side of [-1, 1]) b(p, side * 0.772, 0.847, 0, 0.043, 0.264, 0.705, wood)
+    b(p, 0, 0.625, -0.36, 1.58, 0.703, 0.026, oak)
+    for (const side of [-1, 1]) b(p, side * 0.772, 0.625, 0, 0.043, 0.703, 0.705, wood)
     b(p, 0, 0.243, 0, 1.647, 0.075, 0.736, wood, 0.014)
     let pivot = group(scene, x, l * 3.6, z)
     pivot.rotation.y = a
-    let slide = group(pivot)
-    for (let i = 0; i < 3; i++) {
-      let q = i === 2 ? slide : p
-      b(q, 0, 0.4 + 0.23 * i, 0.367, 1.49, 0.213, 0.07, wood, 0.014)
-      for (let j of [-1, 1]) o(q, j * 0.43, 0.4 + 0.23 * i, 0.43, 0.047, 0.034, 0.044, gold)
+    for (let i = 2; i >= 0; i--) {
+      const slide = group(pivot, 0, (i - 2) * 0.23)
+      b(slide, 0, 0.86, 0.367, 1.49, 0.213, 0.07, wood, 0.014)
+      b(slide, 0, 0.86, 0.403, 1.36, 0.138, 0.016, oak, 0.005)
+      for (let j of [-1, 1]) o(slide, j * 0.43, 0.86, 0.435, 0.047, 0.034, 0.044, gold)
+      b(slide, 0, 0.755, 0, 1.48, 0.04, 0.65, oak)
+      for (let j of [-1, 1]) b(slide, j * 0.72, 0.835, 0, 0.046, 0.16, 0.66, wood)
+      b(slide, 0, 0.835, -0.31, 1.407, 0.155, 0.035, oak)
+      if (i === 2)
+        for (const side of [-1, 1]) {
+          const papers = group(slide, side * 0.448, 0.778, 0.083)
+          papers.rotation.y = side * 0.13
+          for (let i = 0; i < 3; i++)
+            b(papers, 0, 0.004 * i, 0, 0.241, 0.003, 0.327, [0xd5b37e, 0]).rotation.y = i * 0.106
+          if (side === 1)
+            for (let i = 0; i < 2; i++)
+              rod(
+                papers,
+                [-0.078 + i * 0.026, 0.014, -0.071],
+                [-0.036 + i * 0.018, 0.014, 0.114],
+                0.006,
+                wood,
+              )
+          else
+            b(papers, -0.043, 0.014, 0.025, 0.123, 0.174, 0.003, [0xd4b387, 9]).rotation.x = -pi / 2
+        }
+      freeze(slide)
+      action(
+        p,
+        'drawer',
+        0,
+        0.86 + slide.position.y,
+        0.46,
+        mountDrawer(layout, l, x, z, a, slide, i === 2 ? item : undefined),
+      )
     }
-    b(slide, 0, 0.755, 0, 1.48, 0.04, 0.65, oak)
-    for (let j of [-1, 1]) b(slide, j * 0.72, 0.835, 0, 0.046, 0.16, 0.66, wood)
-    b(slide, 0, 0.835, -0.31, 1.407, 0.155, 0.035, oak)
-    for (const side of [-1, 1]) {
-      const papers = group(slide, side * 0.448, 0.778, 0.083)
-      papers.rotation.y = side * 0.13
-      for (let i = 0; i < 3; i++)
-        b(papers, 0, 0.004 * i, 0, 0.241, 0.003, 0.327, [0xd5b37e, 0]).rotation.y = i * 0.106
-      if (side === 1)
-        for (let i = 0; i < 2; i++)
-          rod(
-            papers,
-            [-0.078 + i * 0.026, 0.014, -0.071],
-            [-0.036 + i * 0.018, 0.014, 0.114],
-            0.006,
-            wood,
-          )
-      else b(papers, -0.043, 0.014, 0.025, 0.123, 0.174, 0.003, [0xd4b387, 9]).rotation.x = -pi / 2
-    }
-    freeze(slide)
-    action(p, 'drawer', 0, 0.86, 0.46, mountDrawer(layout, l, x, z, a, slide, item))
     lamp(p, -0.57, 1.066, 0, true)
     book(p, 0.23, 1.072, 0.05, 0.3)
     return p
@@ -476,6 +474,7 @@ export function furnish(world) {
   lamp(p, -0.9, 0.85, 0, true)
   book(p, 0.76, 0.86, 0.25)
   b(p, 0.03, 0.86, 0.21, 0.32, 0.009, 0.41, white).rotation.y = -0.09
+  action(p, 'table', 0, 0.42, 0.52, { hide: 'table', yaw: pi, range: 2.6 })
   action(p, 'press', 0, 0.93, 0.22)
   chair(p, 0, -1.03, 0)
   layout.add(0, -7.61, -7.83, 0.56, 0.56, 'low')
@@ -483,6 +482,8 @@ export function furnish(world) {
   rug(7.46, 5.56, 4.54, 4.02)
   p = place(7.84, 5.31, 2.62, 2.6)
   table(p, 1.46, 2.58)
+  for (const sign of [-1, 1])
+    action(p, 'table', 0, 0.49, sign * 1.29, { hide: 'table', yaw: sign > 0 ? pi : 0, range: 2.6 })
   vase(p, 0, 0.84, 0)
   for (let i of [-1, 1])
     for (let j of [-1, 1]) {
@@ -491,7 +492,7 @@ export function furnish(world) {
       c(p, i * 0.42, 0.927, j * 0.41, 0.05, 0.154, glass)
     }
   base(5.05, 3.12, 'dining')
-  cabinet(place(10.73, 5.3, 2.94, 0.76, -pi / 2, false), 2.94, 1.89, 0.76)
+  storage(world, place(10.73, 5.3, 2.94, 0.76, -pi / 2, false), 2.94, 1.89, 0.76)
   // The shallow pantry cabinet contains the photographer's instructions.
   p = place(7.51, 1.441, 1.32, 0.838, pi, false)
   const body = group(p, 0, 0, -0.079)
@@ -544,20 +545,23 @@ export function furnish(world) {
   for (let i of [-1, 0, 1]) {
     let q = group(p, i * 1.9)
     if (i !== 0) {
-      cabinet(q, 1.9, 0.96, 1)
+      storage(world, q, 1.9, 0.96, 1)
       let s = group(q, 0, 1.99, -0.27)
-      cabinet(s, 1.82, 0.94, 0.52)
+      storage(world, s, 1.82, 0.94, 0.52)
     }
   }
   kitchen(p)
+  storage(world, p, 1.84, 0.96, 1, false, true)
   layout.add(0, 11.226, -6.475, 0.212, 1.38, 'frame')
   p = place(10.54, -4.58, 1.24, 1.08, -pi / 2, false)
-  b(p, 0, 1.17, 0, 1.24, 2.34, 1.03, [0xcbcec0, 5], 0.09)
-  for (let h of [0.84, 1.981]) {
-    b(p, 0, h, 0.53, 1.23, h < 1 ? 1.52 : 0.69, 0.14, cream, 0.05)
-    c(p, -0.48, h, 0.65, 0.028, 0.44, iron)
-  }
-  drawers(7.45, -4.56, 0, 'fuse')
+  storage(world, p, 1.24, 2.34, 1.03, true)
+  drawers(6.14, -3.595, pi, 'fuse')
+  drawers(-8.39, -3.641, pi)
+  p = place(7.98, -6.055, 1.52, 0.83)
+  table(p, 1.52, 0.83)
+  book(p, -0.4, 0.85, -0.046)
+  action(p, 'table', 0, 0.51, 0.415, { hide: 'table', yaw: pi, range: 2.55 })
+  action(p, 'table', 0, 0.51, -0.415, { hide: 'table', yaw: 0, range: 2.55 })
   l = 1
   rug(0, -6, 4, 3.75)
   rug(0, 6, 3.9, 4)
@@ -626,8 +630,8 @@ export function furnish(world) {
   for (let i of [-1, 1]) lamp(p, 0.85 * i, 0.853, 0.25, true)
   let marks = group(scene, 0, 8.76, -7.86)
   for (let [i, num] of [
-    [-1, 4],
-    [0, 1],
+    [-1, 7],
+    [0, 7],
     [1, 7],
   ])
     for (let k = 0; k < num; k++) {
@@ -649,11 +653,12 @@ export function furnish(world) {
           0,
         ]
       }
-      patch(marks, [0xffe2a4, 0, 1.64], 1, 21, stroke)
+      const strokeRoot = group(marks)
+      patch(strokeRoot, [0xffe2a4, 0, 1.64], 1, 21, stroke)
       for (let n = 1; n <= 6; n++) {
         const [sx, sy] = stroke(n % 2, 0.14 + n * 0.106)
         rod(
-          marks,
+          strokeRoot,
           [sx, sy, 0.0008],
           [sx + 0.007 * Math.sin(phase + n), sy - 0.016, 0.001],
           0.003,
@@ -662,6 +667,7 @@ export function furnish(world) {
           4,
         )
       }
+      freeze(strokeRoot)
     }
   for (const side of [-1, 1]) {
     b(p, 0, 1.57 + side * 0.647, -0.091, 1.71, 0.028, 0.017, gold)
@@ -669,7 +675,7 @@ export function furnish(world) {
     for (const top of [-1, 1])
       o(p, side * 0.82, 1.57 + top * 0.633, -0.079, 0.026, 0.026, 0.017, iron)
   }
-  world.marks = freeze(marks)
+  world.marks = marks
   for (let i of [-1, 1])
     for (let j of [-1, 1])
       for (let k = 0; k < 5; k++) {
@@ -696,6 +702,28 @@ export function furnish(world) {
   for (let i = -2; i <= 2; i++) {
     c(p, i * 0.262, 1.84, 0.22, 0.051, 0.411, i === 0 ? red : cream)
     b(p, i * 0.262, 1.26, 0.25, 0.17, 0.22, 0.22, iron)
+  }
+  for (let side of [-1, 1]) {
+    b(p, side * 0.769, 1.55, 0.283, 0.052, 1.54, 0.22, iron)
+    b(p, 0, 1.55 + side * 0.748, 0.283, 1.53, 0.042, 0.22, iron)
+    for (let i = 0; i < 8; i++)
+      b(p, side * 0.647, 1.47 + 0.042 * i, 0.236, 0.123, 0.018, 0.018, oak)
+  }
+  for (let i = -2; i <= 2; i++) {
+    let x = i * 0.262
+    for (const y of [1.672, 2.009]) {
+      c(p, x, y, 0.223, 0.069, 0.083, gold)
+      o(p, x, y, 0.285, 0.019, 0.019, 0.013, iron)
+    }
+    const wire = i % 2 ? [0x7d2010, -1] : [0x1d5152, -1]
+    rod(p, [x, 2.04, 0.23], [x + 0.084, 2.17, 0.23], 0.013, wire)
+    rod(p, [x + 0.084, 2.17, 0.23], [x + 0.084, 2.286, 0.23], 0.013, wire)
+    b(p, x, 1.513, 0.222, 0.21, 0.091, 0.012, cream)
+    for (let j = 0; j <= 2; j++)
+      b(p, x - 0.057 + 0.054 * j, 1.512, 0.23, 0.023, 0.051, 0.003, black)
+    b(p, x, 1.241, 0.369, 0.136, 0.17, 0.031, black, 0.012)
+    if (i) b(p, x, 1.286, 0.4, 0.108, 0.056, 0.079, cream, 0.008)
+    rod(p, [x, 1.17, 0.239], [x, 0.85, 0.243], 0.015, wire)
   }
   action(p, 'breaker', 0, 1.54, 0.35)
   p = place(0, 8.3, 2.6, 0.95, pi)

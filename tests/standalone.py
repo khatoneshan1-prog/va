@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     root = Path(sys.argv[1] if len(sys.argv)>1 else 'build-preview/Abandoned-Villa-Preview.html').resolve().as_uri()
     page.on('request', lambda r: external.append(r.url[:120]) if r.url != root and not r.url.startswith(('data:', 'blob:')) else None)
     page.goto(root)
-    page.locator('#new').click()
+    page.locator('#new').click();page.locator('#begin').click()
     page.wait_for_selector('#skip', timeout=60000)
     page.locator('#skip').click()
     page.wait_for_selector('#hud')

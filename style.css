@@ -1039,3 +1039,6 @@ html.portrait #rotate {display:flex;position:fixed;inset:0;align-items:center;ju
 #rotate p {font:13px Mono,Fa}
 html.portrait body>*:not(#rotate){visibility:hidden}
 #stats {position:fixed;top:2%;left:50%;transform:translateX(-50%);z-index:5;font:10px Mono;background:#080b0acc;color:#dfc8a9;padding:4px;pointer-events:none}
+.setup input,.setup select {min-width:40%;width:48%;max-width:22em;text-align:start;padding:.55em;background:#100f0e;color:#faeedc;border:1px solid #806853;font:16px Cond,Fa;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#rules{font-size:.92em;line-height:1.55;color:#d2be9f}
+.setup label{min-height:44px}

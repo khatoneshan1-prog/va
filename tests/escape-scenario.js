@@ -1,5 +1,5 @@
 // Append to main.js only in the test bundle. No production code imports this file.
-window.escapeTest = (base, hz) => {
+seedOverride=1982;window.escapeTest = (base, hz) => {
   const dining = base === 'dining'
   const setup = dining ? ['dining', 5.05, 0, 4.27] : ['salon', -7.83, 0, 7]
   const other = dining ? ['salon', -7.83, 0, 7] : ['dining', 5.05, 0, 4.27]
@@ -110,8 +110,8 @@ window.escapeTest = (base, hz) => {
     act('entry', 0, 0, 10.5)
     stage(2)
     check(
-      line === 'chat0' && subtitleQueue.map((q) => q[0]).join(',') === 'gateReply,gateEnd,chat1',
-      'The entry interrupted a manual conversation',
+      line==='chat1'&&subtitleQueue.length===0,
+      'Superseded gate instructions persisted',
     )
     // Finish the entry swing while still at the front step. A real walk to
     // the kitchen takes longer than this, even when sprinting.
@@ -120,7 +120,7 @@ window.escapeTest = (base, hz) => {
       play(dt)
     }
     clearExchange()
-    act('drawer', 7.45, 0, -3.39, 'fuse')
+    act('drawer', 6.14, 0, -4.86, 'fuse')
     stage(3)
     act('breaker', 2.5, -3.6, -7.2)
     stage(4)
@@ -180,7 +180,7 @@ window.escapeTest = (base, hz) => {
     stage(10)
     check(world.layout.doors.find((d) => d.id === 'vault')?.locked, 'Wrong code unlocked vault')
     act(...vault)
-    for (const i of [4, 1, 7]) button(i)
+    for (const i of [7,1,3]) button(i)
     stage(11)
     act('reel', 0, -3.6, 6.65)
     button()

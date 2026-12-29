@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   p.on('console',lambda m:errors.append(m.text[:360]) if m.type=='error' else None)
   p.set_default_timeout(70000)
   p.goto('http://127.0.0.1:3178')
-  p.tap('#new');p.wait_for_selector('#speech')
+  p.tap('#new');p.tap('#begin');p.wait_for_selector('#speech')
   first=p.inner_text('#speech')
   p.wait_for_timeout(6100)
   assert p.inner_text('#speech')==first

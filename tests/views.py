@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  ev=page.evaluate
  page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:2,autoTalk:true}))')
  page.goto('http://127.0.0.1:3178')
- page.click('#new')
+ page.click('#new');page.click('#begin')
  page.wait_for_selector('#skip',timeout=60000)
  def snap(name):
   page.screenshot(path=shots/(name+'.jpg'),quality=94,animations='disabled',timeout=90000)
@@ -156,8 +156,8 @@ with sync_playwright() as pw:
  if 'evidence' in sys.argv:
   ev('w.friend.root.visible=w.foe.root.visible=false')
   view('chair-reel',[-.21,-2.43,7.35],[2.13,-2.78,6.97],.6,.14)
-  ev('qa.stageSet(2);qa.aim("drawer",7.45,0,-3.39,"fuse");qa.use();qa.settle()')
-  view('fuse-open',[7.49,1.545,-3.39],[7.45,.815,-3.956],1,0)
+  ev('qa.stageSet(2);qa.aim("drawer",6.14,0,-4.86,"fuse");qa.use();qa.settle()')
+  view('fuse-open',[6.19,1.545,-4.86],[6.14,.815,-4.286],1,0)
   ev('qa.stageSet(7);qa.aim("drawer",-6.07,3.6,3.89,"key");qa.use();qa.settle()')
   view('letter-open',[-6.01,5.122,3.86],[-6.07,4.44,3.21],.84,.21)
  if 'lamp' in sys.argv:

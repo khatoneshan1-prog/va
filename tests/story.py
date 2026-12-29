@@ -16,7 +16,7 @@ with sync_playwright() as pp:
  page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:QUALITY,autoTalk:true}));'.replace('QUALITY','2' if high else '0'))
  page.goto('http://127.0.0.1:3178')
  if '--shots' in sys.argv: page.screenshot(path=shots/'menu.jpg',quality=95,animations='disabled',timeout=120000)
- page.click('#new')
+ page.click('#new');page.click('#begin')
  page.wait_for_selector('#skip',timeout=90000)
  def snap(name):
   if '--shots' in sys.argv:page.screenshot(path=shots/(name+'.jpg'),quality=95,animations='disabled',timeout=120000)
@@ -48,10 +48,10 @@ with sync_playwright() as pp:
  if high:
   separation=ev('qa.lighting.emitter.value.distanceTo(qa.world.camera.position)')
   assert .2<separation<.235 and ev('qa.lighting.mist.value && qa.lighting.shade.value')
- aim('drawer',7.45,0,-3.69,'fuse');snap('fuse')
+ aim('drawer',6.14,0,-4.46,'fuse');snap('fuse')
  click('#use');check(2);ev('qa.settle()')
  assert ev('qa.target')=='drawer' and 'Step back' in ev("document.querySelector('#prompt').innerText")
- ev('qa.pose(7.45,0,-3.39,0,-.99);qa.settle()');snap('ceramic')
+ ev('qa.pose(6.14,0,-4.86,3.14159,-.99);qa.settle()');snap('ceramic')
  assert ev("document.querySelector('#prompt').innerText")=='Take fuse'
  click('#use');check(3)
  ev('qa.play(.018)');snap('collected')
@@ -197,7 +197,7 @@ with sync_playwright() as pp:
  assert ev('qa.mode')=='play'
  print('Journal retained both captures across pursuit, retry, and replacement tape')
  act('vault',0,-3.6,3.6)
- for i in [4,1,7]:click('#panel button:nth-of-type('+str(i)+')')
+ for i in [7,1,3]:click('#panel button:nth-of-type('+str(i)+')')
  check(11)
  ev('qa.play(.016)');assert ev('qa.curtain')
  ev('qa.settle();qa.pose(0,-3.6,5.96,3.14159,-.09)');snap('screening')

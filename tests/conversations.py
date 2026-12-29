@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         }
     }""")
     page.goto('http://127.0.0.1:3178')
-    page.click('#new')
+    page.click('#new');page.click('#begin')
     page.wait_for_selector('#skip', timeout=90000)
     ev=page.evaluate
     ev('window.requestAnimationFrame=()=>0;document.querySelector("#skip").click()')

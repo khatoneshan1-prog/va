@@ -418,6 +418,14 @@ export function freeze(root, chunk = 0) {
         values[j] = Math.round(a.array[j] * (signed ? 127 : 255))
       mesh.geometry.setAttribute(key, new T.BufferAttribute(values, 3, true))
     }
+    // Texture coordinates and the three low-range material controls fit
+    // binary16. Leave all positions and skeleton data at their original precision.
+    for (const key of ['uv', 'surface']) {
+      const a = mesh.geometry.attributes[key]
+      const packed = new T.Float16BufferAttribute(a.array.length, a.itemSize)
+      for (let j = 0; j < a.array.length; j++) packed.array[j] = T.DataUtils.toHalfFloat(a.array[j])
+      mesh.geometry.setAttribute(key, packed)
+    }
     mesh.geometry.computeBoundingSphere()
     mesh.userData.baked = true
   }

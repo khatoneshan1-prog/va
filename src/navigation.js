@@ -147,7 +147,7 @@ export class Layout {
       let min = 0
       for (let i = 1; i < open.length; i++) if (open[i].f < open[min].f) min = i
       let n = open[min]
-      open[min] = open.at(-1)
+      open[min] = open[open.length - 1]
       open.pop()
       let id = n.i * 200 + n.j
       if (seen.has(id)) continue

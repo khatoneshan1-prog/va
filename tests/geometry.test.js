@@ -22,6 +22,15 @@ test('Batched scene preserves indexed triangles, seams and attribute bounds', ()
     geometries.add(g)
     const n = g.attributes.position.count
     vertices += n
+    if (q.userData.baked && !q.isSkinnedMesh && g.attributes.surface) {
+      assert.ok(g.attributes.surface.isFloat16BufferAttribute)
+      assert.ok(g.attributes.uv.isFloat16BufferAttribute)
+      assert.ok(g.attributes.position.array instanceof Float32Array)
+      for (const key of ['surface', 'uv']) {
+        const attr = g.attributes[key]
+        for (const x of attr.array) if ((x & 0x7c00) === 0x7c00) assert.fail('Non-finite ' + key)
+      }
+    }
     for (const attr of Object.values(g.attributes)) {
       bytes += attr.array.byteLength
       assert.equal(attr.count, n)

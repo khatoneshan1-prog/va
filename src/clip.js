@@ -7,7 +7,7 @@ export function recording() {
   let delay = null
   return {
     get latest() {
-      return frames.at(-1)
+      return frames[frames.length - 1]
     },
     reset() {
       frames = []

@@ -23,7 +23,10 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
-  texel:{value:1/512},
+  latent: { value: 0 },
+  rooms: { value: new Float32Array(36).fill(1) },
+  ambient: { value: 1 },
+  texel: { value: 1 / 512 },
   witness: { value: null },
   fabric: { value: null },
   props: { value: null },
@@ -95,6 +98,7 @@ export const mat = new T.ShaderMaterial({
  }`,
   fragmentShader: `
  uniform sampler2D relief,roomAO,sky,atlas,face,photo,shadow,witness,fabric,props;
+ uniform float rooms[36],ambient,latent;
  uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle,emitter;
  uniform vec4 eyeInBeam;
@@ -153,7 +157,16 @@ export const mat = new T.ShaderMaterial({
  neck*=.58+.42*smoothstep(-.1,.48,U.y);
  base*=mix(skin,neck,clamp(S.z,0.,1.));
  base=mix(base,vec3(.11,.082,.07),smoothstep(.942,1.04,U.y));
- }else if(S.x>8.5)base*=texture2D(photo,U).rgb;
+ }else if(S.x>8.5){
+   base*=texture2D(photo,U).rgb;
+   if(latent>0. && abs(P.z+2.99)<.04 && P.y>0. && P.y<3. && abs(P.x+1.35)<.68){
+     vec2 st=(U-vec2(.51,.52))*vec2(4.8,3.8)/(1.+.95*latent);
+     st.x+=sin(time*2.7)*.077-.18*latent;
+     float mask=(1.-smoothstep(.19,.52,length(st*vec2(1.09,.77))))*latent;
+     vec3 facePrint=texture2D(witness,clamp(st+.5,.01,.99)).rgb;
+     base=mix(base,facePrint*vec3(.69,.77,.75),mask);
+   }
+ }
  else{
  vec2 offset=vec2(mod(floor(S.x+.5),3.),2.-floor((S.x+.5)/3.));
  vec2 uv=(offset+.013+.974*fract(U))/3.;
@@ -186,7 +199,10 @@ export const mat = new T.ShaderMaterial({
  else if(P.y>=0.&&P.y<7.2)light+=vec3(.046,.108,.205)*rim*ao;
  vec3 bulb=vec3(abs(P.x)<3.4?0.:sign(P.x)*7.4,floorY+2.55,P.z>2.?5.5:(P.z< -3.?-6.:-.5));
  bool inLab=P.y>3.59 && P.y<7.16 && P.x>3.49 && P.z<1.91 && P.z> -2.91;
- float watts=inLab?power*.13:power;
+ float circuit=floorY<-.5?(P.z>5.18?7.:4.):floorY>7.?31.:(floorY/3.6+1.)*9.+(P.z>2.?6.:P.z< -3.?0.:3.)+(P.x< -3.4?0.:P.x>3.4?2.:1.);
+ float supply=outside?1.:rooms[int(clamp(circuit+.5,0.,35.))]*power;
+ if(!outside)light*=ambient*(.65+.35*min(1.,supply*2.));
+ float watts=inLab?supply*.13:supply;
  if(!outside){
    if(abs(P.x)<3.4&&P.z<=2.&&P.z>=-3.)watts*=.14;
    if(P.y<0.&&abs(P.x)>3.4)watts*=.17;
@@ -224,7 +240,7 @@ export const mat = new T.ShaderMaterial({
  light+=warm*(.134+.91*max(0.,dot(n,l)))*(.42+.58*ao);
  if(inLab){
    vec3 safe=P-vec3(6.98,5.51,1.61);
-   light+=vec3(1.81,.043,.012)*min(1.,power*5.)/(1.+dot(safe,safe)*2.65);
+   light+=vec3(1.81,.043,.012)*min(1.,supply*5.)/(1.+dot(safe,safe)*2.65);
  }
  vec3 q=L.xyz/max(.0001,L.w)*.5+.5;
  float r=length(q.xy-.5);
@@ -260,7 +276,7 @@ export const mat = new T.ShaderMaterial({
    vec3 facing=mix(f0,vec3(.8),pow(1.-clamp(dot(n,v),0.,1.),4.));
    spec+=(skyLight*skyLight+.036)*facing*(1.-rough)*1.85;
  }
- float emissive=S.y<0.?-S.y*(outside?1.:power):S.y;
+ float emissive=S.y<0.?-S.y*supply:S.y;
  vec3 linear=albedo*(light*(1.-.53*metal)+vec3(emissive*emissive))+spec;
  vec3 rgb=sqrt(max(linear,vec3(0.)));
  if(outside&&P.y<.14){
@@ -316,7 +332,7 @@ export async function textures(progress) {
   await Promise.all(
     names.map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
-      tex.anisotropy = ['atlas','relief'].includes(name)? 8:2
+      tex.anisotropy = ['atlas', 'relief'].includes(name) ? 8 : 2
       uniforms[name].value = tex
       progress(++i / names.length)
     }),

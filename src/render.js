@@ -1,3 +1,4 @@
+import { equipment } from './broadcast.js'
 import { resolution, frameBudget } from './quality.js'
 import { bakeOcclusion } from './occlusion.js'
 import * as T from 'three'
@@ -33,6 +34,7 @@ export async function renderWorld(progress) {
   let pause = () => new Promise(requestAnimationFrame)
   await pause()
   let world = villa(scene)
+  world.kit = equipment()
   u.roomAO.value = bakeOcclusion(world.layout)
   progress(0.63)
   await pause()
@@ -177,6 +179,7 @@ export async function renderWorld(progress) {
     motes.position.y += Math.sin(t * 0.51) * 0.37
     u.drive.value = drive ? 1 : 0
     u.time.value = t
+    u.ambient.value = drive ? 1 : (world.rules?.dark ?? 1) * (world.blackout ? 0.52 : 1)
     u.power.value = power
     u.beam.value = lamp
     world.lights.visible = power > 0.4
@@ -222,6 +225,16 @@ export async function renderWorld(progress) {
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles
+    world.kit.draw(
+      renderer,
+      aspect,
+      t,
+      dt,
+      world.holding,
+      world.speed || 0,
+      world.stage ?? 0,
+      world.threat,
+    )
   }
   progress(0.93)
   await pause()

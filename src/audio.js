@@ -456,6 +456,10 @@ export function sound(k, pos) {
       impact(to, 117, k === 'slam' ? 0.44 : 0.18, 0.42, 0.1)
       break
     }
+    case 'currentFail':
+      clip('current',to,.37,.45,2.1,.69)
+      clip('latch',to,.36,.33,.31,1.05,1.74)
+      break
     case 'breaker':
       clip('current', to, 0.94, 0.13, 2.9, 1)
       break

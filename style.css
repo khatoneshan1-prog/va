@@ -1042,3 +1042,22 @@ html.portrait body>*:not(#rotate){visibility:hidden}
 .setup input,.setup select {min-width:40%;width:48%;max-width:22em;text-align:start;padding:.55em;background:#100f0e;color:#faeedc;border:1px solid #806853;font:16px Cond,Fa;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #rules{font-size:.92em;line-height:1.55;color:#d2be9f}
 .setup label{min-height:44px}
+#noise,#charge {position:absolute;font:11px Mono,Fa;text-shadow:0 2px 6px black;pointer-events:none}
+#noise{left:50%;top:20%;transform:translateX(-50%);color:#ffc99a}
+#noise::before{content:'▂▅▇▃▅  '}
+#charge{right:var(--edge);top:22%;color:#e2c6a2}
+.supplies{display:grid;grid-template-columns:repeat(auto-fit,minmax(93px,1fr));gap:7px;margin:12px auto}
+.supplies>div {display:grid;justify-items:center;gap:6px;border:1px solid #e8cc9a33;background:linear-gradient(165deg,#41342875,#07070899);padding:10px 4px;font:14px Cond,Fa}
+.supplies svg{width:32px;height:32px;color:#dfb980;stroke-width:1.15}
+#panel.epilogue{background:linear-gradient(90deg,#090b0ef5,#0b0d12d9),url(assets/estate.webp) 70% center/cover;text-align:center;padding:5vh 5vw}
+#panel.epilogue h2{color:#d7b783}
+#panel.epilogue p:last-of-type{font:14px Mono,Fa;color:#cdbeaa}
+#panel {background:linear-gradient(145deg,#16191bf5,#0b0d10fc);border:1px solid #c9ab7f45;box-shadow:0 12px 70px #000b}
+#panel>button {border-color:#d8b3813d;border-radius:3px}
+#panel>button.main{background:#713127;border-color:#bc7b56}
+#top button,#controls button,#joystick{border:1px solid #ede2d762;background:radial-gradient(#04060822,#05070978);box-shadow:0 2px 6px #0003,inset 0 0 0 3px #ffffff08}
+#controls button.on,#top button.on{background:#723929ae}
+#sub {border-inline-start:1px solid #cfab7a;background:linear-gradient(95deg,#040708ef,#101112c7 85%,#06090c85);border-radius:3px}
+#prompt{border:none;border-bottom:1px solid #d6af7c;color:#fff4db}
+#top{gap:7px}
+#panel label{gap:6px}

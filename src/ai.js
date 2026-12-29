@@ -76,6 +76,10 @@ const patrol = [
 export function hunter(world) {
   let { layout, foe, friend } = world,
     m = foe.root.position
+  let exposure = 0,
+    recoil = 0,
+    resistance = 0,
+    blink = 43
   let state = 'dormant',
     target,
     timer = 0,
@@ -104,7 +108,10 @@ export function hunter(world) {
     let d = dist(m, p),
       a = Math.atan2(p.x - m.x, p.z - m.z) - foe.root.rotation.y
     return (
-      d < (duck ? 3.9 : light ? 11.8 : 7.4) &&
+      d <
+        (duck ? 4.5 : light ? 14.8 : 9.6) *
+          (world.rules?.vision ?? 1) *
+          (world.blackout ? 1.18 : 1) &&
       (d < 1.6 || Math.cos(a) > (state === 'chasing' ? -0.45 : 0.14)) &&
       layout.see(m, p)
     )
@@ -116,6 +123,8 @@ export function hunter(world) {
     reset(stage, player) {
       noise = null
       unseen = 0
+      exposure = recoil = resistance = 0
+      blink = 42 + Math.random() * 18
       friend.startle = 0
       witness = false
       cooldown = 0
@@ -151,7 +160,10 @@ export function hunter(world) {
       // A wall muffles a footstep. A full floor slab costs substantially
       // more, but a shout or sprint still carries through the stairwell.
       const rise = Math.abs(m.y - p.y)
-      const reach = radius * (layout.see(m, p) ? 1 : rise > 5.4 ? 0.33 : rise > 2.2 ? 0.54 : 0.78)
+      const reach =
+        radius *
+        (world.rules?.hearing ?? 1) *
+        (layout.see(m, p) ? 1 : rise > 5.4 ? 0.33 : rise > 2.2 ? 0.54 : 0.78)
       // A closer footfall takes precedence over another noise in the same frame.
       if (separation < reach && (!noise || separation < dist(m, noise))) noise = copy(p)
     },
@@ -178,6 +190,56 @@ export function hunter(world) {
     tick(dt, t, p, duck, light, hidden, stage, attack) {
       if (stage < 7) return
       if (state === 'dormant') this.reset(stage)
+      const rules = world.rules
+      const range = dist(m, p)
+      const aim =
+        (Math.sin(p.yaw || 0) * (m.x - p.x) - Math.cos(p.yaw || 0) * (m.z - p.z)) /
+        Math.max(0.001, range)
+      if (hidden && light && rules?.inspect > 2 && range < 11 && layout.see(m, p)) witness = true
+      const dazzled =
+        light &&
+        range < 7.5 &&
+        aim > 0.962 &&
+        Math.abs((p.pitch || 0) - Math.atan2(m.y - p.y, range)) < 0.32 &&
+        layout.see(m, p)
+      resistance -= dt
+      recoil -= dt
+      blink -= dt
+      if (dazzled && resistance <= 0 && stage !== 13 && !hidden) {
+        exposure += dt
+        if (exposure > 0.44) {
+          recoil = 1.35 / (rules?.pursuit || 1)
+          resistance = 12 * (rules?.pursuit || 1)
+          sound('inhale', m)
+        }
+      } else exposure = 0
+      if (
+        blink <= 0 &&
+        rules &&
+        stage !== 13 &&
+        !hidden &&
+        range > 9 &&
+        !layout.see(p, m) &&
+        ['patrolling', 'returning'].includes(state)
+      ) {
+        blink = (35 + Math.random() * 34) / rules.inspect
+        const q = patrol
+          .map((v) => at(...v))
+          .find(
+            (q) =>
+              floorOf(q) === floorOf(p) &&
+              dist(q, p) > 5.5 &&
+              dist(q, p) < 10 &&
+              !layout.hit(q.x, q.z, q.y, 0.52) &&
+              !layout.see(p, q) &&
+              Math.sin(p.yaw) * (q.x - p.x) - Math.cos(p.yaw) * (q.z - p.z) < 0,
+          )
+        if (q) {
+          position(foe, q.x, q.y, q.z)
+          sound('hiss', q)
+          enter('observing', null, 2)
+        }
+      }
       grace -= dt
       watchCooldown -= dt
       cooldown -= dt
@@ -265,6 +327,20 @@ export function hunter(world) {
             : state === 'investigating'
               ? 2.29
               : 1.26
+      if (rules && stage !== 13) {
+        if (state === 'investigating') speed = 3.12
+        speed *= rules.pursuit * (world.blackout ? 1.12 : 0.96)
+        if (recoil > 0) speed *= 0.18
+        if (
+          state === 'searching' &&
+          hidden &&
+          !witness &&
+          target &&
+          dist(m, p) < 2.1 &&
+          layout.see(m, p)
+        )
+          speed *= 0.48
+      }
       walk(world, foe, target, speed, t, dt, 0.24, state === 'chasing' ? 0.96 : 0.32)
     },
   }

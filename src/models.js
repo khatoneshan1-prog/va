@@ -163,6 +163,20 @@ export function likeness(body, head) {
     orb(eye, 0, 0, 0.0122, 0.0058, 0.0059, 0.0021, 0x362620, 16)
     orb(eye, 0, 0, 0.0141, 0.0032, 0.0033, 0.0009, 0x100d0b)
     orb(eye, -0.0017, 0.002, 0.0149, 0.001, 0.001, 0.00055, [0xbbc5c6, -1, 0.36])
+    for (let j = 0; j < 16; j++) {
+      let a = (j * pi) / 8
+      orb(
+        eye,
+        Math.cos(a) * 0.0046,
+        Math.sin(a) * 0.0046,
+        0.0141,
+        0.00052,
+        0.00047,
+        0.00031,
+        [0x765540, -1, 0.12],
+        5,
+      )
+    }
     eyes.push(freeze(eye))
   }
   const hair = group(head)

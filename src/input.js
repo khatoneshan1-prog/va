@@ -5,6 +5,7 @@ export function controls(actions, active, look) {
     drag = null,
     joy = null
   let map = {
+    KeyP: 'phone',
     KeyE: 'use',
     KeyR: 'record',
     KeyF: 'lamp',
@@ -31,7 +32,12 @@ export function controls(actions, active, look) {
     drag = [e.pointerId, e.clientX, e.clientY]
     canvas.setPointerCapture(e.pointerId)
   }
+  canvas.ondblclick=()=>{if(active()&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()?.catch(()=>{})}
   canvas.onpointermove = (e) => {
+    if(active()&&document.pointerLockElement===canvas){
+      const k=(.65+prefs.sensitivity*.029)/Math.max(innerHeight,480)
+      look(e.movementX*k,-e.movementY*k);return
+    }
     if (!active() || drag?.[0] !== e.pointerId) return
     let scale = (0.65 + prefs.sensitivity * 0.029) / Math.max(300, innerHeight)
     look((e.clientX - drag[1]) * scale, (drag[2] - e.clientY) * scale)
@@ -82,6 +88,7 @@ export function controls(actions, active, look) {
     document.addEventListener(type, (e) => e.preventDefault(), { passive: false })
   return {
     reset() {
+      if(document.pointerLockElement)document.exitPointerLock()
       keys = {}
       clear()
       drag = null

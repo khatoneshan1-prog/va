@@ -196,12 +196,57 @@ out0|Me — Drive, Arman. Don’t look back.|من — برو آرمان. پشت 
 out1|Arman — I heard you knocking from inside the boot.|آرمان — از توی صندوق صدات می‌اومد. داشتی در می‌زدی.
 out2|Me — Arman, both my hands are right here.|من — آرمان، دستامو ببین. هر دوتاش اینجاست.
 out3|The Witness — You left me inside.|شاهد — منو همون تو جا گذاشتی.
+phone|Phone|گوشی
+proofNote|Archival print|عکس ظاهرشده
+proofNoteText|Rana is reflected in the wardrobe glass. Under the print an embossed studio seal matches the newspaper photograph. The two images together would reopen the case.|تصویر رعنا در شیشهٔ کمد افتاده. مُهر برجستهٔ زیر عکس با مُهر عکس روزنامه یکی است. این دو عکس کنار هم می‌توانند پرونده را دوباره به جریان بیندازند.
+recordNote|First take|برداشت اول
+recordNoteText|A voice beneath the melody. “Rana Nouri. Take one.” A soft click every time the tune comes round. The locket in the invoice photograph has the same catch. The name and the locket might be enough to return what was cut from the film.|زیر صدای موسیقی می‌شود شنید «رعنا نوری، برداشت اول». هر بار که آهنگ از نو شروع می‌شود، صدای بسته شدن قفل کوچکی می‌آید. همان قفلی که روی گردنبندِ توی عکس رسید هست. شاید با اسم و گردنبندش بشود تصویر حذف‌شدهٔ رعنا را به فیلم برگرداند.
+finish|One last take|آخرین برداشت
+decide|The film loops at the splice. What will you leave on the recording?|فیلم به محل اتصال دو سرش می‌رسد و از اول شروع می‌شود. می‌خواهی چه چیزی از امشب به جا بماند؟
+route1|Cut the feed|پخش را قطع کن
+route2|Broadcast the evidence|مدارک را پخش کن
+route3|Restore Rana’s frame|قاب رعنا را به فیلم برگردان
+end2|Ending 2 of 3 · On the record|پایان ۲ از ۳ · شهادت
+after2|By morning the photographs were everywhere. Police found the bricked-up exit behind the screen. Arman comes home alone. On the recovered footage, you are still holding the door open.|صبح، عکس‌ها همه‌جا پخش شده بود. پلیس پشت پردهٔ نمایش دری پیدا کرد که با آجر بسته بودند. آرمان تنها به خانه برگشت. توی فیلمی که پیدا کردند، تو هنوز در را باز نگه داشته‌ای.
+end3|Ending 3 of 3 · In her own name|پایان ۳ از ۳ · به نام خودش
+after3|You and Arman gave Mina’s letter and the locket to her granddaughter. She already had the family photograph. For the first time, all three faces were there.|تو و آرمان نامه و گردنبند را به نوهٔ مینا رساندید. عکس خانوادگی را خودش داشت. می‌گفت اولین بار است که هر سه چهره توی عکس پیداست.
+proof0|Me — Arman, save the stream. I’ve found the picture.|من — آرمان، لایو رو ذخیره کن. عکس رو پیدا کردم.
+proof1|Arman — {name}, I can see you on the screen. Why is your seat empty?|آرمان — {name}، توی تصویر می‌بینمت. پس چرا صندلیت خالیه؟
+proof2|Me — Someone has to hold the door.|من — یکی باید در رو باز نگه داره.
+proof3|Arman — I’m coming back for you.|آرمان — برمی‌گردم دنبالت.
+free0|Me — Rana Nouri. Take one.|من — رعنا نوری، برداشت اول.
+free1|Arman — Look. She’s walking out.|آرمان — نگاه کن. داره از خونه میاد بیرون.
+free2|Me — Stop the camera. Let her go.|من — دوربین رو خاموش کن. بذار بره.
+free3|Arman — It stopped on its own.|آرمان — خودش خاموش شد.
+live0|We hear the rain.|صدای بارون میاد.
+live1|Anyone else see the window?|پنجره رو دیدین؟
+live2|Your lights just went out.|چراغاتون خاموش شد.
+live3|That sounded close.|صدا خیلی نزدیک بود.
+live4|I can see the stairs now.|الان پله‌ها پیداست.
+live5|Wait. How many faces?|وایسا، چند تا صورت بود؟
+live6|Arman, turn around!|آرمان، برگرد!
+live7|Where did he go?|کجا رفت؟
+live8|Can you read the letter?|نامه رو می‌خونی؟
+live9|I hear steps above you.|بالای سرت صدای پاست.
+live10|There are cuts in the glass.|روی شیشه خط افتاده.
+live11|Is that a projector?|این صدای آپاراته؟
+live12|Play it again.|یه بار دیگه پخشش کن.
+live13|Get out of there!|از اونجا برو بیرون!
+liveNoise|What broke?|چی شکست؟
+liveHunt|Behind you!|پشت سرت!
+liveTrip|We lost the lights again.|باز برق رفت.
+liveWhisper|Who else is talking?|اون یکی صدا مال کیه؟
 yourName|Your name|اسمت
 visitorName|Sina|سینا
 difficulty|Difficulty|درجهٔ سختی
 normal|Normal|عادی
 hard|Hard|سخت
 nightmare|Nightmare|کابوس
+switchOn|Turn on light|روشن کردن چراغ
+switchOff|Turn off light|خاموش کردن چراغ
+tripped|The breaker tripped.|فیوز پرید.
+resetBreaker|Reset the breaker|وصل کردن برق
+heard|Loud impact|صدای ضربه
 rules0|Limited guidance. Checkpoints. Light fades when you hide.|راهنمایی محدود و ذخیرهٔ خودکار. موقع پنهان شدن چراغ خاموش می‌شود.
 rules1|Longer hunts. More outages. Clues need interpretation.|تعقیب طولانی‌تر، قطعی برق بیشتر و معماهای دشوارتر.
 rules2|One life. No saves. Carry batteries and turn off your light yourself. Your previous save is safe.|یک جان، بدون ذخیره. باتری پیدا کن و چراغ را خودت خاموش کن. ذخیرهٔ قبلی‌ات دست‌نخورده می‌ماند.

@@ -114,6 +114,18 @@ function witnessHead(head) {
     }
   }
   // An actual recessed mouth, broken upper incisors and a second moving row.
+  // Soot-stained gauze follows the burn on her left cheek. A line of
+  // hanging silver salts catches the beam before the rest of the face.
+  for (let row = 0; row < 8; row++) {
+    patch(head, [row % 2 ? 0x332220 : 0x49302a, 15], 2, 10, (u, v) => {
+      const x = -0.081 + 0.0051 * row + 0.018 * v + 0.004 * Math.sin(13 * v + row)
+      return [
+        x + 0.004 * u,
+        0.097 - 0.133 * v,
+        0.13 - 5.77 * x * x + 0.005 * Math.cos(v * 10 + row),
+      ]
+    })
+  }
   const maw = group(head, 0, -0.031, 0.109)
   o(maw, 0, 0, 0, 0.038, 0.016, 0.009, 0x100c0c, 22)
   for (let i = -5; i <= 5; i++) {
@@ -134,7 +146,7 @@ function witnessHead(head) {
   }
   const crown = group(head)
   crown.userData.maw = maw
-  const mourning = [0x302a29, 14],
+  const mourning = [0x231e21, 14],
     dust = [0x65574b, 15]
   // Torn darkroom cloth. A high broken ridge on the left gives her an
   // asymmetric silhouette even in a completely backlit doorway.
@@ -486,13 +498,18 @@ export function actor(scene, monster = false) {
         head.rotation.y) *
       ease
     head.rotation.z = monster
-      ? 0.264 * Math.sin(t * 0.795) + 0.31 * jit
+      ? -0.115 + 0.051 * Math.sin(t * 0.62) + 0.21 * jit
       : 0.033 * breathe + stress * 0.044 * Math.sin(t * 5)
     head.rotation.x =
       (monster ? -0.095 - 0.18 * lean + 0.24 * jit : 0.044 + 0.08 * stress) +
       0.034 * Math.sin(t * 2.7)
     hairpiece.rotation.z = monster ? -0.056 * gait - 0.025 * breathe : -0.012 * gait
     if (skirt) {
+      if (!passenger) {
+        body.position.y += 0.013 * Math.sin(t * 1.94)
+        body.rotation.y *= 0.32
+        head.rotation.y *= 0.57
+      }
       const held = behavior === 'watching'
       const jaw = hairpiece.userData.maw
       jaw.scale.y = 1 + lean * 1.42 + 0.18 * jit
@@ -528,6 +545,9 @@ export function actor(scene, monster = false) {
     }
     if (!monster) {
       if (!drive && stride < 0.18) {
+        body.rotation.z = 0.017 * breathe + stress * 0.036
+        body.rotation.y += 0.056 * stress * Math.sin(t * 2.35)
+        if (model.speaking) head.rotation.x += 0.048 * Math.sin(t * 7.82)
         head.rotation.y *= 0.66
         head.rotation.x += stress * 0.046
       }

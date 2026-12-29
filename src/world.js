@@ -1,3 +1,5 @@
+import { switches } from './power.js'
+import { looseObjects } from './impacts.js'
 import { staircase } from './stairs.js'
 import { relics } from './relics.js'
 import { details } from './detail.js'
@@ -274,19 +276,23 @@ export function villa(scene) {
       }
     else {
       b(p, 0, 1.27, 0.14, 2.81, 0.036, 0.055, gold)
-      for (let i of [-1, 1])
-        for (let j = 0; j < 5; j++)
-          c(
-            p,
-            i * (0.73 + j * 0.115),
-            -0.15,
-            0.201 + (j % 2) * 0.063,
-            0.093,
-            2.77,
-            [0xc49680, 14],
-            0.137,
-            6,
-          )
+      for (const sign of [-1, 1]) {
+        const cloth = group(scene, x, y, z)
+        cloth.rotation.y = a
+        const mesh = patch(cloth, [0x96796a, 14], 20, 18, (u, v) => [
+          sign * (0.63 + 0.72 * u + 0.09 * Math.sin(pi * v)),
+          1.262 - 2.91 * v + 0.027 * v * Math.sin(29 * u),
+          0.23 + 0.077 * Math.cos(u * 31.416 + 0.9 * v) + 0.048 * v * v,
+        ])
+        ;(world.drapes ??= []).push({
+          x: x + sign * 0.99 * Math.cos(a),
+          y: y - 1.86,
+          z: z - sign * 0.99 * Math.sin(a),
+          mesh,
+          wind: z > 8.6 && x > 8 && y < 3,
+          amount: 0,
+        })
+      }
     }
   }
   for (let i of [-1, 1])
@@ -436,9 +442,40 @@ export function villa(scene) {
         b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
       } else tree(geo, i * 5.2, z, 0.86)
     }
+  world.signals = [group(scene), group(scene)]
+  for (let i of [-1, 1]) {
+    c(geo, i * 4.29, 2.52, 60.17, 0.085, 5.04, iron)
+    b(geo, i * 4.29, 4.76, 60.19, 0.47, 1.32, 0.42, black, 0.058)
+    for (let n = 0; n < 3; n++) {
+      const y = 5.17 - n * 0.412
+      c(geo, i * 4.29, y, 60.433, 0.156, 0.082, iron).rotation.x = pi / 2
+      b(geo, i * 4.29, y + 0.165, 60.556, 0.344, 0.033, 0.27, black)
+      if (n !== 1)
+        o(world.signals[n / 2], i * 4.29, y, 60.49, 0.136, 0.136, 0.038, [
+          n ? 0x37d488 : 0xfe3925,
+          -1,
+          2.1,
+        ])
+    }
+    for (let j = 0; j < 12; j++) {
+      b(geo, i * (0.36 + j * 0.67), 0.008, 61, 0.38, 0.012, 1.97, [0xd0c8b6, 5])
+      let p = group(geo, i * 4.169, 0.09, 28 + j * 8.5)
+      for (let k = 0; k < 8; k++)
+        b(p, 0, 0.03, 0.505 + k * 1.056, 0.25, 0.157, 1.031, [0x777578, 5], 0.016)
+      if (j % 3 === 0) {
+        c(p, i * 1.01, 0.883, 0, 0.064, 1.766, iron)
+        b(p, i * 1.01, 1.75, 0, 0.813, 0.296, 0.074, [0x477687, 8], 0.033)
+        for (let k = 0; k < 4; k++)
+          b(p, i * 1.01 - 0.237 + 0.146 * k, 1.757, 0.04, 0.078, 0.115, 0.008, cream)
+      }
+    }
+  }
+  world.signals.forEach((g) => freeze(g))
   furnish(world)
   details(world)
   relics(world)
+  switches(world)
+  world.loose = looseObjects(world)
   freeze(shell, 10)
   freeze(geo, 6)
   freeze(lights)

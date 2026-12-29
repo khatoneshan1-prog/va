@@ -188,7 +188,7 @@ export function haunting(world) {
         knock: 1.6,
       }[id] || 2.45
     const respite = ['rush', 'negative', 'mirror'].includes(id) ? 17 : stress > 0.48 ? 12 : 6
-    next = remaining + respite + Math.random() * 16
+    next = remaining + (respite + Math.random() * 16) / (world.rules?.inspect ?? 1)
     if (friend.root.visible) friend.startle = id === 'knock' ? 0.4 : 0.85
   }
   function tick(dt, t, p, n, film, hidden, speed, aiState, gentle = false, torch = true) {
@@ -266,7 +266,7 @@ export function haunting(world) {
       }
     } else projector = null
     if (n === 11 && floorOf(p) === -1 && p.z > 5.3 && Math.abs(p.x) < 5) next = Math.max(next, 4.5)
-    const portrait = film && n === 5 && world.foe.root.visible
+    const portrait = film && n === 5
     if (
       kind === 'visitor' &&
       (hidden !== refuge ||

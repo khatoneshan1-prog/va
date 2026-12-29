@@ -53,3 +53,13 @@ export function itemAt(r, i) {
   if (i === r.photograph) return 'photograph'
   if (r.difficulty === 2 && r.batteries.includes(i)) return 'battery'
 }
+
+// A second exposure can identify Rana. Reconstructing the audio and
+// reversing the loop is a separate choice, requiring physical evidence.
+export function outcomes(s) {
+  const paths = [1]
+  if (s.notes.includes('proofNote') && s.notes.includes('press')) paths.push(2)
+  if (s.notes.includes('recordNote') && s.items.includes('locket') && s.notes.includes('receipt'))
+    paths.push(3)
+  return paths
+}

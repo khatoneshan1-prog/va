@@ -1,3 +1,12 @@
+import { flip, resetPower, survival } from './power.js'
+import { outcomes } from './runs.js'
+import { icon } from './ui.js'
+import { uniforms as lights } from './mesh.js'
+let usingPhone = false,
+  incoming = 0,
+  sceneMotion = 0,
+  lastCue = '',
+  lineOrigin
 import { generate, solution, settingsForRun, safeName, itemAt } from './runs.js'
 import { contents } from './drawers.js'
 import { tapePolicy } from './recording.js'
@@ -103,13 +112,18 @@ const show = (id, on) => ($(id).hidden = !on)
 function change(next) {
   talk.clear()
   allowed = 0
+  if (world) {
+    world.holding = null
+    lights.latent.value = 0
+    if (next === 'intro' || next === 'ending') sceneMotion = 0
+  }
   mode = next
   input.reset()
   if (['menu', 'panel', 'loading'].includes(next)) mix(0, next, p, 0, false, false)
   if (next !== 'panel') sceneTime = 0
   for (let k of ['hud', 'menu', 'loading', 'finder', 'skip', 'sub', 'blind', 'overlay'])
     show(k, false)
-  show('hud', playing())
+  show('hud', mode === 'play')
   show('loading', mode === 'loading')
   show('skip', ['intro', 'ending', 'parting'].includes(mode))
   if (mode === 'menu') {
@@ -137,6 +151,7 @@ function say(k, duration = 4.2) {
     if (line !== k && !subtitleQueue.some(([id]) => id === k)) subtitleQueue.push([k, duration])
     return
   }
+  lineOrigin = p && { ...p }
   line = k
   until = manual() ? Infinity : time + duration
 }
@@ -161,7 +176,11 @@ function openSettings(back, onlyLang = false) {
   })
 }
 function credits(end = false) {
-  dialog(end ? 'end' : 'credits', (end ? note('after') : '') + note('credit'), [['menu', menu]])
+  const suffix = end && state.outcome > 1 ? state.outcome : ''
+  dialog(end ? 'end' + suffix : 'credits', (end ? note('after' + suffix) : '') + note('credit'), [
+    ['menu', menu],
+  ])
+  $('panel').classList.toggle('epilogue', end)
 }
 function pause() {
   if (!playing()) return
@@ -188,23 +207,22 @@ function journal() {
     recordStart()
   }
   change('panel')
-  let items = state.items.map(tr).join(' · ')
-  dialog(
-    'bag',
-    '<p>' +
-      objective() +
-      '</p>' +
-      '<p>' +
-      tr('inventory') +
-      ' • ' +
-      (items || tr('empty')) +
-      '</p>',
-    [
-      ...state.notes.map((k) => [k, () => inspect(k, journal)]),
-      ...(hasTape() ? [['tape', () => playback(journal)]] : []),
-      ['resume', resume],
-    ],
-  )
+  let items = ['lamp', 'record', 'phone', ...(nightmare() ? ['battery'] : []), ...state.items]
+    .map(
+      (key) =>
+        '<div>' +
+        icon(['receipt', 'photograph'].includes(key) ? 'credits' : key) +
+        '<span>' +
+        tr(key) +
+        (key === 'battery' ? ' × ' + state.cells : '') +
+        '</span></div>',
+    )
+    .join('')
+  dialog('bag', '<p>' + objective() + '</p>' + '<div class="supplies">' + items + '</div>', [
+    ...state.notes.map((k) => [k, () => inspect(k, journal)]),
+    ...(hasTape() ? [['tape', () => playback(journal)]] : []),
+    ['resume', resume],
+  ])
 }
 function inspect(k, back = resume) {
   change('panel')
@@ -226,6 +244,10 @@ function progress(n) {
   clearExchange()
   expires = 0
   state.stage = n
+  world.stage = n
+  world.kit.chat('live' + n)
+  incoming = 3.5
+  if (n !== 5) lights.latent.value = 0
   world.handle.visible = n < 7 || n === 13
   world.tray.sheet.visible = n >= 7
   if (n === 3) exchange('fuseFound', 'fuseReply')
@@ -309,6 +331,12 @@ function reset(saved) {
   state.cells ??= 0
   state.elapsed ??= 0
   state.cut ??= []
+  resetPower(world, state)
+  world.loose.reset(state)
+  world.kit.reset()
+  usingPhone = false
+  lastCue = ''
+  world.variant = scenario.variant
   for (const [i, a] of world.items.filter((a) => a.slide).entries()) {
     a.pickup?.removeFromParent()
     a.item = itemAt(scenario, i)
@@ -408,6 +436,10 @@ async function start(continuing = false) {
       world.friend.startle = 0
       world.foe.root.visible = false
       world.friend.root.visible = true
+      world.kit.reset()
+      world.road = { z: 120, speed: 5.2 }
+      world.kit.chat('live0')
+      world.stage = 0
       change('intro')
     }
     started = true
@@ -522,6 +554,16 @@ function use() {
   }
   let { id } = a,
     n = state.stage
+  if (a.lever) {
+    if (n < 4 || state.outage) {
+      notify('needPower')
+      return
+    }
+    flip(world, state, a.circuit)
+    sound('click', a)
+    ai.hear(p, 4)
+    return
+  }
   if (id === 'friend') {
     if (n === 6 && p.z > 5.3 && floorOf(p) === 0) parting()
     else if (n === 6) exchange('panic')
@@ -552,6 +594,7 @@ function use() {
   if (id === 'gramophone') {
     if (world.recordPlayer.start() && n >= 7 && !state.heardRecord) {
       state.heardRecord = true
+      if (!state.notes.includes('recordNote')) state.notes.push('recordNote')
       exchange('musicFirst', 'musicSecond')
     }
     return
@@ -656,7 +699,14 @@ function use() {
       inspect('letter')
     }
   } else if (id === 'breaker') {
-    if (n === 3) {
+    if (state.outage) {
+      state.outage = false
+      state.cut = []
+      resetPower(world, state)
+      sound('breaker', a)
+      notify('on')
+      checkpoint()
+    } else if (n === 3) {
       state.items = state.items.filter((k) => k !== 'fuse')
       progress(4)
       sound('breaker', a)
@@ -667,8 +717,21 @@ function use() {
       state.base = id
       progress(5)
     } else if (n === 12 && id === state.base) {
-      progress(13)
-      film = false
+      const paths = outcomes(state)
+      function finish(path) {
+        state.outcome = path
+        film = false
+        progress(13)
+        resume()
+      }
+      if (paths.length === 1) finish(1)
+      else {
+        change('panel')
+        dialog('finish', note('decide'), [
+          ...paths.map((path) => ['route' + path, () => finish(path)]),
+          ['back', resume],
+        ])
+      }
     } else notify(n < 4 ? 'needPower' : id === state.base ? 'ready' : state.base)
   } else if (id === 'bird') {
     if (!haunt.wind()) return
@@ -732,11 +795,16 @@ function findTarget() {
       return
     let v = V(target.x, target.y, target.z).sub(pos),
       d = v.length()
-    if (d > a.range || d < 0.04) return
+    const subject =
+      (a.id === 'portrait' && state.stage === 5 && p.z < -3) ||
+      (a.id === 'plate' && state.stage === 9 && p.z > -7.65)
+    if (d > (subject ? 7.4 : a.range) || d < 0.04) return
+    if (subject && floorOf(p) !== (a.id === 'portrait' ? 0 : 2)) return
     let dot = dir.dot(v.normalize())
     let factor =
       dot -
       d * 0.023 +
+      (film && subject ? 0.32 : 0) +
       (a.slide && a.out && available(a, state.stage) ? 0.086 : 0) +
       (a.track && a.out ? 0.026 : 0) +
       (a.leaf && !a.open ? 0.065 : 0) -
@@ -756,7 +824,9 @@ function findTarget() {
                 : 0.335
     if (
       dot <= 0 ||
-      (!a.leaf && d * Math.sqrt(Math.max(0, 1 - dot * dot)) > radius) ||
+      (!a.leaf &&
+        d * Math.sqrt(Math.max(0, 1 - dot * dot)) >
+          (subject ? Math.max(0.45, d * 0.18) : radius)) ||
       factor <= score
     )
       return
@@ -855,7 +925,8 @@ function prompt() {
     if (state.base !== a.id) return tr('otherBase') + ' · ' + tr(state.base)
     return tr(n === 12 ? 'splice' : 'ready')
   }
-  if (a.id === 'breaker' && n >= 4) return tr('on')
+  if (a.id === 'breaker' && n >= 4) return tr(state.outage ? 'resetBreaker' : 'on')
+  if (a.lever) return tr(state.cut.includes(a.circuit) ? 'switchOn' : 'switchOff')
   return tr(a.id)
 }
 function updateObjects(dt) {
@@ -876,7 +947,7 @@ function updateObjects(dt) {
     if (a.rig) a.rig.visible = a.id === state.base
   }
   world.switch.rotation.x +=
-    ((n >= 4 ? -0.76 : 0.76) - world.switch.rotation.x) * Math.min(1, dt * 7)
+    ((n >= 4 && !state.outage ? -0.76 : 0.76) - world.switch.rotation.x) * Math.min(1, dt * 7)
   world.marks.visible = film && n >= 9
 }
 let lastObjective = ''
@@ -987,7 +1058,7 @@ function play(dt) {
     camera.position.z += (h.z - Math.cos(a) * edge - p.z) * align
     camera.position.y +=
       (p.y + (bed ? 0.211 : 1.474) - camera.position.y) * smooth(entering / (bed ? 0.34 : 0.67))
-    const gap = 0.68 * smooth(entering / 0.36) - 0.44 * smooth((entering - 0.74) / 0.26)
+    const gap = 0.68 * smooth(entering / 0.36) - 0.583 * smooth((entering - 0.74) / 0.26)
     h.openGap?.(gap)
     if (hidden)
       yaw = exitAngle + Math.atan2(Math.sin(p.yaw - exitAngle), Math.cos(p.yaw - exitAngle)) * u
@@ -999,19 +1070,43 @@ function play(dt) {
     change('ending')
     return
   }
+  torch = survival(world, state, p, dt, torch, hidden, ai, notify)
+  world.loose.tick(state, dt, p, moving ? (sprint ? 5.39 : speed) : 0, ai, () => {
+    world.kit.chat('liveNoise')
+    incoming = 3
+    $('noise').textContent = tr('heard')
+    $('noise').hidden = false
+    world.noiseUntil = time + 2.35
+  })
+  if (!(time < world.noiseUntil)) $('noise').hidden = true
+  $('charge').hidden = !nightmare()
+  if (nightmare()) $('charge').textContent = Math.ceil(100 * state.charge) + '%  +' + state.cells
+  for (const d of world.drapes) {
+    const dist = Math.hypot(d.x - p.x, d.z - p.z)
+    const pressure = dist < 0.85 && Math.abs(d.y - p.y) < 0.38 ? (0.85 - dist) * 0.72 : 0
+    d.amount += (pressure - d.amount) * Math.min(1, dt * 4)
+    d.mesh.rotation.x = -(d.amount + (d.wind ? 0.033 + 0.022 * Math.sin(time * 1.6 + d.x) : 0))
+  }
   updateObjects(dt)
+  if (line && lineOrigin && (dist(p, lineOrigin) > 9 || floorOf(p) !== floorOf(lineOrigin)))
+    clearExchange()
   if (time >= until && subtitleQueue.length) say(...subtitleQueue.shift())
   subtitle(time < until ? line : '')
   friend.speaking = talk.speakingAsArman
   world.recordPlayer.tick(dt, ai)
   if (n < 7) ai.friend(dt, time, p, n, false)
   if (n === 5) {
-    let active = film && floorOf(p) === 0 && p.z < -3 && Math.hypot(p.x + 1.35, p.z + 3) < 4
-    foe.root.visible = active
-    if (active) {
-      let turn = Math.min(1, capture / 1.26)
-      position(foe, -1.35, -0.25, -3.12 - 0.12 * turn, pi - 0.42 * (1 - turn))
-      foe.animate(time, dt, 0, false, 0.68, 'stalking')
+    foe.root.visible = false
+    const focused = film && current?.id === 'portrait'
+    lights.latent.value = focused ? Math.min(1, Math.max(0, (capture - 0.19) * 1.24)) : 0
+    if (focused && capture <= dt * 0.5)
+      sound(
+        'shutter',
+        world.items.find((a) => a.id === 'portrait'),
+      )
+    if (focused && capture < 1.16 && capture + dt >= 1.16) {
+      sound('inhale', { x: p.x + 0.3, y: p.y + 1.51, z: p.z - 0.15 })
+      friend.startle = 1.44
     }
     if (!hallKnock && p.z < 4) {
       hallKnock = true
@@ -1021,6 +1116,7 @@ function play(dt) {
   if (!playing()) return
   let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle, torch)
   if (dread.printed) say('pressReply')
+  if (world.tray.complete && !state.notes.includes('proofNote')) state.notes.push('proofNote')
   if (dread.answer) say('tvAnswer')
   const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
   if (world.projector.update(dt, time, p, n, prefs.gentle, busy, film)) {
@@ -1053,9 +1149,39 @@ function play(dt) {
   $('vignette').style.background = threat
     ? 'radial-gradient(transparent 46%,rgba(112,8,2,' + (0.34 + 0.1 * Math.sin(time * 9)) + '))'
     : ''
-  if (hidden?.openGap && entering === 1) hidden.openGap(0.24 * (dread.aperture ?? 1))
-  let power = (n < 4 ? 0 : n >= 7 ? 0.29 : 0.81) * dread.lamps
-  torchLevel += ((hidden ? 0 : torch ? 1 : film ? 0.55 : 0) - torchLevel) * Math.min(1, dt * 16)
+  if (hidden?.openGap && entering === 1) hidden.openGap(0.097 * (dread.aperture ?? 1))
+  let power = (n < 4 || state.outage ? 0 : n >= 7 ? 0.48 : 0.81) * dread.lamps
+  torchLevel +=
+    ((hidden && !nightmare() ? 0 : torch ? 1 : film ? 0.12 : 0) - torchLevel) * Math.min(1, dt * 16)
+  if (haunt.active !== lastCue) {
+    lastCue = haunt.active
+    if (['whisper', 'breath', 'knock'].includes(lastCue)) {
+      world.kit.chat('liveWhisper')
+      incoming = 2.5
+    }
+  }
+  if (threat && !world.threat) {
+    world.kit.chat('liveHunt')
+    clearExchange()
+  }
+  if (state.outage && !world.tripped) {
+    world.kit.chat('liveTrip')
+    incoming = 3
+  }
+  world.tripped = state.outage
+  world.threat = threat
+  world.speed = speed
+  incoming -= dt
+  world.holding = shelter
+    ? null
+    : film
+      ? 'record'
+      : usingPhone || (incoming > 0 && !threat && n < 13)
+        ? 'live'
+        : torch
+          ? 'light'
+          : null
+  $('phone').classList.toggle('on', world.holding === 'live')
   world.draw(time, dt, torchLevel * dread.beam, film, power, false)
   if (film) sample(dt, interference && !prefs.gentle)
   mix(dt, mode, p, speed, threat, n > 6, { ...dread, hidden: !!hidden })
@@ -1064,12 +1190,75 @@ function drive(dt, ending) {
   let t = sceneTime,
     { camera, vehicle, friend, foe } = world,
     duration = ending ? 14 : 27
-  let z = ending ? 25 + t * 5 : 25 + 95 * Math.pow(1 - t / duration, 1.326)
+  // Dialogue may hold, but the road clock never does. Slow readers get
+  // a red at the crossing. Release the brake when the conversation catches up.
+  sceneMotion += dt
+  const road = world.road
+  if (!ending) {
+    const waiting = manual() && allowed < 4
+    const stop = waiting ? 64.8 : 25.61
+    const distance = road.z - stop
+    const desired = Math.min(waiting ? 5.9 : 7.8, Math.sqrt(Math.max(0, distance * 3.4)))
+    road.speed += Math.max(-2.2 * dt, Math.min(dt * 1.52, desired - road.speed))
+    road.z = Math.max(stop, road.z - road.speed * dt)
+    road.red = waiting
+    if (!manual()) road.z = 25.61 + 94.39 * Math.pow(Math.max(0, 1 - t / duration), 1.326)
+    if (manual() && t >= duration && road.z > 25.63) {
+      t = duration - 1.13
+      sceneTime = t
+    }
+    world.signals[0].visible = waiting
+    world.signals[1].visible = !waiting
+  }
+  let z = ending ? 25 + 78 * (1 - Math.exp(-sceneMotion * 0.07)) : road.z
   if (t >= duration) {
     if (ending) endGame()
     else reset()
     return
   }
+  if (ending && state.outcome > 1) {
+    const evidence = state.outcome === 2
+    const shot = Math.min(3, Math.floor(t / 3.5))
+    subtitle((evidence ? 'proof' : 'free') + shot)
+    friend.root.visible = false
+    foe.root.visible = false
+    world.vehicle.root.position.set(-1.88, 0, 25.61)
+    world.holding = shot === 0 ? 'live' : null
+    if (evidence) {
+      if (shot < 2) {
+        camera.position.set(1.46 - 0.18 * t, -1.92, 6.11 + 0.063 * t)
+        camera.lookAt(0, -2.16, 8.29)
+        world.spools[0].rotation.z += dt * 2
+      } else {
+        camera.position.set(-1.41, 1.42 + 0.02 * Math.sin(time), 25.5)
+        camera.lookAt(-0.98, 1.23, 26.86)
+        if (shot === 3) camera.rotation.z += 0.044 * Math.cos(time)
+      }
+    } else {
+      camera.position.set(0.66 - 0.04 * t, 1.63, 19.5 + 0.23 * t)
+      camera.lookAt(0.2, shot > 1 ? 4.7 : 1.55, 9.12)
+      if (t > 3.5 && t < 9.5) {
+        foe.root.visible = true
+        foe.root.position.set(0, 0, 10 + (t - 3.5) * 0.81)
+        foe.root.rotation.y = 0
+        foe.phase += dt
+        foe.animate(time, dt, 0.81, false, 0, 'observing')
+      }
+    }
+    if (shot !== world.endShot) {
+      world.endShot = shot
+      sound(
+        evidence
+          ? ['startProjector', 'shutter', 'knock', 'filmBreak'][shot]
+          : ['latch', 'hinge', 'inhale', 'click'][shot],
+      )
+    }
+    $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
+    world.draw(time, dt, evidence ? 0.59 : 0.16, false, evidence ? 0.2 : 0.81, false)
+    mix(dt, mode, p, 0, false, false)
+    return
+  }
+  world.holding = !ending && t < 3.6 ? 'live' : null
   world.litWindow.visible = !ending && t < 22.5
   let yaw = ending ? pi : 0
   p.z = z
@@ -1086,11 +1275,15 @@ function drive(dt, ending) {
   )
   friend.speaking = talk.speakingAsArman
   friend.animate(time, dt, 0, true, ending ? 0.84 : 0.19, 'driving')
-  camera.position.set(p.x + 0.455 * sign, 1.35 + Math.sin(t * 8) * 0.005, z + 0.217 * sign)
+  camera.position.set(
+    p.x + 0.455 * sign,
+    1.35 + Math.sin(sceneMotion * 8) * 0.005,
+    z + 0.217 * sign,
+  )
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
     : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 8)
-  const glance = ending ? 0 : Math.min(1, Math.max(0, (t - 18.7) / 2.8))
+  const glance = ending ? 0 : Math.min(1, Math.max(0, (39 - z) / 8))
   const tilt = glance * glance * (3 - 2 * glance)
   // Look past the headliner at the second floor before Arman points it out.
   camera.position.y -= 0.151 * tilt
@@ -1115,8 +1308,11 @@ function drive(dt, ending) {
   } else foe.root.visible = false
   show('finder', !ending || t > 7)
   $('rec').textContent = '● ' + tr('recording')
-  $('counter').textContent = new Date((ending ? 180000 : 0) + t * 1000).toISOString().slice(11, 19)
-  $('view').style.filter = 'brightness(' + Math.min(1, t * 1.8, (duration - t) * 1.46) + ')'
+  $('counter').textContent = new Date((ending ? state.elapsed : 0) * 1000 + sceneMotion * 1000)
+    .toISOString()
+    .slice(11, 19)
+  $('view').style.filter =
+    'brightness(' + Math.min(1, sceneMotion * 1.8, (duration - t) * 1.46) + ')'
   world.draw(time, dt, 0.09, false, 0, true)
   mix(dt, mode, p, 0, false, false, { sweep, whisper: ending && t >= reveal })
 }
@@ -1163,6 +1359,14 @@ function frame(now) {
       1.579 + 0.014 * Math.sin(t * 2.7),
       6.34 + Math.min(t, 5) * 0.055 - cut * 0.54,
     )
+    if (sceneTime < 5.5 || (manual() && allowed < 2)) {
+      friend.root.rotation.y = Math.atan2(camera.position.x - f.x, camera.position.z - f.z)
+      friend.head.rotation.y *= 0.085
+    }
+    if (f.z > 12) {
+      const close = Math.min(1, (f.z - 12) * 0.39)
+      camera.position.set(-0.86 + close * 0.3, 1.61, 10.5 + (f.z - 12) * 0.4)
+    }
     camera.lookAt(f.x, f.y + 1.52 - 0.29 * cut, f.z)
     $('view').style.filter = 'brightness(' + Math.max(0, Math.min(1, t * 3, (10.2 - t) * 1.5)) + ')'
     world.draw(time, dt, 0.29, false, 0.45, false)
@@ -1203,8 +1407,20 @@ let input = controls(
   {
     pause,
     bag: journal,
+    phone() {
+      if (!hidden && !film) {
+        usingPhone = world.holding !== 'live'
+        incoming = 0
+        sound('click')
+      }
+    },
     use,
     lamp() {
+      if (hidden && !nightmare()) return
+      if (nightmare() && state.charge <= 0) {
+        notify('emptyCell')
+        return
+      }
       torch = !torch
       sound('click')
     },

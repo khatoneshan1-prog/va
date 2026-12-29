@@ -38,8 +38,8 @@ export function details(w) {
       vertical ? span : 0.16,
       'frame',
     )
-    ;(w.frames ??= []).push({ x, y, z, a, width, height, block })
-    let q = group(geo, x, y, z)
+    let q = group(scene, x, y, z)
+    ;(w.frames ??= []).push({ x, y, z, a, width, height, block, mesh: q })
     q.rotation.set(0, a, tilt, 'YXZ')
     b(q, 0, 0, 0, width, height, 0.088, oak)
     b(q, 0, 0, 0.05, width - 0.12, height - 0.12, 0.04, gold)
@@ -48,6 +48,7 @@ export function details(w) {
     for (let i of [-1, 1])
       for (let j of [-1, 1])
         o(q, i * (width / 2 - 0.078), j * (height / 2 - 0.078), 0.08, 0.04, 0.055, 0.022, gold, 6)
+    freeze(q)
   }
   function candles(x, y, z, n) {
     for (let i = 0; i < n; i++) {
@@ -164,7 +165,7 @@ export function details(w) {
   candles(6.11, 1.07, -3.423, 2)
   stand(-5.51, 4.91, 2.69, 0.06)
   stand(-7.88, 1.08, -7.07, 0.21)
-  stand(5.66, 1.29, -3.5, pi + .08)
+  stand(5.66, 1.29, -3.5, pi + 0.08)
   stand(8.15, 4.91, -3.64, pi)
   // The kitchenette, pantry and work room.
   for (let i = 0; i < 6; i++) {

@@ -55,6 +55,9 @@ const defaults = {
   music: 56,
   fx: 85,
   quality: 1,
+  resolution: 0,
+  adaptive: true,
+  stats: false,
   sensitivity: 50,
   subtitles: true,
   autoTalk: false,
@@ -67,7 +70,7 @@ const stored = read('prefs')
 for (const [key, value] of Object.entries(defaults)) {
   const v = stored?.[key]
   if (typeof value === 'boolean' && typeof v === 'boolean') prefs[key] = v
-  const max = key === 'lang' ? 1 : key === 'quality' ? 2 : 100
+  const max = key === 'lang' ? 1 : ['quality', 'resolution'].includes(key) ? 3 : 100
   if (typeof value === 'number' && Number.isInteger(v) && v >= 0 && v <= max) prefs[key] = v
 }
 export const tr = (k) => dict[k]?.[prefs.lang] ?? k
@@ -149,13 +152,18 @@ export function settings(back, onlyLang, change) {
     'subtitles',
     'autoTalk',
     'gentle',
+    'resolution',
+    'adaptive',
+    'stats',
   ]) {
     let select =
       key === 'language'
         ? ['English', 'فارسی']
         : key === 'quality'
-          ? ['low', 'medium', 'high']
-          : null
+          ? ['low', 'medium', 'high', 'ultra']
+          : key === 'resolution'
+            ? ['preset', '1080p', '1440p', 'native']
+            : null
     let value = key === 'language' ? prefs.lang : prefs[key]
     html +=
       '<label>' +
@@ -192,6 +200,9 @@ export function settings(back, onlyLang, change) {
       'subtitles',
       'autoTalk',
       'gentle',
+      'resolution',
+      'adaptive',
+      'stats',
     ][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)

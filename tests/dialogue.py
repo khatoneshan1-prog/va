@@ -2,7 +2,7 @@
 from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
-base=Path(__file__).resolve().parents[2]/'scratch'/'v7'/'story'
+base=Path(__file__).resolve().parents[2]/'scratch'/'v8'/'story'
 base.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])

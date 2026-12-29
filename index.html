@@ -16,6 +16,7 @@
   </head>
   <body>
     <canvas id="view"></canvas>
+    <output id="stats" hidden></output>
     <div id="vignette"></div>
     <div id="blind" hidden></div>
     <main id="menu">
@@ -47,7 +48,7 @@
       </section>
       <footer>
         <span id="phones" data-icon="phones" data-t="phones"></span
-        ><span id="version">V 7.0 • DEVELOPMENT</span>
+        ><span id="version">V 8.0 • PREVIEW</span>
       </footer>
     </main>
     <section id="loading" hidden>
@@ -81,6 +82,7 @@
     <button id="sub" hidden><b id="speaker"></b><span id="speech"></span><small id="nextLine"></small></button>
     <button id="skip" hidden data-t="skip"></button>
     <div id="overlay" hidden><article id="panel"></article></div>
+    <section id="rotate"><svg viewBox="0 0 96 76" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="14" y="23" width="68" height="36" rx="7"/><path d="M75 36v10M38 9Q65 -3 84 15m-1 -11 1 11-11 0M58 69Q27 80 10 62m1 11-1-11 11 0"/></svg><h2 data-t="rotate"></h2><p data-t="credit"></p></section>
     <script defer src="game.js"></script>
   </body>
 </html>

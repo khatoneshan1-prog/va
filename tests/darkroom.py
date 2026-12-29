@@ -5,7 +5,7 @@ from pathlib import Path
 import base64, os
 from playwright.sync_api import sync_playwright
 scratch = Path(__file__).resolve().parents[2] / 'scratch'
-out = scratch / 'v7' / 'proofs'
+out = scratch / 'v8' / 'proofs'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),

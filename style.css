@@ -1032,3 +1032,10 @@ article img.still {
     max-height: calc(var(--vh) * 31);
   }
 }
+#rotate {display:none}
+html.portrait #rotate {display:flex;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(#05090cbb,#04080aff),url(assets/estate.webp) 70% center/cover;z-index:500;color:#e3cda9;text-align:center;padding:6vw}
+#rotate svg {width:24vw;max-width:145px}
+#rotate h2 {font:clamp(20px,5vw,36px) Title,Fa;color:#fff4db}
+#rotate p {font:13px Mono,Fa}
+html.portrait body>*:not(#rotate){visibility:hidden}
+#stats {position:fixed;top:2%;left:50%;transform:translateX(-50%);z-index:5;font:10px Mono;background:#080b0acc;color:#dfc8a9;padding:4px;pointer-events:none}

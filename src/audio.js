@@ -40,6 +40,10 @@ export const library = [
   'filmtear7',
   'shellac7',
   'tray7',
+  'porcelain8',
+  'fracture8',
+  'widow8',
+  'wail8',
 ]
 let ctx,
   master,
@@ -72,6 +76,8 @@ function gain(out, v = 0) {
   return a
 }
 function fade(node, v, t = 0.16) {
+  if (node._target === v) return
+  node._target = v
   node.gain.setTargetAtTime(v, ctx.currentTime, t)
 }
 export function audioSettings() {
@@ -95,6 +101,13 @@ export function audioStart() {
     }
     ctx = new (window.AudioContext || window.webkitAudioContext)()
     ctx.resume()
+    const recover = () => {
+      if (!document.hidden && ['interrupted', 'suspended'].includes(ctx.state))
+        ctx.resume().catch(() => {})
+    }
+    document.addEventListener('visibilitychange', recover)
+    window.addEventListener('pointerdown', recover, { passive: true })
+    window.addEventListener('pageshow', recover)
     let limiter = ctx.createDynamicsCompressor()
     limiter.threshold.value = -10
     limiter.ratio.value = 7
@@ -370,6 +383,12 @@ export function sound(k, pos) {
       clip('timber', to, 0.53, 1.15, 0.88, r)
       clip('shroud', to, 0.59, 1.53, 0.97, r)
       break
+    case 'glass':
+      clip('fracture8', to, 0.8, 0.68, 2.72, r)
+      break
+    case 'ceramic':
+      clip('porcelain8', to, 0.76, 0.35, 2.7, r)
+      break
     case 'scrape':
       clip('sliding7', to, 0.48, 2.73, 1.36, 0.71)
       break
@@ -389,13 +408,15 @@ export function sound(k, pos) {
       clip('whisper', to, 0.76, Math.random() < 0.5 ? 0.24 : 6.79, 2.8, r)
       break
     case 'ghost':
-      clip('ghost', to, 0.79, 3.2, 4.2, r)
+      clip('widow8', to, 0.81, 2.4, 3.8, r * 0.87)
+      clip('ghost', to, 0.26, 3.2, 4.2, r)
       break
     case 'snarl':
       clip('rattle', to, 1.07, 0.11, 3.83, r)
       break
     case 'scream':
-      clip('rift', to, 0.89, 4.83, 3.9, r)
+      clip('wail8', to, 0.52, 0.13, 1.3, 0.8 * r)
+      clip('rift', to, 0.4, 4.83, 2, r)
       break
     case 'inhale':
       clip('breath', to, 0.82, rand(0.12, 3), 2.1, 0.71)
@@ -470,11 +491,11 @@ export function mix(
     ctx.listener.setPosition(p.x, p.y + 1.5, p.z)
     ctx.listener.setOrientation(Math.sin(p.yaw), 0, -Math.cos(p.yaw), 0, 1, 0)
   }
-  let active = on && !hush,
+  let active = on,
     outside = drive || p?.z > 9
   // Pull the road and wipers away together as the last voice reaches the
   // passenger. Its two takes have separate onsets and bypass this bus.
-  fade(exterior, active ? (whisper ? 0.15 : 1) : 0, 0.085)
+  fade(exterior, active ? (hush ? 0.22 : whisper ? 0.15 : 1) : 0, 0.085)
   fade(reverb, outside ? 0.034 : p?.y < 0 ? 0.58 : 0.26)
   filter.frequency.setTargetAtTime(hidden ? 620 : drive ? 2800 : 17400, ctx.currentTime, 0.12)
   fade(wind, drive ? 0.14 : outside ? 0.054 : 0.014)
@@ -492,7 +513,7 @@ export function mix(
     fade(channel, clear ? 1 : below ? 0.28 : 0.51)
     if (src) src.playbackRate.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.019)
   }
-  fade(scoreBus, active && !threat && !whisper ? (gramophone ? 0.045 : 0.39) : 0, 0.24)
+  fade(scoreBus, active && !hush && !threat && !whisper ? (gramophone ? 0.045 : 0.39) : 0, 0.24)
   if (drive && active && sweep >= 0 && sweep !== lastSweep) sound('sweep', { backward: sweep % 2 })
   lastSweep = drive ? sweep : -1
   if (!active) return

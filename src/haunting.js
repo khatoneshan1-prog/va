@@ -89,7 +89,8 @@ export function haunting(world) {
     for (let d of [5.4, 4.2, 3.2, 2.4, 1.66])
       for (let a of [-0.24, 0.19, 0]) {
         let yaw = p.yaw + a + (behind ? pi : 0)
-        let at = { x: p.x + d * Math.sin(yaw), z: p.z - d * Math.cos(yaw), y: p.y }
+        if (Math.abs(p.y - floorOf(p) * 3.6) > 0.06) return
+        let at = { x: p.x + d * Math.sin(yaw), z: p.z - d * Math.cos(yaw), y: floorOf(p) * 3.6 }
         if (
           !layout.hit(at.x, at.z, at.y, 0.44) &&
           layout.see(p, at) &&
@@ -378,10 +379,10 @@ export function haunting(world) {
         )
         steps++
       }
-      if (kind === 'flicker' || kind === 'silence' || kind === 'rush') {
+      if (kind === 'flicker' || kind === 'rush') {
         let k = Math.pow(Math.max(0, Math.sin(phase * 14.8 + Math.cos(phase * 4))), 4)
-        lamps = kind === 'silence' ? 0.08 : 1 - k
-        beam = kind === 'silence' ? 0.65 : 1 - 0.63 * k
+        lamps = 1 - 0.76 * k
+        beam = 1 - 0.28 * k
       }
       // A missing frame. It never advances while the player can see it.
       // Re-exposing the same shot reveals a closer pose, followed by empty film.

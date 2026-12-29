@@ -23,6 +23,7 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
+  texel:{value:1/512},
   witness: { value: null },
   fabric: { value: null },
   props: { value: null },
@@ -97,7 +98,7 @@ export const mat = new T.ShaderMaterial({
  uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle,emitter;
  uniform vec4 eyeInBeam;
- uniform float mist,attic;
+ uniform float mist,attic,texel;
  float contact(vec3 v){
    return (1.-smoothstep(.0,.13,abs(v.y)))*(1.-smoothstep(.03,.6,length(v.xz*vec2(.93,1.15))));
  }
@@ -201,7 +202,16 @@ export const mat = new T.ShaderMaterial({
      float spread=1.-smoothstep(.27,.58,length(vec2(x,y*1.42))/(.65+forward));
      light+=vec3(1.,.819,.556)*spread*3.3/(1.+forward*forward*.13);
    }
-   if(P.y<.18&&P.z>21.)rough*=.73;
+   if(P.y<.18&&P.z>21.&&n.y>.65){
+    float wet=smoothstep(.22,.62,texture2D(atlas,vec2(.35,.68)+.29*fract(P.xz*.069)).r);
+    rough=mix(rough*.66,.23,wet);
+    vec3 reflected=reflect(-normalize(v),normalize(mix(vec3(0.,1.,0.),n,.23)));
+    if(reflected.y>.002) {
+      vec3 road=P+reflected*((5.48-P.y)/reflected.y);
+      float lamp=length(vec2(abs(road.x)-3.65, (mod(road.z-28.,17.)-8.5)*.24));
+      light+=vec3(.98,.61,.29)*(.13+.8*wet)*exp(-1.85*lamp);
+    }
+   }
  }
  if(drive>.5&&dist<2.8){watts=.37+.29*sin(P.z*.37);bulb=cameraPosition+vec3(-.72,.69,-.61);}
  if(attic>.5&&P.z>9.6&&P.z<11.2){
@@ -222,7 +232,7 @@ export const mat = new T.ShaderMaterial({
  float visibility=1.;
  if(shade>.5&&cone>.001&&q.z<1.){
  float z=q.z-.00052-.00049*(1.-abs(dot(v,n)));
- vec2 a=vec2(.0009,.0009);
+ vec2 a=vec2(texel*.78);
  visibility=.18+.205*(occ(q.xy-a,z)+occ(q.xy+a,z)+occ(q.xy+vec2(a.x,-a.y),z)+occ(q.xy+vec2(-a.x,a.y),z));}
  vec3 toLamp=emitter-P;
  vec3 lampDir=toLamp/max(.0001,length(toLamp));
@@ -238,6 +248,12 @@ export const mat = new T.ShaderMaterial({
  vec3 spec=highlight(n,v,l,f0,rough)*warm;
  if(flash>.001)spec+=highlight(n,v,lampDir,f0,max(.38,rough))*beamLight*.39;
  if(outside)spec+=highlight(n,v,moon,f0,rough)*.34;
+ if(!outside && (metal>.12 || rough<.46)){
+   vec3 R=reflect(-v,n);
+   float window=pow(max(0.,dot(R,normalize(vec3(sign(P.x),.23,.16)))),12.);
+   float rimF=pow(1.-clamp(dot(n,v),0.,1.),4.);
+   spec+=(vec3(.13,.21,.32)*(.05+.6*window)*ao+warm*pow(max(0.,dot(R,l)),10.))*(.16+.84*rimF)*(.33+.67*metal);
+ }
  if(outside && rough<.57){
    vec3 R=reflect(-v,n);
    vec3 skyLight=texture2D(sky,vec2(.5+atan(R.z,R.x)*.159,.55+.359*R.y),rough*5.).rgb;
@@ -300,7 +316,7 @@ export async function textures(progress) {
   await Promise.all(
     names.map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
-      tex.anisotropy = 2
+      tex.anisotropy = ['atlas','relief'].includes(name)? 8:2
       uniforms[name].value = tex
       progress(++i / names.length)
     }),

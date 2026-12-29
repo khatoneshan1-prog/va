@@ -232,9 +232,9 @@ export function details(w) {
     }
     for (let j = 0; j < 18; j++)
       paper(
-        sign * (0.81 + rand() * 3.32),
-        7.235 + 0.003 * (j % 4),
-        -5.3 - rand() * 3.42,
+        sign * (1.42 + 0.49 * (j % 6) + rand() * 0.035),
+        7.203,
+        -5.31 - Math.floor(j / 6) * 0.64 - rand() * 0.08,
         j % 2 ? 9 : 0,
       )
     let x0 = sign * 1.35
@@ -251,7 +251,13 @@ export function details(w) {
     rod(geo, [x, -0.346, -8.6], [3.6, -0.346 - 0.052 * j, -8.6], 0.022, black)
     c(geo, x, -1.186, -8.54, 0.034, 0.113, iron)
   }
-  for (let j = 0; j < 12; j++) paper(-0.77 + rand() * 1.64, -3.57, 6.4 + rand() * 1.25, 9)
+  for (let j = 0; j < 12; j++)
+    paper(
+      -1.51 + (j % 6) * 0.59 + rand() * 0.07,
+      -3.597,
+      6.42 + Math.floor(j / 6) * 0.64 + rand() * 0.05,
+      9,
+    )
   // Wet flagstones, iron fencing and split dead branches at the approach.
   for (let z of [13.88, 14.4, 19.1, 23.5]) {
     for (let i = 0; i < 4; i++)

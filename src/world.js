@@ -116,6 +116,14 @@ export function villa(scene) {
         o(knob, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
         if (knob !== p) world.handle = freeze(knob)
       }
+      if (id !== 'vault')
+        for (const sign of [-1, 1]) {
+          for (const y of [0.2, 2.38]) b(p, 0, y, 0.07 * sign, w - 0.17, 0.048, 0.025, oak, 0.008)
+          for (const side of [-1, 1])
+            b(p, side * (w / 2 - 0.098), 1.29, 0.07 * sign, 0.048, 2.16, 0.025, oak, 0.008)
+          for (const y of [1.035, 1.255])
+            o(p, w / 2 - 0.157, y, 0.099 * sign, 0.008, 0.008, 0.007, iron)
+        }
       if (item.locked) {
         const z = id === 'vault' ? -0.11 : 0.11
         b(p, 0, 1.4, z, 0.3, 0.39, 0.095, iron, 0.019)
@@ -134,6 +142,8 @@ export function villa(scene) {
     return item
   }
   function wall(l, x, z, w, d, m, trim = true, base = 0, h = H) {
+    // Terminate all walls and lintels inside the underside of the slab.
+    h = Math.min(h, H - base - 0.166)
     let y = l * H + base
     b(shell, x, y + h / 2, z, w, h, d, m, 0, 3.55)
     if (base === 0) layout.add(l, x, z, w, d)
@@ -356,7 +366,7 @@ export function villa(scene) {
     }
   }
   for (let i of [-1, 1]) {
-    b(geo, i * 9, -0.08, 14, 15, 0.14, 20, [0x49543a, 7], 0, 2)
+    b(geo, i * 9, -0.08, 16.53, 15, 0.14, 14.94, [0x49543a, 7], 0, 2)
     wall(0, i * 14, 15, 0.51, 12, [0x8c948c, 5], false, 0, 2.8)
     wall(0, i * 8, 21, 12, 0.54, [0x96948a, 5], false, 0, 2.33)
     b(geo, i * 2.35, 1.69, 21, 0.78, 3.38, 0.86, [0xc5c5b7, 5], 0, 2)

@@ -3,7 +3,7 @@ from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
 base = Path(__file__).resolve().parents[2] / 'scratch'
-out = base / 'v7' / 'conversations'
+out = base / 'v8' / 'conversations'
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'),

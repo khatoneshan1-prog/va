@@ -1,3 +1,4 @@
+import { resolution, frameBudget } from './quality.js'
 import { bakeOcclusion } from './occlusion.js'
 import * as T from 'three'
 import { uniforms as u, textures, rand, clearGeometryCache } from './mesh.js'
@@ -9,7 +10,7 @@ import { $, prefs } from './ui.js'
 export async function renderWorld(progress) {
   let renderer = new T.WebGLRenderer({
     canvas: $('view'),
-    antialias: false,
+    antialias: true,
     powerPreference: 'high-performance',
     alpha: false,
   })
@@ -18,8 +19,14 @@ export async function renderWorld(progress) {
   scene.background = new T.Color(0x243945)
   let beam = new T.PerspectiveCamera(66, 1, 0.13, 16),
     depth = new T.MeshDepthMaterial({ side: T.DoubleSide })
+  const gl = renderer.getContext(),
+    limit = Math.min(
+      renderer.capabilities.maxTextureSize,
+      gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    )
+  const msaa = gl.getContextAttributes()?.antialias
   let rt = new T.WebGLRenderTarget(512, 512, {
-    depthTexture: new T.DepthTexture(512, 512, T.UnsignedShortType),
+    depthTexture: new T.DepthTexture(512, 512, T.UnsignedIntType),
   })
   u.shadow.value = rt.depthTexture
   await textures((n) => progress(0.1 + n * 0.34))
@@ -91,19 +98,33 @@ export async function renderWorld(progress) {
   scene.add(motes)
   let w = 0,
     h = 0,
-    scale = 1,
-    samples = 0,
-    total = 0
+    frames = 0,
+    stamp = performance.now(),
+    prev = 0
+  const budget = frameBudget()
   world.draw = (t, dt, lamp, record, power, drive) => {
-    if (dt > 0 && ++samples > 45) {
-      if (total > 1.92) scale = Math.max(0.65, scale - 0.08)
-      else if (total < 1.17) scale = Math.min(1, scale + 0.04)
-      samples = 0
-      total = 0
+    const now = performance.now(),
+      delay = prev ? (now - prev) / 1000 : 0
+    prev = now
+    const scale = budget(delay, prefs)
+    const width = Math.round(window.visualViewport?.width || innerWidth),
+      height = Math.round(window.visualViewport?.height || innerHeight)
+    if (!width || !height) return
+    let aspect = width / height
+    const shadow = Math.min(limit, [256, 1024, 2048, 4096][prefs.quality])
+    if (rt.width !== shadow) {
+      rt.setSize(shadow, shadow)
+      u.texel.value = 1 / shadow
     }
-    total += Math.min(0.1, dt)
-    if (!innerWidth || !innerHeight) return
-    let aspect = innerWidth / innerHeight
+    $('stats').hidden = !prefs.stats
+    frames++
+    if (now - stamp > 1000) {
+      if (prefs.stats)
+        $('stats').textContent =
+          w + ' × ' + h + '   ' + Math.round((frames * 1000) / (now - stamp)) + ' FPS'
+      frames = 0
+      stamp = now
+    }
     let eye = camera.position
     u.vehicle.value.copy(vehicle.root.position)
     u.heading.value = Math.cos(vehicle.root.rotation.y)
@@ -140,13 +161,8 @@ export async function renderWorld(progress) {
       if (actor.root.visible) uniform.value.copy(actor.root.position)
       else uniform.value.y = -50
     }
-    let ratio =
-      Math.min(
-        devicePixelRatio,
-        [768, 1152, 1584][prefs.quality] / Math.max(innerWidth, innerHeight),
-      ) * scale
-    let W = Math.max(1, Math.floor(innerWidth * ratio)),
-      Y = Math.max(1, Math.floor(innerHeight * ratio))
+    const [W, Y] = resolution(width, height, devicePixelRatio, prefs, scale, limit)
+    world.profile = { width: W, height: Y, scale, shadow: prefs.quality ? shadow : 0, msaa, delay }
     if (w !== W || h !== Y) {
       w = W
       h = Y
@@ -177,7 +193,7 @@ export async function renderWorld(progress) {
     }
     beam.updateMatrixWorld()
     u.emitter.value.copy(beam.position)
-    u.mist.value = prefs.quality === 2 && !drive ? 1 : 0
+    u.mist.value = prefs.quality >= 2 && !drive ? 1 : 0
     u.lightMatrix.value.multiplyMatrices(beam.projectionMatrix, beam.matrixWorldInverse)
     u.eyeInBeam.value.set(eye.x, eye.y, eye.z, 1).applyMatrix4(u.lightMatrix.value)
     motes.material.opacity = 0.085 + 0.21 * lamp + 0.074 * power
@@ -204,6 +220,8 @@ export async function renderWorld(progress) {
       motes.visible = !drive
     }
     renderer.render(scene, camera)
+    world.profile.calls = renderer.info.render.calls
+    world.profile.triangles = renderer.info.render.triangles
   }
   progress(0.93)
   await pause()

@@ -58,7 +58,14 @@ guide|Move with the left stick and drag to look. Aim and tap the hand to interac
 keys|WASD move · Drag or arrows look · E use · Shift sprint · C crouch · F light · R record · I journal · Esc pause|حرکت WASD · نگاه با کشیدن یا جهت‌ها · تعامل E · دویدن Shift · نشستن C · چراغ F · ضبط R · کیف I · توقف Esc
 tip|Left stick to move  ·  Drag to look  ·  Hand to interact|اهرم چپ برای حرکت · کشیدن برای نگاه · دست برای تعامل
 tipPC|WASD to move  ·  Drag to look  ·  E to interact|حرکت WASD · کشیدن برای نگاه · تعامل E
-credit|A game by 2007 Studio|ساختهٔ استودیو ۲۰۰۷
+credit|2007 Studio|ساخته استودیو ۲۰۰۷
+ultra|Ultra|فوق‌العاده
+resolution|Render resolution|وضوح تصویر
+preset|Match quality|طبق کیفیت
+native|Native|وضوح نمایشگر
+adaptive|Dynamic resolution|تنظیم خودکار وضوح
+stats|Show resolution and FPS|نمایش وضوح و نرخ فریم
+rotate|Turn your device sideways|گوشی را افقی بگیر
 with|Built with Three.js · Sound and art created with OpenAI tools|ساخته‌شده با Three.js · صدا و تصویر با ابزارهای OpenAI
 end|The promise is broken|قول شکسته شد
 after|The stream ended at 00∶03. A new viewer has joined.|پخش زنده ساعت ۰۰∶۰۳ تمام شد. یک بینندهٔ تازه وارد شد.

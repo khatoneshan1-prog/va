@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import sys, os
 base=Path(__file__).resolve().parents[2]/'scratch'
-shots=base/'v7'/'story'
+shots=base/'v8'/'story'
 shots.mkdir(exist_ok=True,parents=True)
 high='--high' in sys.argv
 with sync_playwright() as pp:

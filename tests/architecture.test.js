@@ -152,3 +152,20 @@ test('Both tripod footprints sit on their cases and clear the table edges', () =
     assert.ok(min.z > block.minZ && max.z < block.maxZ)
   }
 })
+test('No hidden wall caps coplanar with boards at the kitchen approach or attic', () => {
+  const down = new Vector3(0, -1, 0)
+  for (const [x, y, z] of [
+    [0.415, 0, 5.185],
+    [6.852, 0, 5.155],
+    [3.395, 7.2, 3.83],
+    [6.31, 7.2, -2.985],
+    [7.81, 7.2, 2.053],
+    [3.37, 7.2, 5.531],
+  ]) {
+    const hits = new Raycaster(origin(x, y + 0.04, z), down, 0, 0.063).intersectObjects(
+      w.shell.children,
+    )
+    assert.equal(hits.length, 1, JSON.stringify([x, y, z]))
+    assert.ok(Math.abs(hits[0].point.y - y) < 0.00001)
+  }
+})

@@ -36,5 +36,5 @@ with sync_playwright() as pw:
     w.draw(11,.015,.95,true,.16,false)
     return document.querySelector('#view').toDataURL('image/webp',.93).split(',')[1]
   }""",occupied)
-  (scratch/'v7'/('occupied.webp' if occupied else 'chair.webp')).write_bytes(base64.b64decode(result))
+  (scratch/'v8'/('occupied.webp' if occupied else 'chair.webp')).write_bytes(base64.b64decode(result))
  browser.close()

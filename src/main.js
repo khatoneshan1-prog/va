@@ -80,7 +80,8 @@ function clearExchange() {
 }
 let loading = false,
   started = false
-const playing = () => mode === 'play'
+let portrait = false
+const playing = () => mode === 'play' && !portrait
 const show = (id, on) => ($(id).hidden = !on)
 function change(next) {
   talk.clear()
@@ -142,9 +143,7 @@ function openSettings(back, onlyLang = false) {
   })
 }
 function credits(end = false) {
-  dialog(end ? 'end' : 'credits', (end ? note('after') : '') + note('credit') + note('with'), [
-    ['menu', menu],
-  ])
+  dialog(end ? 'end' : 'credits', (end ? note('after') : '') + note('credit'), [['menu', menu]])
 }
 function pause() {
   if (!playing()) return
@@ -198,7 +197,7 @@ function checkpoint() {
     notify('nosave')
 }
 function progress(n) {
-  if (!manual()) clearExchange()
+  clearExchange()
   expires = 0
   state.stage = n
   world.handle.visible = n < 7 || n === 13
@@ -1022,7 +1021,7 @@ function frame(now) {
   requestAnimationFrame(frame)
   let dt = Math.max(0.001, Math.min(0.09, (now - last) / 1000 || 0.016))
   last = now
-  if (!started || ['menu', 'loading', 'panel'].includes(mode)) return
+  if (document.hidden || portrait || !started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt
   sceneTime = sceneStep(mode, sceneTime, dt, allowed, manual())
   if (playing()) {
@@ -1155,7 +1154,10 @@ $('audio').onclick = () => {
 $('full').onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen()
-    else await document.documentElement.requestFullscreen()
+    else {
+      await document.documentElement.requestFullscreen()
+      await screen.orientation?.lock?.('landscape')
+    }
   } catch {}
 }
 if (!document.documentElement.requestFullscreen) show('full', false)
@@ -1169,8 +1171,9 @@ $('skip').onclick = () => {
 let viewportWidth = 0,
   viewportHeight = 0
 function fitScreen() {
-  const w = innerWidth,
-    h = innerHeight
+  const vv = window.visualViewport
+  const w = Math.round(vv?.width || innerWidth),
+    h = Math.round(vv?.height || innerHeight)
   if (!w || !h || (w === viewportWidth && h === viewportHeight)) return
   viewportWidth = w
   viewportHeight = h
@@ -1180,7 +1183,13 @@ function fitScreen() {
   root.style.setProperty('--screen-height', h + 'px')
   root.style.setProperty('--vw', w * 0.01 + 'px')
   root.style.setProperty('--vh', h * 0.01 + 'px')
-  root.classList.toggle('portrait', w / h <= 1.1)
+  if (portrait !== w < h) {
+    portrait = w < h
+    if (portrait) mix(0, 'panel', p, 0, false, false)
+    if (!portrait && started) audioStart()
+    last = performance.now()
+  }
+  root.classList.toggle('portrait', portrait)
   root.classList.toggle('compact', w > h && h <= 500)
 }
 fitScreen()

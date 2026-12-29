@@ -1,3 +1,30 @@
+# Abandoned Villa 7.0 · In development
+
+**2007 Studio** · [Test report](TEST-RESULTS.md) · [Stable 6.0](https://github.com/khatoneshan1-prog/va/releases/tag/v6.0.0)
+
+## The estate
+
+- Continuous floors, ceilings, a roof, three supported stair flights and landings enclose the stair hall. The front entrance, upper gallery and locked screening room have separate routes. Door panels use their real swing for sight, interaction and collision. A closing door reverses if blocked.
+- Framed paintings have backing walls and physical bounds. Beds, wardrobes, a sliding pantry cabinet, the kitchen worktop and drawers use collision and interaction areas tied to their geometry. Drawers reveal the fuse or letter before it can be taken.
+- New upholstery, fitted bedclothes, gramophone, washstands, hanging towels, radiators, chandeliers, tripods and kitchen equipment give rooms distinct uses. A safelight illuminates the upstairs printing bench.
+- The flashlight has an offset emitter, filtered shadows and optional depth-tested scattering. The material shader includes surface relief, gloss variation, GGX highlights and room occlusion. Indexed meshes and compressed attributes limit scene storage.
+
+## People, sound and story
+
+- The opening and escape take place inside a rebuilt saloon car with contoured bodywork, individual wheels, moving wipers, glazing, gauges, steering wheel, seats and driver hand poses. The final turn waits for the last line, with the passenger folded forward under the roof. Quick taps give Arman time to get outside before the departure fades.
+- Arman uses a skinned head and neck, articulated hands, separate eyes, animated brows, jaw and eyelids, swept hair and clothing. He follows through doors, reacts to danger and discusses the newspaper if found.
+- Persian and English dialogue waits for input by default. Tap to finish a reveal or advance a line. Exploration conversations support hold-to-skip. Cinematic skipping and automatic dialogue are optional. Arman keeps speaking when subtitles are hidden. The last whisper cuts through a sudden drop in road noise and music.
+- The audio mix adds footsteps for seven surfaces, doors and drawer movement, engine, wipers, wind, breathing, whispers, murmurs, projector, shellac, shutter and pursuit sounds. Walls and floors filter positional sound.
+- The journal can retain two filmed clues independently of later recordings. Limited storage falls back to clue text and scratch transcription. Invalid checkpoints can recover from the last valid objective.
+
+## Encounter spoilers
+
+- The Witness can watch, investigate, search, stalk or pursue. Breaking sight before hiding matters. The separate apparition can wait in a reflection, move between exposures, rush, or visit a hiding spot. Pursuit interrupts false threats.
+- Pictures turn when unseen. The unplugged television plays an impossible angle on the entrance. The music box answers from behind. A gramophone draws the hunter toward the upstairs music room.
+- Develop a print after Arman leaves. The same wardrobe appears on paper and across the room. The projector in the basement changes after the player looks away. Both camera locations lead to the midnight escape.
+
+---
+
 # Abandoned Villa 6.0 — Horror Overhaul
 
 2007 Studio · Changes since 5.0.0-rc.1

@@ -1,58 +1,58 @@
-# Abandoned Villa 6.0 — Verification report
+# Abandoned Villa 7.0 · Development verification
 
-**2007 Studio** · [Browser and build run](https://github.com/khatoneshan1-prog/va/actions/runs/52236129882) · [Test instructions](README.md) · [Changes](CHANGELOG.md)
+**2007 Studio** · [Tested code](https://github.com/khatoneshan1-prog/va/commit/e4f24af308d338f39fedf7d894c971841971e59c) · [GitHub Actions run](https://github.com/khatoneshan1-prog/va/actions/runs/52501179238) · [Rendered frames with spoilers](design/7.0/) · [Reproduction commands](README.md#browser-checks) · [Stable 6.0 report](https://github.com/khatoneshan1-prog/va/blob/v6.0.0/TEST-RESULTS.md)
 
-Both GitHub Actions jobs passed at `86c6f94`. The last runtime change was `0625646`. The later changes in the tested revision cover the WebKit test and release notes. The public package uses the production JavaScript. Camera positioning and other test hooks live in separate test bundles.
+**Development build 7.0.0-dev.1.** The public game and its Android release remain on 6.0. All ten development jobs passed. The browser checks use two complementary approaches. Chrome and WebKit run the production game for startup, touch, offline and recording checks where indicated. A separate Chrome test bundle can position the player, step the clock and trigger encounters for repeatable checks. Those controls are excluded from the distributed game.
 
-## Campaign and mechanics
+## What the tests established
 
-| Check | Result | Scope |
-| --- | --- | --- |
-| Clean rebuild | Passed | Node 22 on Ubuntu rebuilt game.js and sw.js without differences. All 29 automated tests passed. |
-| Map, actors and doors | Passed | Gate halves, furniture and wall collision, locks, swing direction, obstructed openings and closings, routes across floors, Arman following through doors and stairs, hunter patrol and sight through doors. |
-| Five chapters | Passed | The Chromium story test visited stages 0 through 13 on High, from the drive through the car ending. It exercised the fuse, portrait, departure, death and retry, attic negative, projection room and escape. |
-| Supernatural cues | Passed | Tests covered gaze in the mirror, the upstairs light, disappearing handle, corridor figure, music box, changes to the photograph, interruptions during pursuit and sounds while hiding. |
-| Hiding | Passed | Checked the wardrobe in English and Persian and the under-bed view in English. The objective and reticle stayed above the mask. Touch targets remained in bounds and reachable. Touch and keyboard exits were exercised. |
-| Audio | Passed | All 15 MP3s decoded and the noise buffer was present. The AudioContext ran and the story test counted 57 clip starts. Simulation tests covered six walking surfaces and distance-based stride timing. |
-| Visual review | Completed | The screenshot set includes 24 staged story captures at 1120 × 600 and three Persian interface captures at 844 × 390. The story captures include spoilers. |
-
-The story test positions the player near interactions, advances cinematic time and deliberately triggers some encounters. It checks targeting, actions and progression. Separate route tests cover movement. These checks do not measure how easily a new player can find each clue or survive a randomly timed encounter.
-
-### Escape routes
-
-Six scripted runs reached the car. Each collected the optional notes, attempted a wrong lock combination and checked that using the other filming location could not finish the chapter. After the final objective the test steered continuously with movement and sprint keys, using normal collision, stamina, door and hunter updates. Drawing was disabled for this measurement.
-
-| Filming location and language | 24 updates/s | 30 updates/s | 60 updates/s |
-| --- | --- | --- | --- |
-| Lounge, English | 4.875 s, 27.9% left | 4.833 s, 28.5% left | 4.817 s, 28.7% left |
-| Dining room, Persian | 4.333 s, 35.9% left | 4.300 s, 36.4% left | 4.283 s, 36.6% left |
-
-Times are simulated seconds to reach the car. Percentages show remaining stamina. Update rates are scripted inputs and say nothing about rendering speed on a phone.
-
-## Production browser checks
-
-- **Chromium and Chrome 158** passed offline restart with 39 cached resources, Persian settings, simultaneous move and look input, gate interaction, recording, pausing and seeking in the journal, resume and recovery of an earlier checkpoint after corrupting the current save. Unit tests also read older 5.0 door states and exercise storage limits.
-- **Single-file HTML** opened in a clean Chrome context from a local file URL with the network disabled. The game reached play and saved a recording without external requests or reported JavaScript errors.
-- **Touch and rotation** passed in mobile Chromium and a resizable touch window in Linux WebKit 26.0 at 390 × 844, 844 × 390, 667 × 375 and 932 × 430. The tests compared the interface bounds with the viewport and checked the center of each control for obstructions. They also checked Persian text direction, reduced motion, game start, recording and pause.
-- **Mobile WebKit emulation** passed separate portrait and landscape launches. An earlier resize left a portrait layout in a landscape window. The canvas and controls now share the measured viewport. Mobile emulation still gave inconsistent hit tests after a live resize, so the resize sequence was checked in a touch-enabled desktop WebKit window. Live iPhone rotation needs a device check.
-
-## Android and distribution
-
-The signed release APK retained package `studio.s2007.abandonedvilla`, with version code 60000, version 6.0.0, minimum API 26 and target API 35. The manifest requests no permissions. Alignment and Android v2 and v3 signature verification passed. Its public signing certificate matched the previous 5.0 RC 1 certificate.
-
-| SHA-256 | Value |
+| Area | Evidence |
 | --- | --- |
-| Public signing certificate | `4ed33b0589abc3777e5c86185021d26ef6aa960311d951615c74d55357f4c806` |
-| 6.0 APK | `bc393b7ba5a7e13c6b1948c7488ff3df29bdb444dff5b75438c0f5306262802d` |
-| Hosted web ZIP | `2a51158bc29723ff67f2e282ece36ff6a6ac64a1d8095f26d8231de893799487` |
-| Standalone HTML | `b0d36bf66572dc3b34ac13bafbb319bd6f6bd900d77b9afb817da88a42456285` |
+| Build | Clean rebuild of game.js and sw.js on Node 22. All 60 Node tests passed. |
+| Structure and collisions | Upward rays sample the shell across all four levels and three tracks along each staircase. Checked the attic landing, wall backing at three points on each frame, moving door panels, reach through open doorways, cupboard slide, worktop, sink, lights and tripod footprints. |
+| People and vehicle | Checked Arman’s routes through closed doors and over stairs, hunter sight, sound, search and hiding. Checked tyre height, windscreen, hands on the wheel and driver footwell. At 29 points in the ending, the hunter’s feet stayed on the rear seat and a ray from above the highest head vertex hit the roof with clearance. |
+| Story on High | Controlled Chrome playback reached stages 0–13 and credits. Tested the fuse, breaker, filming, departure, pursuit, death and retry, letter, attic negative, vault, projector and return to the car. The journal retained both distinct recorded clue frames across a retry and a new recording. |
+| Supernatural encounters | Inspected the upstairs light, mirror, corridor figure, three camera exposures, cut television, changing darkroom print, music box, gramophone, wardrobe visitor and attack. Separate tests cover interruption by a real pursuit. |
+| Dialogue | Chrome held the first line for 6.1 seconds and advanced six lines per language on the production build. The controlled test held and tapped through all 14 departure and ending lines across both languages at 736 × 298. Rapid taps still let Arman leave and the camera turn. Hiding captions preserved the voice cues and Arman’s speaking state. |
+| Sound | Chrome decoded 35 MP3s plus a generated noise buffer. Checked the live audio context, 120 clip starts during the controlled story run and the two offsets of the final whisper. Tests cover seven surface types, distance-based gait and muffling across floors. Vocal cues are intentionally indistinct. |
+| Touch | Chrome 158 and Linux WebKit 26.0 checked touch input, reduced motion, Persian layout, recording and pause. Tested 390 × 844, 844 × 390, 667 × 375 and 932 × 430. WebKit used separate mobile launches in each orientation and a resizable touch window for rotation. Hiding checks cover HUD visibility, hit testing, touch and keyboard exits. |
+| Offline and saves | Chrome cached 68 resources, restarted offline, moved and looked simultaneously, opened the gate, recorded, played and sought footage, resumed and recovered the earlier checkpoint after corruption. The self-contained HTML reached play and saved a recording in an offline file URL session without external requests in CI. Local browser policy blocked the file URL here. The delivered HTML matches the CI export byte for byte. |
+| Android preview | The isolated preview compiled with API 35 and verified v2 and v3 signatures using a temporary identity. The 68 embedded game files matched both local and CI builds. The web archive matched all 69 site files including the service worker. The two preview APKs have different temporary signatures. |
 
-The distribution test matched all 39 game files inside the signed APK and all 40 files in the hosted archive, including the service worker, against the tested build. It checked the embedded resources in the HTML. The separate CI preview APK uses a disposable key. Only the release APK uses the original signing identity. No private signing credentials are included in these downloads.
+## Updating an installed web copy
 
-## Remaining checks before store distribution
+A separate local Chromium run used the unmodified game from the `v6.0.0` tag on an isolated loopback origin. With Persian selected, the test changed graphics quality, opened the gate by touch, made a recording and paused. The 7.0 service worker installed while the 6.0 tab remained active. After that tab closed, 7.0 loaded offline, retired the previous cache and kept all 68 current resources. Continue restored the second objective, the door states and the previous checkpoint. The saved clip was byte-identical and its frames opened in the journal.
 
-1. Install over 5.0 on a physical Android device and verify saved progress, WebView compatibility, audio focus, back navigation and suspend/resume. Test phone speaker and headphone levels.
-2. On iPhone Safari and the installed Home Screen app, check rotation during play, safe areas, browser bars, interruption recovery and offline reopening after closing the app.
-3. Measure sustained frame rates, thermal behavior and memory use on mid-range Android and iPhone hardware. A sustained 30 FPS target is unverified.
-4. Play through without test assistance in both languages to judge timing, dialogue, sound balance, fear and difficulty. Characters use articulated procedural geometry. Dialogue uses subtitles. Journal footage is a short, silent sequence of sampled frames.
-5. Confirm Myket requirements and age rating before store submission. No store submission was made.
+This covers an early checkpoint and the browser update path. Save positions later in the campaign and native package upgrades need separate device checks. See [the local upgrade test](tests/upgrade.py).
+
+## Two routes through the villa
+
+The walk test supplied steering and key presses at 30 updates per simulated second, with collision, stamina, doors, targeting and the hunter active. It used earned checkpoints after capture. Both choices passed all 14 stages. These figures include retries and vary between runs.
+
+| Camera placement | Distance in this run | Captured at stages |
+| --- | --- | --- |
+| Lounge | 350 m | 8, 10 |
+| Dining room | 333 m | 8, 12 |
+
+A second test used controlled interaction poses followed by continuous steering and sprinting from the last objective. All six runs reached the car. Cells give simulated escape time and stamina left.
+
+| Location and language | 24 updates/s | 30 updates/s | 60 updates/s |
+| --- | --- | --- | --- |
+| Lounge, English | 4.875 s, 27.9% | 4.833 s, 28.5% | 4.817 s, 28.7% |
+| Dining room, Persian | 4.333 s, 35.9% | 4.300 s, 36.4% | 4.283 s, 36.6% |
+
+Drawing was disabled during these movement loops. The figures measure simulation behavior. Rendering performance on hardware remains open.
+
+## Visual inspection
+
+The full review set contains 55 browser captures from this run and 158 inspection frames from successive builds. The linked gallery preserves a selection. The review covered the exterior, both sides of the vehicle, the cabin, twelve main rooms, cellar, attic, all three stair flights and their undersides, eighteen door and gate positions, and eighteen approaches to ten hiding places. The player camera was sampled with the lights off, power restored, torch on, and through the recording viewfinder. Close-ups use authored camera positions and may hide the HUD. Screenshots capture individual moments and cannot rule out every possible intersection or light leak during movement.
+
+The inspection led to corrections to the attic sightline and landing, picture backing, the sliding pantry front, driver posture, hair at the temples, the last camera turn and the passenger’s position under the roof. The geometry test counts 388 geometries, 690,976 triangles, 669,902 vertices and 23,177,080 bytes of attribute and index data for its constructed scene. This excludes texture storage, render targets, audio and browser overhead.
+
+## Before release
+
+- Play complete sessions on physical iPhones in Safari and the installed web app, and on Android in Chrome and the preview WebView. Check rotation, screen cutouts, interruption and resume, audio recovery, offline relaunch, thermal throttling, frame pacing and memory pressure.
+- With first-time players in both languages, check clue discovery, legibility, pursuit difficulty, dialogue timing, emotional impact and whether scares become predictable. Review the mix on headphones and phone speakers at safe levels.
+- Try late-game saves on both phone platforms. Verify upgrade behavior using the stable Android package only in a controlled release test. The preview has its own application ID and storage.
+
+No physical handset or store acceptance test is claimed. The production signing key is outside the repository and was not used to create the preview.

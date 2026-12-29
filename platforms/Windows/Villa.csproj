@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>Villa</AssemblyName>
+    <Version>8.0.0</Version>
+    <Company>2007 Studio</Company>
+    <Product>Abandoned Villa 8 Preview</Product>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3124.44" />
+    <Content Include="Game.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

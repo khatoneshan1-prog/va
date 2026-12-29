@@ -13,3 +13,8 @@ android/out.*/
 .env*
 signing/
 build-preview/
+
+platforms/*/Game.html
+platforms/Windows/bin/
+platforms/Windows/obj/
+platforms/Apple/*.xcodeproj/

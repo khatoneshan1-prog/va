@@ -1,0 +1,68 @@
+name: Build native Villa previews
+on:
+  push:
+    branches: [overhaul-8]
+    paths: ['platforms/**', 'game.js', 'index.html', 'style.css', 'assets/**', 'standalone.mjs', '.github/workflows/native-preview.yml']
+permissions:
+  contents: read
+jobs:
+  apple:
+    runs-on: macos-15
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci && node standalone.mjs platforms/Apple/Game.html
+      - name: Compile the offline SwiftUI apps and verify resources
+        run: |
+          set -eu
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew install xcodegen
+          cd platforms/Apple
+          xcodegen generate
+          xcodebuild -project Villa.xcodeproj -scheme VillaMac -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/mac" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/mac/Build/Products/Release/VillaMac.app"
+          cmp Game.html "$app/Contents/Resources/Game.html"
+          lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/VillaMac"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ditto -c -k --keepParent "$app" ../../Villa-Mac.zip
+          xcodebuild -project Villa.xcodeproj -scheme Villa -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build
+          cmp Game.html "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/Villa.app/Game.html"
+          zip -qr ../../Villa-Xcode.zip Game.html README.md project.yml Villa.swift Villa.xcodeproj -x '*xcuserdata*'
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: apple-preview
+          path: 'Villa-*.zip'
+          retention-days: 7
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node standalone.mjs platforms/Windows/Game.html
+      - name: Compile Windows launcher and verify shipped game and runtime loader
+        shell: pwsh
+        run: |
+          dotnet build platforms/Windows/Villa.csproj -c Release -o package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash platforms/Windows/Game.html).Hash -ne (Get-FileHash package/Game.html).Hash) { throw "Game mismatch" }
+          if (!(Test-Path package/Villa.exe)) { throw "Missing launcher" }
+          if (!(Get-ChildItem -Recurse package -Filter WebView2Loader.dll)) { throw "Missing loader" }
+          Copy-Item platforms/Windows/README.txt package
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-preview
+          path: package/
+          retention-days: 7

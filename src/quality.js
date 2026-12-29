@@ -19,8 +19,9 @@ export function frameBudget() {
       frames = good = elapsed = 0
       last = key
     }
-    if (q.adaptive && dt > 0 && dt < 0.24) {
-      elapsed += dt
+    if (q.adaptive && dt > 0) {
+      // A single long stall has limited weight. Repeated slow frames still count.
+      elapsed += Math.min(dt, 0.12)
       frames++
       if (elapsed >= 2 && frames >= 20) {
         let ms = (1000 * elapsed) / frames

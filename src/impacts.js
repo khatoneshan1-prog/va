@@ -1,11 +1,13 @@
 import { group, box, tube, glass, cream, iron, freeze, pi } from './mesh.js'
 import { sound } from './audio.js'
+import { Vector3 } from 'three'
 import { floorOf } from './navigation.js'
 
 // All loose pieces have an assigned support plane. Once asleep, they leave
 // the integrator until a new run. Only impact events propagate sound.
 export function looseObjects(w) {
-  const pieces = []
+  const pieces = [],
+    spin = new Vector3()
   for (const f of w.frames) {
     const { x, y, z, a, width, height, mesh, block } = f
     const bottom = block.l * 3.6 + 0.038
@@ -23,14 +25,14 @@ export function looseObjects(w) {
       tilt: mesh.rotation.z,
     })
   }
-  for (const [x, y, z, a, type] of [
-    [7.28, 0.872, -6.14, -pi / 2, 'glass'],
-    [-8.75, 0.85, -6.61, -pi / 2, 'ceramic'],
-    [8.78, 4.168, -5.51, 0, 'glass'],
-    [-7.04, 0.859, 5.73, pi / 2, 'glass'],
-    [0.97, 8.05, -7.59, pi / 2, 'ceramic'],
-    [8.47, 0.868, 5.45, pi / 2, 'glass'],
-    [6.22, 4.48, 1.42, -pi / 2, 'ceramic'],
+  for (const [x, y, z, a, type, finish = 0] of [
+    [7.31, 0.844, -6.14, -pi / 2, 'glass', 0.022],
+    [-8.69, 0.844, -6.61, -pi / 2, 'ceramic'],
+    [8.78, 4.154, -5.57, 0, 'glass'],
+    [-7.07, 0.844, 5.73, pi / 2, 'glass', 0.0205],
+    [0.55, 8.044, -7.472, 0, 'ceramic', 0.0205],
+    [8.31, 0.844, 6.49, 0, 'glass', 0.0205],
+    [6.22, 4.479, 1.42, -pi / 2, 'ceramic', 0.022],
   ]) {
     const mesh = group(w.scene, x, y, z)
     const m = type === 'glass' ? glass : cream
@@ -39,7 +41,7 @@ export function looseObjects(w) {
     tube(mesh, 0, 0.187, 0, 0.061, 0.008, 0x211c17, 0.061, 16)
     freeze(mesh)
     const floor = Math.round((y - 0.85) / 3.6),
-      rest = floor * 3.6 + 0.033
+      rest = floor * 3.6 + finish + 0.007
     const shards = group(w.scene)
     for (let i = 0; i < 11; i++) {
       const r = 0.041 + 0.014 * i
@@ -64,7 +66,8 @@ export function looseObjects(w) {
       t.v = 0
       t.falling = t.asleep = false
       t.mesh.position.set(t.x, t.y, t.z)
-      t.mesh.rotation.z = t.tilt
+      if (t.shards) t.mesh.rotation.set(0, 0, 0)
+      else t.mesh.rotation.z = t.tilt
       t.mesh.visible = true
       if (t.shards) t.shards.visible = false
       if (s.fallen.includes(i)) settle(t)
@@ -97,12 +100,16 @@ export function looseObjects(w) {
       }
       const q = t.mesh.position
       t.travel = Math.min(0.39, t.travel + dt * 0.93)
-      t.v += 9.81 * dt
-      q.y -= t.v * dt
+      // A cup slides to the lip before it can drop. A painting is already unsupported.
+      const falling = !t.shards || t.travel > 0.16
+      if (falling) {
+        t.v += 9.81 * dt
+        q.y -= t.v * dt
+      }
       if (t.shards) {
         q.x = t.x + t.travel * Math.sin(t.a)
         q.z = t.z + t.travel * Math.cos(t.a)
-        t.mesh.rotation.z += dt * 6.7
+        if (falling) t.mesh.rotateOnAxis(spin.set(Math.cos(t.a), 0, -Math.sin(t.a)), dt * 6.7)
       } else t.mesh.rotation.z = t.tilt + 0.021 * Math.sin(t.v * 2)
       if (q.y <= t.rest) {
         settle(t)

@@ -186,6 +186,15 @@ export const mat = new T.ShaderMaterial({
  float nearWindow=min(abs(8.9-abs(P.z)),abs(11.25-abs(P.x)));
  float rim=1.-smoothstep(.0,3.8,nearWindow);
  if(!outside){
+   // Old tide lines are anchored to the room, independent of the wall UV seams.
+   if(S.x>-.5 && S.x<1.5 && abs(n.y)<.5) {
+     float across=P.x+P.z;
+     float leak=.5+.24*sin(2.6*across+floorY)+.16*sin(7.*across+.3*level)+.10*sin(33.*across);
+     float stain=smoothstep(.22,.91,leak)*smoothstep(3.14-1.6*leak,3.38,level);
+     stain+=.64*(1.-smoothstep(.15,.43+leak,level));
+     base*=mix(vec3(1.),vec3(.64,.61,.49),stain);
+     rough=mix(rough,.47,stain);
+   }
    float room=clamp(floorY/3.6+1.,0.,3.);
    vec2 origin=vec2(mod(room,2.),floor(room*.5));
    vec3 local=texture2D(roomAO,.5*(origin+clamp(.5+(P.xz+.115*n.xz)/24.,.002,.998))).rgb;
@@ -332,7 +341,7 @@ export async function textures(progress) {
   await Promise.all(
     names.map(async (name) => {
       let tex = await loader.loadAsync('assets/' + name + '.webp')
-      tex.anisotropy = ['atlas', 'relief'].includes(name) ? 8 : 2
+      tex.anisotropy = ['atlas', 'relief'].includes(name) ? 1 : 2
       uniforms[name].value = tex
       progress(++i / names.length)
     }),
@@ -433,17 +442,32 @@ export function freeze(root, chunk = 0) {
     used = []
   root.traverse((o) => {
     if (o.material !== mat || o.userData.baked) return
-    let M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld),
-      pos = V().setFromMatrixPosition(M)
-    let key = chunk
-      ? [
-          Math.floor(pos.x / chunk),
-          Math.floor((pos.y + 0.15) / 3.6),
-          Math.floor(pos.z / chunk),
-        ].join()
-      : 'all'
+    const M = new T.Matrix4().multiplyMatrices(inv, o.matrixWorld)
+    const shape = o.geometry.clone().applyMatrix4(M)
+    let key = 'all'
+    if (chunk) {
+      // Parametric patches can be metres away from their object's origin.
+      // Batch actual shapes, keeping room contents apart from the exterior.
+      shape.computeBoundingBox()
+      const box = shape.boundingBox,
+        p = box.getCenter(V())
+      const floor = Math.floor((p.y + 0.15) / 3.6)
+      const wing = Math.abs(p.x) < 3.4 ? 0 : Math.sign(p.x)
+      if (chunk === 6 && Math.abs(p.x) < 11.34 && Math.abs(p.z) < 8.9) {
+        const border =
+          box.min.x < -11.33 ||
+          box.max.x > 11.33 ||
+          box.min.z < -9 ||
+          box.max.z > 8.86 ||
+          box.max.y - box.min.y > 3.5 ||
+          box.max.z - box.min.z > 7.5
+        key = border
+          ? 'trim,' + floor + ',' + wing
+          : ['room', floor, wing, p.z > 2 ? 1 : p.z < -3 ? -1 : 0].join()
+      } else key = [Math.floor(p.x / chunk), floor, Math.floor(p.z / chunk)].join()
+    }
     if (!batches.has(key)) batches.set(key, [])
-    batches.get(key).push(o.geometry.clone().applyMatrix4(M))
+    batches.get(key).push(shape)
     used.push(o)
   })
   used.forEach((o) => o.removeFromParent())

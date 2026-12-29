@@ -503,3 +503,37 @@ test('Loose props fall once, emit a single impact and restore without another so
   w.loose.reset(s)
   assert.ok(w.loose.pieces.every((p) => p.asleep))
 })
+
+import { Raycaster } from 'three'
+import { curtains } from '../src/cloth.js'
+test('Fragile objects have physical supports, reachable edges and floor contact', () => {
+  reset()
+  w.scene.updateMatrixWorld(true)
+  for (const t of w.loose.pieces.filter((t) => t.shards)) {
+    const top = (x, z) =>
+      new Raycaster(new Vector3(x, t.y + 0.31, z), new Vector3(0, -1, 0), 0, 1.7).intersectObjects([
+        w.geo,
+        w.shell,
+      ])[0].point.y
+    assert.ok(Math.abs(top(t.x, t.z) - t.y) < 0.001, [t.x, t.z, t.y])
+    const x = t.x + 0.39 * Math.sin(t.a),
+      z = t.z + 0.39 * Math.cos(t.a)
+    assert.ok(
+      !w.layout.hit(x + 0.14 * Math.sin(t.a), z + 0.14 * Math.cos(t.a), t.block.l * 3.6, 0.24),
+      [t.x, t.z],
+    )
+    assert.ok(Math.abs(top(x, z) + 0.007 - t.rest) < 0.002, [x, z, top(x, z), t.rest])
+  }
+})
+test('Curtain rods stay fixed, free hems respond to brushes, sealed rooms settle', () => {
+  const panel = w.drapes.find((d) => !d.wind)
+  const pos = panel.mesh.geometry.attributes.position.array
+  const away = { x: 100, y: 0, z: 100 }
+  for (let i = 0; i < 60; i++) curtains([panel], away, i * 0.02, 0.02)
+  assert.deepEqual(pos, panel.rest)
+  for (let i = 0; i < 22; i++) curtains([panel], panel, i * 0.02, 0.02)
+  assert.deepEqual(pos.slice(0, 63), panel.rest.slice(0, 63))
+  assert.ok(pos.at(-1) - panel.rest.at(-1) > 0.25)
+  for (let i = 0; i < 300; i++) curtains([panel], away, i * 0.02, 0.02)
+  assert.deepEqual(pos, panel.rest)
+})

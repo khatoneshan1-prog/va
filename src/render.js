@@ -1,3 +1,4 @@
+import { visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
 import { resolution, frameBudget } from './quality.js'
 import { bakeOcclusion } from './occlusion.js'
@@ -81,8 +82,8 @@ export async function renderWorld(progress) {
 
   clearGeometryCache()
   // The exterior and interior share a scene. Skip enclosed floors and distant street blocks.
-  let chunks = world.geo.children.filter((o) => o.isMesh)
-  for (let m of chunks) m.geometry.computeBoundingBox()
+  const cull = visibility(world)
+  let filtering = 0
   let points = new T.BufferGeometry(),
     dust = new Float32Array(1260)
   for (let i = 0; i < dust.length; i++) dust[i] = rand() * 12 - 6
@@ -113,6 +114,14 @@ export async function renderWorld(progress) {
       height = Math.round(window.visualViewport?.height || innerHeight)
     if (!width || !height) return
     let aspect = width / height
+    const requested = Math.min(renderer.capabilities.getMaxAnisotropy() || 1, 1 << prefs.quality)
+    if (filtering !== requested) {
+      filtering = requested
+      for (const { value } of [u.atlas, u.relief]) {
+        value.anisotropy = requested
+        value.needsUpdate = true
+      }
+    }
     const shadow = Math.min(limit, [256, 1024, 2048, 4096][prefs.quality])
     if (rt.width !== shadow) {
       rt.setSize(shadow, shadow)
@@ -137,19 +146,7 @@ export async function renderWorld(progress) {
     sky.visible = outdoors || (eye.z > 2 && Math.abs(eye.x) < 3.47)
     rain.visible = outdoors && !drive && prefs.quality > 0
     rain.position.y = -((t * 8) % 5)
-    let street = eye.z > 8.3 || (eye.z > 2 && Math.abs(eye.x) < 3.47),
-      indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     world.shell.visible = eye.z < 64
-    for (let m of chunks) {
-      let bounds = m.geometry.boundingBox
-      let tooHigh = indoor && bounds.min.y > eye.y + 5.25
-      let tooLow = bounds.max.y < (indoor ? eye.y - 5.3 : Math.min(-0.2, eye.y - 5.3))
-      let behindFacade = indoor && bounds.min.z > 11.94 && Math.abs(eye.x) > 3.4
-      let belowStreet = outdoors && bounds.max.y < -0.23
-      let farStreet = bounds.min.z > 28 && (!street || bounds.min.z > eye.z + 63)
-      let farVilla = eye.z > 41 && bounds.max.z < 8.5
-      m.visible = !(tooHigh || tooLow || farStreet || farVilla || belowStreet || behindFacade)
-    }
     for (let root of [friend.root, foe.root, echo.root]) {
       if (!root.visible && root !== echo.root) continue
       // Only show a character in its room or along a visible passage.
@@ -210,6 +207,7 @@ export async function renderWorld(progress) {
       world.projectionShaft.visible = false
       scene.overrideMaterial = depth
       renderer.setRenderTarget(rt)
+      cull(beam)
       renderer.render(scene, beam)
       renderer.setRenderTarget(null)
       scene.overrideMaterial = null
@@ -221,6 +219,10 @@ export async function renderWorld(progress) {
           mirror.position.distanceTo(eye) < 5.4 && Math.abs(mirror.position.y - eye.y) < 2.06
       motes.visible = !drive
     }
+    cull(
+      camera,
+      world.mirrors.some((m) => m.visible),
+    )
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles

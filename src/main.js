@@ -7,6 +7,7 @@ let usingPhone = false,
   sceneMotion = 0,
   lastCue = '',
   lineOrigin
+import {curtains} from './cloth.js'
 import { generate, solution, settingsForRun, safeName, itemAt } from './runs.js'
 import { contents } from './drawers.js'
 import { tapePolicy } from './recording.js'
@@ -1098,12 +1099,7 @@ function play(dt) {
   if (!(time < world.noiseUntil)) $('noise').hidden = true
   $('charge').hidden = !nightmare()
   if (nightmare()) $('charge').textContent = Math.ceil(100 * state.charge) + '%  +' + state.cells
-  for (const d of world.drapes) {
-    const dist = Math.hypot(d.x - p.x, d.z - p.z)
-    const pressure = dist < 0.85 && Math.abs(d.y - p.y) < 0.38 ? (0.85 - dist) * 0.72 : 0
-    d.amount += (pressure - d.amount) * Math.min(1, dt * 4)
-    d.mesh.rotation.x = -(d.amount + (d.wind ? 0.033 + 0.022 * Math.sin(time * 1.6 + d.x) : 0))
-  }
+  curtains(world.drapes,p,time,dt)
   updateObjects(dt)
   if (line && lineOrigin && (dist(p, lineOrigin) > 9 || floorOf(p) !== floorOf(lineOrigin)))
     clearExchange()
@@ -1376,7 +1372,10 @@ function drive(dt, ending) {
 function frame(now) {
   fitScreen()
   requestAnimationFrame(frame)
-  let dt = Math.max(0.001, Math.min(0.09, (now - last) / 1000 || 0.016))
+  // The driving spline and alighting rig can follow elapsed time without
+  // tunnelling. Collision, pursuit and door movement keep a bounded step.
+  const cinematic=mode==='intro' || mode==='alight'
+  const dt = Math.max(0.001, Math.min(cinematic ? .45 : .09, (now - last) / 1000 || 0.016))
   last = now
   if (document.hidden || portrait || !started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt

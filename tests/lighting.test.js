@@ -38,3 +38,27 @@ test('16:9 presets, ultrawide native and fixed resolution ignore transient stall
   q.adaptive = false
   assert.equal(measure(0.04, q), 1)
 })
+import { occluded } from '../src/visibility.js'
+import { Box3, Vector3 } from 'three'
+test('Visibility keeps the gate line, wing doorways and open stairwells', () => {
+  const box = (x, y, z) =>
+    new Box3(new Vector3(x - 0.1, y - 0.1, z - 0.1), new Vector3(x + 0.1, y + 0.1, z + 0.1))
+  const hall = new Vector3(0, 1.63, 5.5)
+  assert.equal(occluded(hall, box(-8, 1, 5.52)), false)
+  assert.equal(occluded(hall, box(-8, 1, -1.7)), true)
+  assert.equal(occluded(hall, box(0, 1, 25)), false)
+  assert.equal(occluded(hall, box(-10, 1, 25)), true)
+  assert.equal(occluded(new Vector3(0, 1, 18), box(0, 1, -4)), false)
+  assert.equal(occluded(new Vector3(-1.35, 1.6, 2), box(-1.35, 5, -2)), false)
+  assert.equal(occluded(hall, box(-5, 5, 5)), true)
+})
+test('Adaptive budget recovers under persistent overload but ignores individual outliers', () => {
+  const q = { adaptive: true, quality: 2, resolution: 0 },
+    step = frameBudget()
+  for (let j = 0; j < 130; j++) step(j === 40 ? 3 : 0.016, q)
+  assert.equal(step(0.016, q), 1)
+  for (let j = 0; j < 100; j++) step(0.5, q)
+  assert.equal(step(0.5, q), 0.6)
+  for (let j = 0; j < 400; j++) step(0.016, q)
+  assert.ok(step(0.016, q) > 0.6)
+})

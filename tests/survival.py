@@ -84,8 +84,20 @@ with sync_playwright() as pw:
    print('Battery replacement, no-save and prior hard checkpoint retained on death')
  for path in [1,2,3]:
   ev("qa.run(1982,0);qa.stageSet(12)")
-  if path==2: ev("qa.data.notes.push('press','proofNote')")
-  if path==3: ev("qa.data.notes.push('receipt','recordNote');qa.data.items.push('locket')")
+  if path==2:
+   ev("qa.aim('press',-7.61,0,-5.35);qa.use()")
+   close()
+   ev("qa.aim('develop',7,3.6,.184);qa.use()")
+   if ev('qa.lit'):click('#lamp')
+   ev("qa.advanceCue(3.77);qa.play(.016)")
+   assert ev("qa.data.notes.includes('proofNote')&&qa.data.notes.includes('press')")
+  if path==3:
+   for item in ['receipt','locket']:
+    ev("item=>{let a=qa.world.items.find(a=>a.item===item);if(!face(a))throw Error(item);qa.use();qa.settle();qa.use()}",item)
+    assert ev("item=>qa.data.items.includes(item)",item)
+    close()
+   ev("qa.aim('gramophone',9.49,3.6,-7.067);qa.use()")
+   assert ev("qa.data.notes.includes('recordNote')")
   ev("qa.aim('salon',-7.83,0,7);qa.use()")
   if path>1: click('#panel button:nth-of-type(2)')
   assert ev("qa.stage===13 && qa.data.outcome")==path

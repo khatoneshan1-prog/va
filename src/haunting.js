@@ -70,9 +70,11 @@ export function haunting(world) {
     heard = false
     echo.root.visible = false
     world.inGlass = false
-    for (let o of ornaments) {
+    for (const [index, o] of ornaments.entries()) {
+      o.start =
+        o.initial + (world.variant == null ? 0 : (((index + world.variant) % 3) - 1) * 0.119)
       o.seen = false
-      o.mesh.rotation.y = o.initial
+      o.mesh.rotation.y = o.start
     }
     pending = null
     music = note = 0
@@ -302,7 +304,12 @@ export function haunting(world) {
       if (remaining <= 0 && (next <= 0 || stared > 0.93)) {
         let possible =
           n < 4 ? ['knock', 'steps'] : ['steps', 'door', 'whisper', 'silence', 'flicker', 'breath']
-        if (n >= 5) possible.push('shape')
+        if (n >= 5) {
+          possible.push('shape')
+          // A recurring but different motif for each roll. History still
+          // prevents an immediate repeat or a chain of identical scares.
+          possible.push(['whisper', 'door', 'steps'][world.variant ?? 0])
+        }
         if (film && n >= 6 && !hidden && !history.includes('negative'))
           possible.push('negative', 'negative', 'negative')
         if (n >= 7 && (still > 2.7 || film)) possible.push('rush')
@@ -469,7 +476,7 @@ export function haunting(world) {
           layout.see(p, { x: q.x, z: q.z, y: p.y })
         )
           item.seen = true
-        if (item.seen && eyeLine(p, q) < -0.27 && item.mesh.rotation.y === item.initial) {
+        if (item.seen && eyeLine(p, q) < -0.27 && item.mesh.rotation.y === item.start) {
           item.mesh.rotation.y += pi
           item.seen = false
           sound('click', q)

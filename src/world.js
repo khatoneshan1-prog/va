@@ -288,6 +288,8 @@ export function villa(scene) {
           y: y - 1.86,
           z: z - sign * 0.99 * Math.sin(a),
           mesh,
+          speed: 0,
+          rest: mesh.geometry.attributes.position.array.slice(),
           wind: z > 8.6 && x > 8 && y < 3,
           amount: 0,
         })

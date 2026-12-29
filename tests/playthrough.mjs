@@ -19,7 +19,7 @@ seedOverride=1982;window.qa={
  set captions(v){prefs.subtitles=v},
  stageSet(n){state.base="salon";progress(n)},
  get stage(){return state.stage},get mode(){return mode},
- simulate(d){sceneTime=d;frame(performance.now()+16)},
+ simulate(d){sceneTime=d;frame(last+16)},
  // Step game time and the actor rigs together. Draw the last frame at full quality.
  stepScene(n,hz=30){
    const draw=world.draw

@@ -537,3 +537,64 @@ test('Curtain rods stay fixed, free hems respond to brushes, sealed rooms settle
   for (let i = 0; i < 300; i++) curtains([panel], away, i * 0.02, 0.02)
   assert.deepEqual(pos, panel.rest)
 })
+
+test('A direct beam briefly slows pursuit, then resistance and close attacks win', () => {
+  for (const rules of settingsForRun) {
+    const ai = reset(),
+      p = { ...pos(0, 0, 7.8), yaw: 0, pitch: 0 }
+    w.rules = rules
+    w.blackout = false
+    ai.reset(7, p)
+    ai.tick(4.05, 4.05, p, false, false, false, 7, () => {})
+    position(w.foe, 0, 0, 4)
+    const m = w.foe.root.position
+    let attack = false
+    function approach(seconds) {
+      const z = m.z
+      for (let j = 0; j < seconds * 60; j++)
+        ai.tick(1 / 60, j / 60, p, false, true, false, 7, () => {
+          attack = true
+        })
+      return (m.z - z) / seconds
+    }
+    const fast = approach(0.4)
+    approach(0.1)
+    const slowed = approach(0.44)
+    assert.ok(fast > 2.95 && slowed > 0 && slowed < fast * 0.25, [fast, slowed])
+    approach(2.7)
+    assert.ok(attack)
+  }
+})
+test('Nightmare light gives away an unwitnessed hiding place', () => {
+  for (const [difficulty, rules] of settingsForRun.entries()) {
+    const ai = reset(),
+      p = { ...pos(0, 0, 7.8), yaw: 0 }
+    w.rules = rules
+    ai.reset(7, p)
+    position(w.foe, 0, 0, 5.5, Math.PI)
+    ai.hide(p, false, false)
+    ai.tick(0.05, 0, p, false, true, true, 7, () => {})
+    assert.equal(ai.state === 'chasing', difficulty === 2)
+  }
+})
+test('After a long unseen patrol a displacement stays behind the player and outside walls', () => {
+  const ai = reset(),
+    p = { ...pos(0, 0, 1.5), yaw: Math.PI }
+  w.rules = settingsForRun[0]
+  ai.reset(7, p)
+  ai.tick(4.1, 4.1, p, false, false, false, 7, () => {})
+  assert.equal(ai.state, 'patrolling')
+  position(w.foe, 0, -3.6, -7.2)
+  const m = w.foe.root.position
+  assert.ok(!nav.see(p, m))
+  // Keep the patrol out of sight in the cellar until the displacement
+  // window opens. Examine the actual arrival before any further movement.
+  for(let i=0;i<1200 && m.y<0;i++){
+   position(w.foe,0,-3.6,-7.2)
+   ai.tick(.05,4.1+i*.05,p,false,false,false,7,()=>{})
+  }
+  assert.equal(ai.state,'observing')
+  // The library is behind a closed door at this heading.
+  assert.ok(m.y === 0 && m.z < p.z && !nav.see(p, m) && dist(m, p) > 5.5, JSON.stringify(m))
+  assert.ok(!nav.hit(m.x, m.z, m.y, 0.52))
+})

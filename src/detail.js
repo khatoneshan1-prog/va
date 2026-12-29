@@ -174,11 +174,13 @@ export function details(w) {
     c(geo, x, 1.36, -8.52, 0.034, 0.024, gold)
   }
   for (let i = 0; i < 6; i++) c(geo, 6.11, 1.066 + 0.023 * i, -8, 0.182, 0.026, cream, 0.154)
-  b(geo, 7.77, 2.51, -8.71, 1.85, 0.13, 0.076, oak)
+  // The cutlery strip sits on the plaster beside the fridge, clear of the glass.
+  b(geo, 11.233, 1.806, -6.475, 0.09, 0.157, 1.38, oak)
   for (let i = 0; i < 5; i++) {
-    let x = 7.06 + i * 0.34
-    b(geo, x, 2.38, -8.61, 0.045, 0.243, 0.047, oak)
-    b(geo, x + 0.055, 2.11, -8.61, 0.121, 0.34, 0.018, iron)
+    const z = -6.93 + i * 0.226
+    b(geo, 11.16, 1.937, z, 0.063, 0.239, 0.047, wood, 0.01)
+    b(geo, 11.169, 1.665, z + 0.035, 0.046, 0.314, 0.103, iron)
+    for (const y of [1.894, 1.973]) rod(geo, [11.123, y, z], [11.15, y, z], 0.007, gold)
   }
   for (let x of [-9, -7.83, -5.75])
     for (let i = 0; i < 4; i++) paper(x + rand() * 0.44, 0.027 + i * 0.004, -6 + rand() * 0.53)

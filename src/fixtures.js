@@ -232,3 +232,96 @@ export function chandelier(geo, y) {
     }
   }
 }
+
+// Break the counter around the bowl. The cabinet beneath it is hollow up to
+// the apron, so no worktop passes through the exposed sink or drain.
+export function kitchen(p) {
+  const granite = [0xbbbbbb, 5]
+  for (const s of [-1, 1]) {
+    box(p, s * 1.7825, 0.99, 0, 2.285, 0.1, 1.11, granite, 0, 1.12)
+    box(p, 0, 0.99, s * 0.4525, 1.28, 0.1, 0.205, granite)
+    box(p, s * 0.917, 0.483, 0, 0.06, 0.923, 0.974, 0x56372c)
+    const panel = group(p, s * 0.449, 0.485, 0.512)
+    box(panel, 0, 0, 0, 0.881, 0.858, 0.061, [0xd6ac8a, 2], 0.013)
+    box(panel, 0, 0, 0.038, 0.719, 0.685, 0.035, [0x93644e, 2], 0.012)
+    box(panel, 0, 0, 0.06, 0.639, 0.598, 0.016, [0xd6ac8a, 2], 0.007)
+    for (const y of [0.137, 0.296])
+      rod(panel, [-s * 0.368, y, 0.046], [-s * 0.368, y, 0.113], 0.016, gold)
+    tube(panel, -s * 0.368, 0.218, 0.113, 0.016, 0.178, gold)
+  }
+  box(p, 0, 0.036, 0, 1.85, 0.072, 0.925, 0x412b20)
+  box(p, 0, 0.493, -0.463, 1.85, 0.913, 0.065, 0x412b20)
+  const steel = [0x9da09b, -1, 0.028, 0.57]
+  // Rounded rectangular basin with a stamped platform at the far edge.
+  profile(
+    p,
+    steel,
+    [
+      [1.035, 0.72, 0.407],
+      [1.055, 0.726, 0.408],
+      [1.069, 0.709, 0.389],
+      [1.066, 0.592, 0.315, 0.019],
+      [1.042, 0.56, 0.297, 0.019],
+      [0.847, 0.52, 0.256, 0.025],
+      [0.819, 0.478, 0.222, 0.025],
+      [0.798, 0.058, 0.058, 0.037],
+      [0.798, 0, 0, 0.037],
+    ],
+    48,
+    0.29,
+  )
+  tube(p, 0, 0.802, 0.037, 0.063, 0.009, iron, 0.066, 18)
+  tube(p, 0, 0.809, 0.037, 0.049, 0.009, black, 0.046, 18)
+  for (const s of [-1, 1]) {
+    rod(p, [-0.05, 0.814, 0.037 + s * 0.012], [0.05, 0.814, 0.037 + s * 0.012], 0.004, steel)
+    rod(p, [s * 0.012, 0.814, -0.013], [s * 0.012, 0.814, 0.087], 0.004, steel)
+  }
+  faucet(p, 0, 1.059, -0.344)
+  for (let i = 0; i < 6; i++)
+    box(p, -0.82 - 0.063 * i, 1.047, 0.031, 0.034, 0.02, 0.72, steel, 0.01)
+  // Cast-iron hobs and a kettle.
+  const stove = group(p, 1.85, 1.04, 0)
+  box(stove, 0, 0.014, 0, 1.247, 0.028, 0.966, steel, 0.013)
+  box(stove, 0, -0.496, 0.595, 1.26, 0.794, 0.063, iron, 0.018)
+  box(stove, 0, -0.562, 0.629, 1.106, 0.546, 0.022, black, 0.01)
+  box(stove, 0, -0.57, 0.643, 0.994, 0.419, 0.015, [0x192323, -1, 0.026, 0.64])
+  for (const s of [-1, 1])
+    rod(stove, [s * 0.463, -0.281, 0.622], [s * 0.463, -0.281, 0.715], 0.022, iron)
+  rod(stove, [-0.511, -0.281, 0.712], [0.511, -0.281, 0.712], 0.023, black)
+  for (const i of [-1, 1])
+    for (const j of [-1, 1]) {
+      const hob = group(stove, 0.34 * i, 0.034, 0.237 * j)
+      tube(hob, 0, 0, 0, 0.117, 0.013, black, 0.115, 16)
+      ring(hob, 0, 0.019, 0, 0.157, 0.012, black).rotation.x = pi / 2
+      for (const s of [-1, 1]) {
+        box(hob, 0, 0.025, s * 0.124, 0.013, 0.043, 0.15, black)
+        box(hob, s * 0.124, 0.025, 0, 0.15, 0.043, 0.013, black)
+      }
+      const knob = group(stove, 0.134 * i + 0.29 * j, -0.179, 0.648)
+      tube(knob, 0, 0, 0, 0.053, 0.058, black, 0.062, 12).rotation.x = pi / 2
+      box(knob, 0, 0.023, 0.032, 0.009, 0.038, 0.005, enamel)
+    }
+  const pot = group(stove, -0.34, 0.081, 0.237)
+  pot.rotation.y = 0.72
+  profile(
+    pot,
+    [0xedbd85, 8, 0.12, 0.53],
+    [
+      [0, 0.127],
+      [0.015, 0.169],
+      [0.072, 0.19],
+      [0.128, 0.175],
+      [0.205, 0.108],
+      [0.216, 0.107],
+      [0.217, 0.06],
+    ],
+  )
+  tube(pot, 0, 0.224, 0, 0.071, 0.022, iron, 0.127, 20)
+  tube(pot, 0, 0.247, 0, 0.031, 0.043, black, 0.021)
+  rod(pot, [-0.12, 0.07, 0], [-0.246, 0.143, 0], 0.071, bronze, 0.031, 14)
+  rod(pot, [-0.245, 0.143, 0], [-0.293, 0.219, 0], 0.031, bronze, 0.039, 14)
+  rod(pot, [-0.293, 0.219, 0], [-0.295, 0.222, 0], 0.03, black, 0.03, 14)
+  const grip = ring(pot, 0, 0.212, 0, 0.166, 0.017, black)
+  grip.scale.y = 1.27
+  for (const s of [-1, 1]) orb(pot, 0.16 * s, 0.163, 0, 0.027, 0.027, 0.024, gold)
+}

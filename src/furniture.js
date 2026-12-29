@@ -1,5 +1,5 @@
 import { receiver } from './receiver.js'
-import { washstand, faucet, linens } from './fixtures.js'
+import { washstand, faucet, linens, kitchen } from './fixtures.js'
 import { gramophone } from './music-room.js'
 import { mountDrawer } from './drawers.js'
 import { upholstery } from './models.js'
@@ -90,11 +90,50 @@ function vase(p, x, y, z) {
 }
 export function cameraModel(p, x, y, z) {
   let q = group(p, x, y, z)
-  b(q, 0, 0, 0, 0.22, 0.14, 0.095, black, 0.022)
-  b(q, 0.012, 0.07, 0, 0.082, 0.054, 0.07, iron, 0.008)
-  c(q, 0, 0, 0.087, 0.06, 0.12, iron).rotation.x = pi / 2
-  c(q, 0, 0, 0.151, 0.049, 0.008, glass).rotation.x = pi / 2
-  o(q, 0.085, 0.043, 0.05, 0.009, 0.009, 0.008, red)
+  const leather = [0x423e37, 13],
+    rim = [0x697377, -1, 0.065, 0.63]
+  b(q, 0, 0, 0, 0.219, 0.135, 0.093, leather, 0.018)
+  b(q, 0.079, -0.002, 0.036, 0.062, 0.133, 0.071, black, 0.019)
+  b(q, -0.013, 0.071, -0.014, 0.078, 0.049, 0.082, rim, 0.011)
+  b(q, -0.013, 0.079, -0.055, 0.046, 0.032, 0.011, black, 0.004)
+  b(q, -0.013, 0.079, -0.062, 0.031, 0.023, 0.006, glass)
+  b(q, -0.027, -0.004, -0.048, 0.134, 0.093, 0.012, black, 0.006)
+  b(q, -0.027, -0.004, -0.055, 0.119, 0.078, 0.005, [0x4a5d60, -1, 0.062, 0.76])
+  for (const x of [-0.082, 0.071]) {
+    c(q, x, 0.075, 0, 0.024, 0.016, rim, 0.025, 12)
+    c(q, x, 0.084, 0, 0.019, 0.004, black)
+    b(q, x, 0.087, -0.009, 0.003, 0.003, 0.011, cream)
+  }
+  for (const y of [-0.04, -0.011, 0.016])
+    c(q, 0.078, y, -0.054, 0.009, 0.017, rim).rotation.x = pi / 2
+  const lens = group(q, -0.014, 0, 0.039)
+  for (const [z, r, h, m] of [
+    [0.013, 0.065, 0.021, rim],
+    [0.039, 0.061, 0.041, black],
+    [0.061, 0.059, 0.006, rim],
+    [0.08, 0.063, 0.034, leather],
+    [0.108, 0.06, 0.021, black],
+    [0.118, 0.062, 0.006, rim],
+    [0.121, 0.056, 0.005, black],
+  ]) {
+    c(lens, 0, 0, z, r, h, m, r, 20).rotation.x = pi / 2
+  }
+  for (let i = 0; i < 24; i++) {
+    const a = (pi * i) / 12
+    rod(
+      lens,
+      [0.063 * Math.cos(a), 0.063 * Math.sin(a), 0.067],
+      [0.063 * Math.cos(a), 0.063 * Math.sin(a), 0.095],
+      0.0025,
+      black,
+      0.0025,
+      4,
+    )
+  }
+  o(lens, 0, 0, 0.119, 0.045, 0.045, 0.01, [0x283942, -1, 0.081, 0.84], 16)
+  ring(lens, 0, 0, 0.125, 0.044, 0.0018, gold)
+  o(lens, -0.013, 0.018, 0.13, 0.009, 0.004, 0.001, [0x78a4ca, -1, 0.48], 8)
+  o(q, 0.056, 0.044, 0.068, 0.006, 0.006, 0.004, red, 8)
   return q
 }
 export function furnish(world) {
@@ -375,13 +414,42 @@ export function furnish(world) {
   function base(x, z, id) {
     let p = place(x, z, 1.7, 0.89, 0)
     table(p, 1.7, 0.89)
-    let rig = group(scene, x, 0.85, z)
-    cameraModel(rig, 0, 0.38, 0)
-    for (let j of [-1, 1]) rod(rig, [0, 0.36, 0], [0.17 * j, 0, 0.14], 0.019, iron)
-    rod(rig, [0, 0.36, 0], [0, 0, -0.17], 0.019, iron)
+    const shell = [0x536061, 8, 0, 0.28]
+    const rubber = [0x302e28, 13]
+    b(p, 0, 0.926, 0, 1.03, 0.158, 0.545, shell, 0.028)
+    b(p, 0, 1.022, 0, 1.043, 0.042, 0.558, rubber, 0.014)
+    b(p, 0, 1.047, 0, 1.042, 0.016, 0.562, iron, 0.007)
+    b(p, 0, 1.086, 0, 1.032, 0.068, 0.552, shell, 0.023)
+    for (const s of [-1, 1]) {
+      b(p, s * 0.348, 1.035, 0.291, 0.097, 0.119, 0.036, black, 0.012)
+      b(p, s * 0.348, 1.063, 0.311, 0.074, 0.071, 0.016, gold, 0.006)
+      rod(p, [s * 0.381, 1.036, 0.324], [s * 0.315, 1.036, 0.324], 0.009, iron)
+      b(p, s * 0.144, 0.989, 0.303, 0.064, 0.08, 0.063, iron, 0.012)
+      rod(p, [s * 0.144, 0.989, 0.327], [s * 0.144, 0.989, 0.402], 0.017, iron)
+      for (const row of [-1, 1]) {
+        b(p, s * 0.491, 1.077, row * 0.239, 0.065, 0.093, 0.084, iron, 0.016)
+        b(p, s * 0.491, 0.893, row * 0.239, 0.066, 0.094, 0.084, iron, 0.016)
+      }
+      for (let j = 0; j < 3; j++)
+        b(p, s * (0.291 + 0.053 * j), 1.121, 0, 0.017, 0.017, 0.419, rubber, 0.006)
+    }
+    rod(p, [-0.16, 0.989, 0.398], [0.16, 0.989, 0.398], 0.027, rubber, 0.027, 12)
+    b(p, -0.356, 0.931, 0.275, 0.14, 0.044, 0.006, cream)
+    for (let i = 0; i < 9; i++)
+      b(p, -0.398 + i * 0.01, 0.931, 0.28, 0.003 + (i % 2) * 0.002, 0.033, 0.005, black)
+    const rig = group(scene, x, 1.122, z)
+    cameraModel(rig, 0, 0.48, 0)
+    c(rig, 0, 0.393, 0, 0.038, 0.053, iron, 0.026)
+    b(rig, 0, 0.417, 0, 0.107, 0.017, 0.081, black, 0.005)
+    for (let j = 0; j < 3; j++) {
+      const leg = group(rig)
+      leg.rotation.y = pi * (1 + (2 * j) / 3)
+      rod(leg, [0, 0.385, 0], [0, 0.144, 0.144], 0.016, iron, 0.014)
+      rod(leg, [0, 0.147, 0.142], [0, 0.013, 0.224], 0.012, black)
+      rod(leg, [0, 0.154, 0.138], [0, 0.132, 0.151], 0.02, black)
+      o(leg, 0, 0.012, 0.224, 0.022, 0.014, 0.025, rubber, 8)
+    }
     freeze(rig)
-    b(p, 0, 0.887, 0, 1.1, 0.066, 0.58, [0x243237, 8], 0.032)
-    for (let j of [-1, 1]) b(p, 0.38 * j, 0.874, 0.29, 0.113, 0.096, 0.033, gold)
     action(p, id, 0, 1, 0.28, { rig })
   }
   rug(0, 5.83, 3.8, 4.7)
@@ -470,21 +538,18 @@ export function furnish(world) {
   sillBench()
   shelf(6.08, -2.51, 0, false)
   wardrobe(5.66, 1.48, pi)
-  p = place(8, -8.32, 5.75, 1.01)
+  p = place(8, -8.227, 5.85, 1.284)
+  p = group(p, 0, 0, -0.093)
   for (let i of [-1, 0, 1]) {
     let q = group(p, i * 1.9)
-    cabinet(q, 1.9, 0.96, 1)
     if (i !== 0) {
-      let s = group(q, 0, 1.66, -0.16)
+      cabinet(q, 1.9, 0.96, 1)
+      let s = group(q, 0, 1.99, -0.27)
       cabinet(s, 1.82, 0.94, 0.52)
     }
   }
-  b(p, 0, 0.99, 0, 5.85, 0.1, 1.11, [0xbbbbbb, 5])
-  b(p, 0, 1.04, 0.01, 1.47, 0.05, 0.71, iron, 0.025)
-  faucet(p, 0, 1.065, -0.39)
-  for (let i of [-1, 1])
-    for (let j of [-1, 1])
-      ring(p, 1.85 + i * 0.34, 1.059, 0.24 * j, 0.145, 0.024, black).rotation.x = pi / 2
+  kitchen(p)
+  layout.add(0, 11.226, -6.475, 0.212, 1.38, 'frame')
   p = place(10.54, -4.58, 1.24, 1.08, -pi / 2, false)
   b(p, 0, 1.17, 0, 1.24, 2.34, 1.03, [0xcbcec0, 5], 0.09)
   for (let h of [0.84, 1.981]) {

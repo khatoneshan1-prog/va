@@ -236,9 +236,18 @@ export function villa(scene) {
       b(geo, 0, Y - 0.162, z, 6.66, 0.064, 0.186, oak)
     }
   }
-  function windowAt(x, y, z, a, out) {
+  function windowAt(x, y, z, a, out, kitchen = false) {
     let p = group(geo, x, y, z)
     p.rotation.y = a
+    if (kitchen) {
+      // Above the tap, inside the gap between the upper cupboards.
+      b(p, 0, 0.382, 0, 1.746, 1.65, 0.103, oak)
+      b(p, 0, 0.382, 0.056, 1.612, 1.529, 0.041, [0x9cbdda, 17, 0.74])
+      for (const X of [-0.786, 0, 0.786]) b(p, X, 0.382, 0.093, 0.051, 1.55, 0.057, wood)
+      for (const Y of [-0.363, 0.171, 0.651, 1.127]) b(p, 0, Y, 0.098, 1.62, 0.038, 0.06, wood)
+      b(p, 0, -0.441, 0.104, 1.813, 0.095, 0.264, cream)
+      return
+    }
     b(p, 0, 0, 0, 1.63, 2.03, 0.095, oak)
     b(p, 0, 0, 0.053, 1.48, 1.88, 0.041, out ? [0x859bac, 17, 0.14] : [0x9cbdda, 17, 0.75])
     for (let X of [-0.71, 0, 0.71]) b(p, X, 0, 0.1, 0.047, 1.95, 0.072, wood)
@@ -277,7 +286,7 @@ export function villa(scene) {
         // The linen press in the front bedroom occupies the inner west bay.
         if (l !== 1 || i > 0 || X > 7) windowAt(X * i, y, 8.78, pi, false)
       }
-      windowAt(i === 1 && l === 0 ? 8 : i * 7.3, y, -8.78, 0, false)
+      windowAt(i === 1 && l === 0 ? 8 : i * 7.3, y, -8.78, 0, false, i === 1 && l === 0)
       windowAt(i * 11.17, y, -0.55, (-i * pi) / 2, false)
     }
   windowAt(0, 5.38, 9.21, 0, true)

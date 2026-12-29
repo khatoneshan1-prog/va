@@ -678,6 +678,10 @@ function findTarget() {
       if (Number.isFinite(t)) check(a, pos.clone().addScaledVector(dir, t))
       continue
     }
+    if (a.rig && a.rig.visible) {
+      // Once set up the lens is at eye level, high above the case latch.
+      check(a, { x: a.rig.position.x, y: a.rig.position.y + 0.48, z: a.rig.position.z + 0.16 })
+    }
     if (a.id === 'tv' && p.z <= a.z) continue
     if (a.cupboard) {
       if (p.z >= a.z) continue

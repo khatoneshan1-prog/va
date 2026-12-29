@@ -32,6 +32,17 @@ with sync_playwright() as pw:
   raw=ev('''([pos,look,torch,power])=>{w.camera.position.set(...pos);w.camera.lookAt(...look);w.draw(11,.016,torch,false,power,false);return document.querySelector("#view").toDataURL("image/jpeg",.944).split(",")[1]}''',[pos,look,torch,power])
   (shots/(name+".jpg")).write_bytes(base64.b64decode(raw))
   print(name,errors,flush=True)
+ if 'equipment' in sys.argv:
+  ev('w.friend.root.visible=false')
+  view('sink',[7.73,1.755,-7.131],[8.04,.97,-8.29],.705,.32)
+  view('hob',[9.17,1.61,-6.624],[9.776,.931,-8.35],.65,.53)
+  view('galley',[5.41,1.61,-5.985],[8.74,1.2,-8.23],.78,.53)
+  view('knife',[9.688,1.546,-6.22],[11.178,1.724,-6.59],.7,.58)
+  view('case',[-7.73,1.51,6.716],[-7.83,1.01,5.51],.82,.38)
+  ev('qa.stageSet(5);qa.settle();qa.pose(-7.83,0,6.693,0,0)')
+  assert ev('qa.target')=='salon'
+  view('camera',[-7.468,1.68,6.535],[-7.83,1.407,5.54],.78,.54)
+  view('cameraback',[-8.26,1.51,4.573],[-7.83,1.42,5.5],.65,.39)
  if 'signal' in sys.argv:
   ev('qa.stageSet(7);qa.aim("tv",-4.75,0,4.89);qa.use();qa.advanceCue(1)')
   assert ev('w.receiver.active')

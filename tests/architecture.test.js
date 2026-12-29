@@ -134,3 +134,21 @@ test('Every point of the moving pantry door and handle stays within the cabinet 
     assert.ok(!w.layout.hit(7.51, 0.2, 0))
   }
 })
+test('The kitchen drain is below the counter, clear of the sill and worktop', () => {
+  const sink = new Raycaster(origin(8, 1.49, -8.283), new Vector3(0, -1, 0), 0, 0.79)
+  const hits = sink.intersectObjects(w.geo.children)
+  assert.ok(hits.length)
+  assert.ok(hits[0].point.y < 0.83 && hits[0].point.y > 0.79)
+  assert.ok(w.layout.hit(11.18, -6.475, 0, 0.01))
+  assert.ok(!w.layout.hit(8, -7.13, 0))
+})
+test('Both tripod footprints sit on their cases and clear the table edges', () => {
+  const rigs = w.items.filter((a) => a.rig)
+  assert.equal(rigs.length, 2)
+  for (const { rig, block } of rigs) {
+    const { min, max } = new Box3().setFromObject(rig, true)
+    assert.ok(min.y >= 1.118 && min.y < 1.122)
+    assert.ok(min.x > block.minX && max.x < block.maxX)
+    assert.ok(min.z > block.minZ && max.z < block.maxZ)
+  }
+})

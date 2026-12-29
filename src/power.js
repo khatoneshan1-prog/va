@@ -22,7 +22,8 @@ export function switches(w) {
     box(lever, 0, 0.026, 0.018, 0.036, 0.009, 0.006, red)
     freeze(lever)
     w.add('switch', x + Math.sin(a) * 0.105, 3.6 * f + 1.29, z + Math.cos(a) * 0.105, {
-      lever, angle:a,
+      lever,
+      angle: a,
       circuit: circuit({ x, y: f * 3.6, z }),
       range: 2.05,
     })

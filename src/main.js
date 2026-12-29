@@ -489,6 +489,7 @@ function parting() {
   let f = world.friend
   position(f, 1.21, 0, 7.47, pi)
   f.root.rotation.y = Math.atan2(0.77 - f.root.position.x, 6.42 - f.root.position.z)
+  sceneMotion = 0
   f.behavior = 'afraid'
   world.echo.root.visible = false
   change('parting')
@@ -818,7 +819,7 @@ function findTarget() {
       dot -
       d * (a.slide ? 0.002 : 0.023) +
       (film && subject ? 0.32 : 0) +
-      (a.slide && a.out && available(a, state.stage) ? 0.003 : 0) +
+      (a.slide && a.out && available(a, state.stage) ? 0.035 : 0) +
       (a.track && a.out ? 0.026 : 0) +
       (a.leaf && !a.open ? 0.065 : 0) -
       (a.leaf && a.open ? 0.082 : 0)
@@ -925,6 +926,7 @@ function prompt() {
   }
   if (a.id === 'tv' && world.receiver.active) return tr('tvOff')
   if (a.id === 'gramophone' && world.recordPlayer.playing) return tr('spinning')
+  if (a.fridge && a.stalled) return tr('stepBack')
   if (a.track && a.out) return tr('shutCabinet')
   if (a.cupboard && a.out) return tr('shutCabinet')
   if (a.slide && a.out) {
@@ -1439,6 +1441,7 @@ function frame(now) {
   if (mode === 'parting') {
     subtitle('go' + Math.min(2, Math.floor(sceneTime / 3.4)))
     friend.speaking = talk.speakingAsArman
+    if (sceneTime >= 9.36 && friend.root.position.z < 21.43 && sceneMotion < 6.4) sceneTime = 9.36
     if (sceneTime >= 10.2) {
       depart()
       return
@@ -1451,6 +1454,7 @@ function frame(now) {
         'hand',
         sound,
       )
+      sceneMotion += dt
       ai.friend(dt, time, p, 6, true)
     } else friend.animate(time, dt, 0, false, 0.81)
     updateObjects(dt)

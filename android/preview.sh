@@ -17,7 +17,7 @@ mkdir -p "$scratch/app"
 cp -r android assets src package*.json index.html style.css build.mjs game.webmanifest "$scratch/app/"
 ln -s "$PWD/node_modules" "$scratch/app/node_modules"
 sed -i 's/package="studio.s2007.abandonedvilla"/package="studio.s2007.abandonedvilla.preview8"/;s/android:name=".Game"/android:name="studio.s2007.abandonedvilla.Game"/;s/android:label="Abandoned Villa"/android:label="Villa 8 Preview"/' "$scratch/app/android/AndroidManifest.xml"
-apk="$PWD/Abandoned-Villa-Preview.apk"
+apk="${1:-$PWD/Abandoned-Villa-Preview.apk}"
 bash "$scratch/app/android/package.sh" "$apk"
 "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -F "package: name='studio.s2007.abandonedvilla.preview8'" > /dev/null
 "$BUILD_TOOLS/aapt" dump badging "$apk" | grep -F "launchable-activity: name='studio.s2007.abandonedvilla.Game'" > /dev/null

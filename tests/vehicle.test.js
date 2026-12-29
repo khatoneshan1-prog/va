@@ -83,3 +83,14 @@ test('The passenger stays inside the car from first glimpse to the final fade', 
   assert.ok(passenger.legs.every(([hip]) => hip.rotation.z === 0))
   assert.ok(passenger.arms.every(([, , palm]) => palm.rotation.y === 0))
 })
+
+test('Both front doors uncover the cabin and close again without moving their hinges', () => {
+  const vehicle = car(new Scene())
+  const ray = new Raycaster(new Vector3(0.52, 0.78, -0.33), new Vector3(1, 0, 0), 0, 0.59)
+  for (const open of [false, true, false]) {
+    vehicle.openDoors(open ? 1 : 0)
+    vehicle.root.updateMatrixWorld(true)
+    assert.equal(!!ray.intersectObject(vehicle.root).length, !open)
+    assert.equal(vehicle.doors[0].hinge.rotation.y, -vehicle.doors[1].hinge.rotation.y)
+  }
+})

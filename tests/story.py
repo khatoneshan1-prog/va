@@ -62,7 +62,7 @@ with sync_playwright() as pp:
  snap('mirror')
  ev('qa.advanceCue(2.6)')
  assert not ev('qa.inGlass')
- aim('press',-7.61,0,-5.35);snap('study')
+ aim('press',-7.61,0,-5.35);snap('study');click('#use');close()
  ev('qa.pose(5.09,0,6.64,1.08,-.13)');snap('dining')
  aim('salon',-7.83,0,7);snap('salon');click('#use')
  check(5)
@@ -203,7 +203,7 @@ with sync_playwright() as pp:
  ev('qa.settle();qa.pose(0,-3.6,5.96,3.14159,-.09)');snap('screening')
  ev('qa.pose(.2,-3.6,7.37,1.28,-.29)');snap('empty-chair')
  act('reel',0,-3.6,6.65);check(12);close()
- act('salon',-7.83,0,7);click('#panel button');check(13)
+ act('salon',-7.83,0,7);assert ev('qa.mode')=='panel';click('#panel button');check(13)
  assert ev('qa.handle')
  ev('qa.pose(6,0,24,0,0)')
  assert ev('qa.mode')=='play'

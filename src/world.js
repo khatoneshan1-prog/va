@@ -64,7 +64,8 @@ export function villa(scene) {
     layout.doors.push(item)
     item.defaultSign = a ? -Math.sign(x) : id === 'vault' ? -1 : 1
     if (a && Math.abs(z) < 2) item.fixedSign = item.defaultSign
-    if (!a && id === 'door') item.fixedSign = item.defaultSign = z > 0 ? -1 : 1
+    // The kitchen leaf parks in the pantry, leaving a clear aisle for both fridge doors.
+    if (!a && id === 'door') item.fixedSign = item.defaultSign = -1
     if (id === 'gate') {
       p.position.x = w * 0.25
       w *= 0.5

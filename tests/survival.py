@@ -17,7 +17,14 @@ with sync_playwright() as pw:
  p.goto('http://127.0.0.1:3178')
  p.click('#new');p.click('#begin')
  p.wait_for_selector('#skip',timeout=150000)
- ev('window.requestAnimationFrame=()=>0;document.querySelector("#skip").click();window.draw=qa.world.draw;qa.world.draw=()=>{}')
+ ev('window.requestAnimationFrame=()=>0;window.draw=qa.world.draw;qa.world.draw=()=>{};qa.simulate(27.5)')
+ assert ev("qa.mode==='alight'")
+ ev("qa.stepScene(39)")
+ assert ev("qa.world.vehicle.doors[1].hinge.rotation.y>1.1")
+ ev("qa.world.draw=draw;qa.stepScene(1);qa.world.draw=()=>{}")
+ p.screenshot(path=out/'arrival-door.jpg',quality=94,timeout=120000)
+ ev("qa.stepScene(80)")
+ assert ev("qa.playing&&qa.world.vehicle.doors.every(d=>d.hinge.rotation.y===0)")
  def snap(name):
   ev('qa.world.draw=draw;qa.play(.09);qa.world.draw=()=>{}')
   p.screenshot(path=out/(name+'.jpg'),quality=94,timeout=120000)
@@ -93,7 +100,7 @@ with sync_playwright() as pw:
  ev("qa.run(1982);qa.stageSet(4)")
  for label,pose in [('hall-floor',[2.39,0,5.57,1.28,-.82]),('kitchen',[5.73,0,-5.7,2.93,-.33]),('roof-floor',[3.48,7.2,5.38,-.085,-.42]),('phone',[0,0,6.6,0,0])]:
   ev('a=>qa.pose(...a)',pose)
-  if label=='phone':ev("if(qa.world.holding!=='live')document.querySelector('#phone').click();for(let i=0;i<6;i++)draw(3,.09,.6,false,.4,false)")
+  if label=='phone':ev("if(qa.world.holding!=='live')document.querySelector('#phone').click()")
   snap(label)
  assert not errors,errors
  assert all(r[4] for r in results),results

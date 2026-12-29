@@ -83,6 +83,7 @@ export function storage(w, p, width, h, d, fridge = false, sink = false) {
         let goal = track.rotation.y + ((this.out ? 1.38 : 0) - track.rotation.y) * k
         // The refrigerator opens towards the free side, never across the pantry entrance.
         const end = origin.z + W / 2
+        this.stalled = false
         if (
           bodies.some((b) => {
             let dx = origin.x - z - b.x,
@@ -97,8 +98,10 @@ export function storage(w, p, width, h, d, fridge = false, sink = false) {
               ) < 0.33
             )
           })
-        )
+        ) {
+          this.stalled = true
           return
+        }
         track.rotation.y = goal
         this.bounds.minX = origin.x - z - 0.055 - Math.sin(goal) * W
         this.bounds.minZ = end - Math.cos(goal) * W - 0.069

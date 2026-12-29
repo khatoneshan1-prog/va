@@ -62,6 +62,9 @@ with sync_playwright() as pw:
                 if j==count-1 or j==0:
                     page.screenshot(path=out/f'{lang}-{mode}-{j}.jpg',quality=94)
                 page.tap('#sub',timeout=60000)
+            if mode=='parting':
+                ev('qa.stepScene(160)')
+                assert ev("qa.world.friend.root.position.z>21")
             ev('t=>qa.simulate(t+.1)',count*duration)
             assert ev('qa.mode')==('play' if mode=='parting' else 'panel')
             print(lang,mode,len(lines),'lines held, revealed and advanced',flush=True)
@@ -85,7 +88,8 @@ with sync_playwright() as pw:
             assert ev('qa.world.friend.root.position.z > 10 && qa.world.friend.root.visible')
         else:
             assert ev('qa.world.foe.root.visible && Math.cos(qa.world.camera.rotation.y)>.99')
-        ev('qa.stepScene(26)')
+        ev('qa.stepScene(150)' if mode=='parting' else 'qa.stepScene(26)')
+        if mode=='parting':assert ev('qa.world.friend.root.position.z>21')
         assert ev('qa.mode')==('play' if mode=='parting' else 'panel')
         print(mode,'rapid advances preserved the action',flush=True)
     ev('qa.restart();qa.captions=false;qa.stageSet(6);qa.aim("entry",0,0,7.3);qa.use()')
@@ -97,7 +101,7 @@ with sync_playwright() as pw:
     ev('qa.simulate(3.8)')
     assert ev('!qa.world.friend.speaking && document.getElementById("sub").hidden')
     assert ev('cues.some(([offset])=>offset===.93)')
-    ev('qa.simulate(10.4)')
+    ev('qa.simulate(10.4);qa.stepScene(215)')
     assert ev('qa.mode')=='play'
     print('Hidden subtitles retained voice cues, speaker animation and automatic progress',flush=True)
     assert not errors,errors

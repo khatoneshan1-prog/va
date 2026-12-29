@@ -442,3 +442,64 @@ test('The darkroom needs darkness and proximity, yields to pursuit and restores 
     a.reset()
   }
 })
+
+import { resetPower, flip, survival, circuit } from '../src/power.js'
+import { settingsForRun } from '../src/runs.js'
+test('All switches control their own room and all three modes recover from a breaker trip', () => {
+  for (const [difficulty, rules] of settingsForRun.entries()) {
+    w.rules = rules
+    const s = { stage: 7, difficulty, elapsed: 0, cut: [], cells: 1, charge: 1 }
+    const ai = reset(),
+      p = pos(0, 0, 7)
+    resetPower(w, s)
+    const switches = w.items.filter((a) => a.lever)
+    assert.equal(new Set(switches.map((a) => a.circuit)).size, 21)
+    for (const { circuit: i } of switches) {
+      flip(w, s, i)
+      assert.equal(uniforms.rooms.value[i], 0)
+      assert.equal(
+        uniforms.rooms.value.reduce((sum, n) => sum + n),
+        35,
+      )
+      flip(w, s, i)
+    }
+    w.grid.cut = 0.1
+    w.grid.trip = 4
+    const tick = (dt) => survival(w, s, p, dt, true, false, ai, () => {})
+    tick(0.2)
+    assert.equal(s.cut[0], circuit(p))
+    assert.equal(w.grid.warn, true)
+    tick(4)
+    assert.ok(s.outage && w.blackout)
+    s.outage = false
+    s.cut = []
+    resetPower(w, s)
+    assert.ok(!w.blackout)
+    if (difficulty === 2) {
+      assert.ok(tick(164))
+      assert.equal(s.cells, 0)
+      assert.equal(tick(165), false)
+    } else assert.equal(s.charge, 1)
+  }
+})
+test('Loose props fall once, emit a single impact and restore without another sound', () => {
+  const s = {},
+    heard = []
+  w.loose.reset(s)
+  let noises = 0
+  const tick = (p, speed, dt) =>
+    w.loose.tick(s, dt, p, speed, { hear: (at, r) => heard.push(r) }, () => noises++)
+  for (const piece of w.loose.pieces) {
+    const p = { ...piece, y: piece.block.l * 3.6 }
+    tick(p, 1, 0.05)
+    assert.ok(!piece.falling)
+    for (let i = 0; i < 75; i++) tick(p, 5.3, 0.03)
+    assert.ok(piece.asleep)
+    assert.equal(piece.mesh.position.y, piece.rest)
+  }
+  assert.equal(noises, w.loose.pieces.length)
+  assert.equal(heard.length, noises)
+  assert.ok(heard.includes(22) && heard.includes(17))
+  w.loose.reset(s)
+  assert.ok(w.loose.pieces.every((p) => p.asleep))
+})

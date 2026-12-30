@@ -19,7 +19,13 @@ seedOverride=1982;window.qa={
  set captions(v){prefs.subtitles=v},
  stageSet(n){state.base="salon";progress(n)},
  get stage(){return state.stage},get mode(){return mode},
- simulate(d){sceneTime=d;frame(last+16)},
+ simulate(d){
+   // The road and fade run on a clock independent of dialogue. A chapter
+   // seek should advance both. Manual-hold tests use stepScene for elapsed time.
+   if(mode==='ending') sceneMotion=d
+   sceneTime=d
+   frame(last+16)
+ },
  // Step game time and the actor rigs together. Draw the last frame at full quality.
  stepScene(n,hz=30){
    const draw=world.draw

@@ -105,6 +105,8 @@ with sync_playwright() as pw:
   assert ev("qa.mode==='ending'")
   for t in ([12.1] if path==1 else [5,10]):
    ev("t=>{qa.world.draw=draw;qa.simulate(t);qa.world.draw=()=>{}}",t)
+   if path==1:
+    assert ev("qa.world.foe.root.visible && qa.world.vehicle.root.position.z>60 && document.querySelector('#view').style.filter==='brightness(1)'")
    p.screenshot(path=out/f'route-{path}-{t}.jpg',quality=94,timeout=120000)
   ev("qa.simulate(15)")
   assert ev("qa.mode==='panel'") and f'Ending {path} of 3' in p.inner_text('#panel')

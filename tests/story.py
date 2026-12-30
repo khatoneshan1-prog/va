@@ -209,7 +209,9 @@ with sync_playwright() as pp:
  assert ev('qa.mode')=='play'
  ev('qa.moveEnd()')
  assert ev('qa.mode')=='ending'
- ev('qa.simulate(12.1)');snap('ending')
+ ev('qa.stepScene(363,30)')
+ assert ev("qa.world.foe.root.visible && qa.world.vehicle.root.position.z>60 && document.querySelector('#view').style.filter==='brightness(1)'")
+ snap('ending')
  ev('qa.simulate(15)')
  assert ev('qa.mode')=='panel'
  assert not errors,errors

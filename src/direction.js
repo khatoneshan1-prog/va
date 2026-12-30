@@ -1,0 +1,133 @@
+import { Vector3, MathUtils } from 'three'
+import { gait } from './surfaces.js'
+import { footstep, sound } from './audio.js'
+
+const {smoothstep:s,lerp} = MathUtils
+const pi=Math.PI
+const face=new Vector3()
+export function eyeContact(m,eye,t,dt) {
+  const f=m.root.position
+  const yaw=Math.atan2(eye.x-f.x,eye.z-f.z)
+  const error=yaw-m.root.rotation.y
+  const turn=Math.atan2(Math.sin(error),Math.cos(error))
+  m.root.rotation.y+=turn*(1-Math.exp(-10*dt))
+  m.head.rotation.y=MathUtils.clamp(turn*.44,-.36,.36)-m.body.rotation.y+.018*Math.sin(t*2)
+  m.head.rotation.x=-m.body.rotation.x+.045*Math.sin(t*4.9)+Math.atan2(f.y+1.63-eye.y,Math.hypot(eye.x-f.x,eye.z-f.z))
+  for(const pupil of m.eyes)pupil.rotation.y=.024*Math.sin(t*3.6)
+}
+
+// The camera, phone and flashlight share shoulder and elbow pivots. In
+// local space the actor looks down +Z and a relaxed arm points down -Y.
+export function hold(m,kind,t,pitch=0){
+  const record=kind==='record',phone=kind==='live'
+  m.camera.visible=record
+  if(m.phone)m.phone.visible=phone
+  if(m.lamp)m.lamp.visible=kind==='light'
+  if(!kind)return
+  for(const [a,q,h,i] of m.arms){
+    if(!record&&i!==(phone?1:-1)) continue
+    a.rotation.set(-.89-pitch*.47,0,-i*(record?.09:.022))
+    q.rotation.set(-1.38-pitch*.24,0,-i*(record?.178:.097))
+    h.rotation.set(.93,0,.11*i)
+    h.userData.grip(true)
+  }
+  const prop=record?m.camera:phone?m.phone:m.lamp
+  const lift=.45+Math.sin(t*3.7)*.005
+  prop.position.set(record?0:phone?.164:-.164,lift+.29*pitch,.484-.056*pitch)
+  prop.rotation.set(-pitch,0,.013*Math.sin(t*2.1))
+}
+export function reflection(w,t,dt){
+  const m=w.self,p=w.player
+  m.root.position.set(p.x,p.y,p.z)
+  m.root.rotation.y=pi-p.yaw
+  gait(m,w.speed*dt,w.speed)
+  m.animate(t,dt,w.speed)
+  const squat=w.duck?1:0
+  m.body.position.y-=squat*.42
+  m.body.rotation.x+=squat*.32
+  m.head.rotation.set(-p.pitch-m.body.rotation.x,0,0)
+  for(const [a,b,h] of m.legs){
+    a.position.y=.925-squat*.42
+    a.rotation.x-=squat*1.08
+    b.rotation.x+=squat*2.16
+    h.rotation.x-=squat*1.08
+  }
+  hold(m,w.holding,t,p.pitch-.32*squat)
+}
+// Positions on the dry side of each gatepost, then round the front
+// bumper. Hermite interpolation avoids a hard pivot at the corners.
+const path=[[0,18.84],[0,20.2],[-.04,21.79],[-.37,22.54],[-1.72,22.68],[-3.06,22.85],[-3.49,23.66],[-3.4,25.41],[-3.34,25.96]].map(([x,z])=>new Vector3(x,0,z))
+import { CatmullRomCurve3 } from 'three'
+const course=new CatmullRomCurve3(path)
+const length=course.getLength(), dir=new Vector3(), point=new Vector3()
+export function farewell(w,dt,t,elapsed) {
+  const m=w.friend, f=m.root.position, c=w.camera
+  const at=(a,b)=>s(elapsed,a,b)
+  if(!elapsed){
+    c.position.set(.34+.09*Math.sin(t*.8),1.589+.008*Math.sin(t*3),17.48)
+    m.animate(t,dt,0,false,.99,'afraid')
+    eyeContact(m,c.position,t,dt)
+    m.arms[1][0].rotation.x-=.36+.12*Math.sin(t*5)
+    m.arms[1][1].rotation.x-=.51+.14*Math.sin(t*3)
+  }else{
+    const u=at(.12,4.93)
+    course.getPointAt(u,point)
+    course.getTangentAt(u,dir)
+    const travel=f.distanceTo(point)
+    if(u<1&&gait(m,travel,travel/dt))footstep(point,'friend',travel/dt)
+    f.copy(point)
+    const angle=Math.atan2(dir.x,dir.z)
+    const open=at(4.85,5.63)-at(7.12,7.87)
+    const turn=at(4.32,5.23),sit=at(5.85,6.76),pull=at(6.27,7.24)
+    const bend=at(5.46,6.27)-at(6.62,7.21)
+    const reach=at(4.4,4.91)-at(5.55,5.91)+at(6.88,7.21)-at(7.65,8.13)
+    f.x+=.991*at(5.91,7.02)-.24*Math.sin(pi*at(4.92,5.86))
+    f.z+=.37*Math.sin(pi*at(4.71,6.64))-.197*at(5.96,7.15)
+    f.y=-.303*sit
+    const facing=lerp(lerp(lerp(pi,angle,at(0,.69)),1.78,turn),4.55,at(5.02,5.93))
+    m.root.rotation.y=lerp(facing,pi,pull)
+    m.animate(t,dt,u<1?travel/dt:0,false,.94,'afraid')
+    m.body.rotation.x+=.67*bend-.12*sit
+    m.head.rotation.y*=.21
+    m.head.rotation.x-=.23*bend
+    m.camera.visible=sit<.94
+    for(const [a,b,h,i] of m.arms){
+      const handle=i===1?reach:0
+      a.rotation.x=lerp(a.rotation.x,-.98,sit)-handle*.76
+      a.rotation.z+=i*(handle*.53+.13*bend)
+      b.rotation.x=lerp(b.rotation.x,-.97,sit)+.64*handle
+      h.userData.grip(sit>.3||handle>.45)
+    }
+    for(const [a,b,h,i] of m.legs){
+      const fold=at(5.77+i*.21,6.82+i*.24)
+      a.rotation.x=lerp(a.rotation.x,-1.85,fold)
+      a.rotation.z=i*.42*bend
+      b.rotation.x=lerp(b.rotation.x,1.04,fold)+.38*bend
+      h.rotation.x=lerp(h.rotation.x,.28,fold)
+    }
+    w.vehicle.openDoors(open,-1)
+    if(elapsed-dt<4.86&&elapsed>=4.86)sound('latch',f)
+    if(elapsed-dt<7.81&&elapsed>=7.81)sound('slam',f)
+    if(elapsed<2.59)c.position.set(.45-.24*elapsed,1.59+.018*Math.sin(5*t),17.66+elapsed*1.06)
+    else c.position.set(-5.37+.77*at(4,8),1.43+.16*at(5,8),27.48-.45*at(4,8))
+  }
+  c.lookAt(f.x,f.y+1.49-.43*at(.04,1.1)+.23*at(4.1,6.9),f.z)
+}
+export function strike(w,amount,t,dt,gentle){
+  const {camera:c,foe:m}=w
+  m.root.visible=true
+  m.root.rotation.y=c.rotation.y
+  m.animate(t,dt,0,false,1,'attacking')
+  m.head.rotation.z=-.34+.42*amount
+  m.head.rotation.y=.11*(1-amount)
+  m.head.rotation.x=-m.body.rotation.x-c.rotation.x
+  // Aim the orbit, not the root, at the optical axis, even on a steep shot.
+  m.root.position.set(0,0,0)
+  m.head.localToWorld(face.set(0,.042,.094))
+  c.getWorldDirection(dir)
+  m.root.position.copy(c.position).addScaledVector(dir,lerp(1.38,gentle?.91:.377,amount)).sub(face)
+  if(!gentle){
+    c.rotation.z+=.063*amount*Math.sin(59*t)
+    c.rotation.x+=.029*Math.sin(79*t)
+  }
+}

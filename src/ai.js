@@ -1,3 +1,4 @@
+import {eyeContact} from './direction.js'
 import { dist, floorOf } from './navigation.js'
 import { gait } from './surfaces.js'
 import { setDoor, along, sideOf } from './doors.js'
@@ -168,9 +169,16 @@ export function hunter(world) {
       if (separation < reach && (!noise || separation < dist(m, noise))) noise = copy(p)
     },
     friend(dt, t, p, stage, leaving) {
-      let dest = leaving ? at(0, 0, 25) : stage === 6 ? at(1.48, 0, 7.7) : p
+      let dest = leaving ? at(0, 0, 25) : stage === 6 ? at(0, 0, 18.84) : p
       let d = dist(friend.root.position, dest)
       friend.behavior = leaving || stage === 6 ? 'panic' : stage === 5 ? 'afraid' : 'following'
+      const f=friend.root.position
+      const stops=!leaving&&friend.eyes&&((stage===6&&d<=.47)||(friend.speaking&&dist(f,p)<3.4&&Math.abs(f.y-p.y)<.44&&world.layout.see(f,p)))
+      if(stops) {
+        friend.animate(t,dt,0,false,stage>=5?.99:.15,'afraid')
+        eyeContact(friend,world.camera?.position??{...p,y:p.y+1.61},t,dt)
+        return
+      }
       if (friend.startle > 0 && stage < 6) {
         friend.startle -= dt
         friend.animate(t, dt, 0, false, 0.95, 'afraid')

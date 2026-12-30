@@ -36,3 +36,52 @@ export function curtains(drapes, p, time, dt) {
     g.computeBoundingSphere()
   }
 }
+
+import { Box3, Vector3 } from 'three'
+import { freeze } from './mesh.js'
+
+// Merge stitching and hems into the simulation so that their edges stay
+// registered as they move. Compute flexion once per vertex at construction.
+export function seam(w,root,kind){
+  w.scene.attach(root)
+  freeze(root)
+  const mesh=root.children.find(o=>o.isMesh)
+  const g=mesh.geometry,a=g.attributes.position
+  const range=new Box3().setFromObject(root)
+  const centre=range.getCenter(new Vector3())
+  const flex=new Float32Array(a.count)
+  g.computeBoundingBox()
+  const {min,max}=g.boundingBox
+  const blanket=kind==='blanket'
+  for(let i=0;i<a.count;i++){
+    const h=(max.y-a.getY(i))/(max.y-min.y)
+    flex[i]=blanket?.035+.965*Math.pow(h,1.32):h**1.4
+  }
+  g.boundingSphere.radius+=.52
+  ;(w.fabrics??=[]).push({kind,root,mesh,centre,range,flex,rest:a.array.slice(),value:0,v:0})
+}
+export function sway(w,p,time,dt,storm){
+  for(const panel of w.fabrics){
+    const {kind,range,centre,flex,rest,mesh}=panel
+    if(Math.abs(p.y+.99-centre.y)>2.04)continue
+    const d=Math.hypot(Math.max(0,range.min.x-p.x,p.x-range.max.x),Math.max(0,range.min.z-p.z,p.z-range.max.z))
+    const gust=storm&&d<6?.14*Math.sin(time*6+centre.z):0
+    const strength=kind==='blanket'?.081:kind==='shower'?.32:.14
+    const target=gust+strength*Math.max(0,1-d/(kind==='coat'?1.32:.89))
+    if(!target&&!panel.value)continue
+    const h=Math.min(.05,dt)
+    panel.v+=(target-panel.value)*h*(kind==='towel'?39:61)
+    panel.v*=Math.exp(-h*5.8)
+    panel.value+=h*panel.v
+    if(!target&&Math.abs(panel.value)+Math.abs(panel.v)<.001)panel.value=panel.v=0
+    const g=mesh.geometry,a=g.attributes.position
+    for(let i=0;i<a.count;i++){
+      const k=3*i,x=rest[k],y=rest[k+1],z=rest[k+2]
+      const f=flex[i]*(panel.value-.039*panel.v*flex[i])*(1+.24*Math.sin(6*x+7*y+time*3))
+      if(kind==='blanket')a.setXYZ(i,x+Math.sign(x)*Math.abs(f)*.43,y+Math.abs(f)*.65,z+f*.19)
+      else a.setXYZ(i,x+f*.28,y+f*f*.45,z+(kind==='shower'?-1:1)*f)
+    }
+    a.needsUpdate=true
+    g.computeVertexNormals()
+  }
+}

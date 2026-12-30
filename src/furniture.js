@@ -1,3 +1,4 @@
+import {seam} from './cloth.js'
 import { storage } from './storage.js'
 import { darkroom } from './darkroom.js'
 import { receiver } from './receiver.js'
@@ -156,6 +157,23 @@ export function furnish(world) {
     const inset = group(scene, x, l * 3.6, z)
     inset.rotation.y = a
     const leaves = []
+    rod(p,[-.84,2.04,-.139],[.84,2.04,-.139],.018,iron)
+    for(const sign of [-1,1]){
+      const coat=group(p,sign*.398,0,-.153)
+      const m=sign<0?[0x735847,13]:[0x5a6565,14]
+      rod(p,[sign*.398,2.05,-.153],[sign*.398,1.928,-.153],.011,iron)
+      for(const k of [-1,1])rod(p,[sign*.398,1.94,-.153],[sign*.398+k*.234,1.843,-.153],.019,wood)
+      patch(coat,m,30,22,(u,v)=>{
+        const a=2*pi*u
+        const radius=.077+.16*Math.min(1,v*14)-.041*Math.sin(v*4)+.018*Math.sin(9*a+v*5)
+        return [Math.sin(a)*radius,1.94-v*1.33+.02*Math.sin(a*5)*v,.37*Math.cos(a)*radius]
+      })
+      for(const k of [-1,1])patch(coat,m,12,11,(u,v)=>{
+        const a=2*pi*u,r=.091-.04*v
+        return [k*(.164+.108*v)+Math.sin(a)*r,1.832-v*.79+.023*Math.cos(5*v),.05*v+r*Math.cos(a)]
+      })
+      seam(world,coat,'coat')
+    }
     b(p, 0, 1.18, -0.383, 1.9, 2.32, 0.074, oak)
     for (const y of [0.09, 2.26, 2.35]) {
       b(p, 0, y, 0, 1.94, 0.09, 0.865, wood, 0.014)
@@ -280,18 +298,20 @@ export function furnish(world) {
         -0.41 + 1.86 * Math.min(0.89, v) + 0.048 * foot + 0.02 * Math.sin(15 * u + z),
       ]
     }
-    patch(p, textile, 46, 26, drape)
+    const sheet=group(p)
+    patch(sheet, textile, 46, 26, drape)
     for (let k of [0.085, 0.8, 0.814])
-      patch(p, [0xab926c, 15], 46, 2, (u, v) => {
+      patch(sheet, [0xab926c, 15], 46, 2, (u, v) => {
         const q = drape(u, k + 0.009 * v)
         q[1] += 0.008
         return q
       })
-    patch(p, [0xbdb6a4, 15], 46, 9, (u, v) => {
+    patch(sheet, [0xbdb6a4, 15], 46, 9, (u, v) => {
       const q = drape(u, v * 0.083)
       q[1] += 0.026 + 0.039 * Math.sin(pi * v)
       return q
     })
+    seam(world,sheet,'blanket')
     action(p, 'bed', 0, 0.58, 1.29, { hide: 'bed', yaw: pi - a, range: 2.9 })
     for (let i of [-1, 1])
       action(p, 'bed', i * w * 0.51, 0.6, 0, { hide: 'bed', yaw: (i * pi) / 2 - a, range: 2.5 })
@@ -387,7 +407,8 @@ export function furnish(world) {
     for (const a of [-1, 1]) rod(p, [a * 1.16, 2.52, 0.62], [a * 1.16, 3.44, 0.62], 0.012, iron)
     const length = l === 1 ? 1.67 : 0.72
     for (let i = 0; i < 9; i++) ring(p, -1.1 + (length * i) / 8, 2.478, 0.62, 0.053, 0.006, iron)
-    patch(p, [0x948f82, 15], 54, 17, (u, v) => {
+    const shower=group(p)
+    patch(shower, [0x948f82, 15], 54, 17, (u, v) => {
       const fold = Math.sin(17 * pi * u + v * 0.45)
       return [
         -1.12 + u * length - 0.063 * v,
@@ -395,6 +416,7 @@ export function furnish(world) {
         0.62 + fold * (0.051 + 0.047 * v) + 0.023 * Math.sin(v * 8),
       ]
     })
+    seam(world,shower,'shower')
     p = place(-5.28, -2.36, 0.62, 0.94, 0)
     b(p, 0, 0.83, -0.31, 0.59, 0.56, 0.27, cream, 0.06)
     c(p, 0, 0.238, 0, 0.21, 0.45, white, 0.18)
@@ -406,7 +428,7 @@ export function furnish(world) {
     c(p, 0.186, 1.116, -0.305, 0.035, 0.038, iron)
     p = place(-7.72, -2.51, 1.198, 0.727)
     washstand(p)
-    linens(geo, layout, l)
+    linens(geo, layout, l,world)
     o(p, 0, 1.88, -0.31, 0.54, 0.68, 0.046, gold)
     o(p, 0, 1.88, -0.26, 0.48, 0.61, 0.032, glass)
   }

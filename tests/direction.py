@@ -1,0 +1,54 @@
+"""Render the two filming angles, mirror, portrait, gate and continuous car entry."""
+from pathlib import Path
+import os
+from playwright.sync_api import sync_playwright
+base = Path(__file__).resolve().parents[2] / 'scratch'
+out = base / 'rev' / 'shots'
+out.mkdir(parents=True, exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
+ p=b.new_page(viewport=dict(width=848,height=382),service_workers='block',has_touch=True,is_mobile=True)
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.on('console',lambda m: errors.append(m.text[:950]) if m.type=='error' else None)
+ p.route('**/game.js',lambda route:route.fulfill(path=base/'qa.js',content_type='application/javascript'))
+ ev=p.evaluate
+ p.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:0,autoTalk:true,lang:1}))')
+ p.goto('http://127.0.0.1:3178')
+ p.click('#new');p.click('#begin')
+ p.wait_for_selector('#skip',timeout=125000)
+ ev('window.requestAnimationFrame=()=>0;window.draw=qa.world.draw;qa.world.draw=()=>{}')
+ def snap(n):
+  ev('qa.world.draw=draw;qa.stepScene(1);qa.world.draw=()=>{}')
+  p.screenshot(path=out/(n+'.jpg'),quality=96,timeout=120000)
+  assert not errors,errors
+ ev('qa.simulate(27.1)')
+ for t,name in [(5.91,'self'),(9.83,'arman'),(13.23,'intruder')]:
+  ev('t=>qa.stepScene(Math.floor((t-qa.clock)*30))',t)
+  snap(name)
+ ev('qa.stepScene(90)')
+ assert ev('qa.playing')
+ ev('qa.stageSet(4);qa.pose(-7.72,0,-1.45,0,.094);qa.world.friend.root.visible=false')
+ snap('reflection')
+ ev('qa.stageSet(5);qa.aim("portrait",-1.35,0,-4.86);document.querySelector("#record").click();qa.stepScene(38)')
+ assert ev('qa.world.foe.root.visible')
+ snap('strike')
+ ev('qa.stepScene(17);document.querySelector("#panel button").click();qa.aim("entry",0,0,7.3);qa.use()')
+ assert ev('qa.mode==="parting"')
+ ev('window.walkFrames=[]')
+ for t,name in [(2,'fear'),(8.24,'walk'),(11.49,'car'),(12.46,'open'),(13.21,'sit'),(14.71,'shut')]:
+  ev("""t=>{while(qa.clock<t&&qa.mode==='parting'){
+   qa.stepScene(1)
+   const m=qa.world.friend.root
+   walkFrames.push([m.position.x,m.position.y,m.position.z,qa.world.vehicle.doors[0].hinge.rotation.y])
+  }}""",t)
+  snap(name)
+  print(name,ev('walkFrames.at(-1)'),flush=True)
+ ev("""()=>{for(let i=1;i<walkFrames.length;i++){
+  const d=walkFrames[i].slice(0,3).map((v,j)=>v-walkFrames[i-1][j])
+  if(Math.hypot(...d)>.16)throw Error('jump '+i+' '+d)
+ }}""")
+ ev('qa.stepScene(50)')
+ assert ev('qa.playing&&qa.stage===7')
+ assert not errors,errors
+ b.close()

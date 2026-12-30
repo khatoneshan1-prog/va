@@ -105,10 +105,10 @@ export function fingers(p, sign, len) {
   palm.scale.x = sign
   return palm
 }
-export function likeness(body, head) {
+export function likeness(body, head, creator=false) {
   // Skin weights make the upper neck rotate with the skull and leave the
   // clavicle edge rooted inside the collar. The shader deforms brows and jaw.
-  const g = paint(read(human[0]).clone(), 0xfff3e8, 10)
+  const g = paint(read(human[0]).clone(), 0xfff3e8, creator?10.3:10)
   const { position: p, uv, surface, pigment } = g.attributes
   const weight = new Float32Array(p.count * 4),
     bone = new Uint16Array(p.count * 4)
@@ -116,6 +116,7 @@ export function likeness(body, head) {
     let x = p.getX(j),
       y = p.getY(j),
       z = p.getZ(j)
+    if(creator)p.setXYZ(j,x*(1+.084*Math.max(0,1-Math.abs(y+.04)*16)),y*1.035,z*(1+.065*Math.exp(-x*x*3000)))
     const f = T.MathUtils.smoothstep(y + 0.55 * (z - 0.035), -0.135, -0.045)
     weight.set([1 - f, f, 0, 0], 4 * j)
     bone.set([0, 1, 0, 0], 4 * j)

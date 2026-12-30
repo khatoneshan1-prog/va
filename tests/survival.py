@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  assert ev("qa.world.vehicle.doors[1].hinge.rotation.y>1.1")
  ev("qa.world.draw=draw;qa.stepScene(1);qa.world.draw=()=>{}")
  p.screenshot(path=out/'arrival-door.jpg',quality=94,timeout=120000)
- ev("qa.stepScene(80)")
+ ev("qa.stepScene(80);if(qa.mode==='alight')qa.stepScene(381)")
  assert ev("qa.playing&&qa.world.vehicle.doors.every(d=>d.hinge.rotation.y===0)")
  def snap(name):
   ev('qa.world.draw=draw;qa.play(.09);qa.world.draw=()=>{}')

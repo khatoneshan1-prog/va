@@ -107,7 +107,7 @@ export function equipment() {
     previous=Math.floor(clock*2)
     goal=Math.max(2400,goal+Math.random()*29-15)
     audience=Math.round(audience+(goal-audience)*.064+Math.random()*13-6)
-    const comment=queue.at(-1)
+    const comment=queue[queue.length-1]
     feed.textContent='◉ '+audience.toLocaleString(prefs.lang?'fa-IR':'en-US')+(comment&&quiet<4.5?'   '+comment.name+'  '+tr(comment.key):'')
     changed=true
   }
@@ -132,7 +132,7 @@ export function equipment() {
     const x = target === phone ? -0.186 : target === cam ? 0.195 : 0.209
     target.position.set(
       x * Math.min(1, aspect / 1.94),
-      (target === phone ? -0.047 : target === cam ? -0.17 : -0.196) -
+      (target === phone ? -0.023 : target === cam ? -0.17 : -0.196) -
         0.19 * (1 - stream) ** 2 +
         sway,
       -0.425,

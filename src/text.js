@@ -180,10 +180,14 @@ stepsEnd|Arman — Let’s get the second camera up.|آرمان — بیا دو�
 chat3|Arman — Face detection just picked up three people.|آرمان — دوربین سه تا صورت تشخیص داده.
 portraitReply|Me — Where?|من — کجا؟
 portraitEnd|Arman — The family picture. Hold the camera still.|آرمان — توی عکس خانوادگی. دوربین رو ثابت نگه دار.
+hello|Me — Hey, everyone! We finally made it. That’s the villa right behind me.|من — بچه‌ها چطورین؟ بالاخره رسیدیم! اینم همون ویلایی که قولشو داده بودیم.
+challenge|Arman — We’re staying till morning. Let’s see if the stories check out.|آرمان — قراره تا صبح اینجا بمونیم. ببینیم این چیزایی که می‌گن راسته یا نه.
+who|Me — Arman… who opened that door?|من — آرمان… اون درو کی باز کرد؟
+denial|Me — What the hell was that? No… I’m seeing things.|من — این دیگه چی بود؟… نه، فکر کنم توهم زدم.
 panic|Arman — {name}! She looked straight at me. I’m going outside.|آرمان — {name}، زل زد تو چشمام! من دارم می‌رم بیرون.
-go0|Arman — Listen to this. My phone’s playing back what we said in the car. It’s coming from downstairs.|آرمان — گوش کن. صدای خودمونه، توی ماشین. داره از پایین پخش می‌شه. گوشی هم که دست منه.
+go0|Arman — Give me your hand. Look at me! I’m not going back in there.|آرمان — دستتو بده. منو نگاه کن! به خدا دیگه پامو اون تو نمی‌ذارم.
 go1|Me — The backup is still running. Give me a minute to get it.|من — دوربین دوم هنوز روشنه. یه دقیقه وایسا برش دارم.
-go2|Arman — Leave it, {name}. I’ll call for help from the gate. Come straight out.|آرمان — ولش کن، {name}. می‌رم دم درِ حیاط زنگ بزنم کمک بیاد. تو هم زود بیا.
+go2|Arman — Leave it, {name}. I’ll get the car started. Come straight out.|آرمان — ولش کن، {name}، تو رو خدا! من ماشینو روشن می‌کنم، تو هم زود بیا.
 alone|Me — Arman? The handle’s gone.|من — آرمان؟ دستگیره نیست.
 aloneReply|Me — There’s a name scratched into the lock. Mina.|من — یه اسم روی قفل کنده‌ن. مینا.
 letterReply|Me — This was meant for her aunt. It never left the house.|من — نامه رو واسه خاله‌ش نوشته. پس چرا هنوز اینجاست؟

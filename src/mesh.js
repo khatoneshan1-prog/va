@@ -23,6 +23,7 @@ export const wood = [0xd6ac8a, 2],
   cloth = [0x745d54, 5],
   glass = [0x586e7b, 5, 0.25, 0.9]
 export const uniforms = {
+  burst: {value:0},
   latent: { value: 0 },
   rooms: { value: new Float32Array(36).fill(1) },
   ambient: { value: 1 },
@@ -100,7 +101,7 @@ export const mat = new T.ShaderMaterial({
  }`,
   fragmentShader: `
  uniform sampler2D relief,roomAO,sky,atlas,face,sina,photo,shadow,witness,fabric,props;
- uniform float rooms[36],ambient,latent,kitLight;
+ uniform float rooms[36],ambient,latent,kitLight,burst;
  uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle,emitter;
  uniform vec4 eyeInBeam;
@@ -270,6 +271,7 @@ export const mat = new T.ShaderMaterial({
  light+=vec3(.43,.64,.91)*lightning*(outside?1.:.42*rim);
  vec3 beamLight=vec3(.96,.866,.69)*flash;
  light+=beamLight*(.15+.92*max(.0,dot(n,lampDir)));
+ if(burst>0.)light+=burst*vec3(.92,1.05,1.21)*(.26+max(0.,dot(n,normalize(v+vec3(.33,.47,.1)))))*(1.-smoothstep(.51,1.7,dist));
  vec3 albedo=base*base;
  vec3 f0=mix(vec3(.035),albedo,metal);
  vec3 spec=highlight(n,v,l,f0,rough)*warm;

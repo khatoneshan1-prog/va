@@ -1,3 +1,4 @@
+import {reflection} from './direction.js'
 import { visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
 import { resolution, frameBudget } from './quality.js'
@@ -36,6 +37,8 @@ export async function renderWorld(progress) {
   await pause()
   let world = villa(scene)
   world.kit = equipment()
+  world.self=actor(scene,false,true)
+  world.self.root.visible=false
   u.roomAO.value = bakeOcclusion(world.layout)
   progress(0.63)
   await pause()
@@ -197,9 +200,8 @@ export async function renderWorld(progress) {
     u.eyeInBeam.value.set(eye.x, eye.y, eye.z, 1).applyMatrix4(u.lightMatrix.value)
     motes.material.opacity = 0.085 + 0.21 * lamp + 0.074 * power
     u.shade.value = lamp > 0.12 && prefs.quality > 0 ? 1 : 0
-    for (let mirror of world.mirrors)
-      mirror.visible =
-        mirror.position.distanceTo(eye) < 5.4 && Math.abs(mirror.position.y - eye.y) < 2.06
+    const reflecting=!drive && eye.z>-2.73 && eye.z<2.16 && eye.x< -3.43
+    if(reflecting&&world.player)reflection(world,t,dt)
     if (u.shade.value) {
       sky.visible = rain.visible = false
       for (let mirror of world.mirrors) mirror.visible = false
@@ -214,11 +216,10 @@ export async function renderWorld(progress) {
       world.projectionShaft.visible = true
       sky.visible = outdoors || (eye.z > 2 && Math.abs(eye.x) < 3.47)
       rain.visible = outdoors && !drive && prefs.quality > 0
-      for (let mirror of world.mirrors)
-        mirror.visible =
-          mirror.position.distanceTo(eye) < 5.4 && Math.abs(mirror.position.y - eye.y) < 2.06
       motes.visible = !drive
     }
+    for(const mirror of world.mirrors)
+      mirror.visible=reflecting&&mirror.position.distanceToSquared(eye)<29.16&&Math.abs(mirror.position.y-eye.y)<2.06
     cull(
       camera,
       world.mirrors.some((m) => m.visible),

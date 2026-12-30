@@ -1,0 +1,63 @@
+# 2007 Studio · 8.0 correction log
+
+The baseline is the playable 8.0 preview at e685d26 and the saved development branch at 6d92261. This audit compares the original 30 sections and the follow-up 20 sections with that game. The four phone screenshots supersede the earlier assessment of the stairwell, frames, door access and companion. This document is also the resume checklist. Tests of a subsystem do not establish artistic quality or physical device performance.
+
+## Original specification at intake
+
+| Section | Starting status | Evidence and remaining work |
+| --- | --- | --- |
+| 1 Graphics | Partial | resolution presets, adaptive sampling, MSAA, depth maps, Fresnel materials, room AO and mirror pass in render, mesh and quality. Large shadow redraws, static detail, limited LOD, wrong vertical culling, no phone timing. |
+| 2 Arrival | Broken | drive ties the red light to line four and clamps the road. Manual reading needs an endless route. Boarding missing. |
+| 3 Named dialogue | Partial | names, murmurs, word reveals, automatic cancellation and optional manual advance work. Some cues depend on the wrong physical events. |
+| 4 Persian | Insufficient quality | bilingual coverage and RTL present. Stilted dialogue and chat need rewriting and in-context review. |
+| 5 Architecture | Broken | cap fix addresses floor overlap. visibility.js hides intact ceilings. Frame at 7.7 overlaps upper wardrobe. Dining door swings into a chair. Vault photographs spaced but need another visual pass. |
+| 6 Interactivity | Partial | functional storage, fridge, drawers, record player, TV and switches. Most furnishings baked solid. |
+| 7 Physics | Partial | 12 frames and seven cup impacts. Fixed paths. Missing chairs, tables, dishes, different weights and fabric types. |
+| 8 Randomness | Partial | runs.js separates key and fuse pools, cells and documents. Verify accessibility after changes. |
+| 9 Difficulty | Partial | distinct AI settings, checkpoints, hiding and power. Replay all modes after geometry changes. |
+| 10 Equipment | Insufficient quality | inventory and first person kit present. Thumb obscures the grip and surfaces are flat. No third person representation. |
+| 11 Streaming | Broken | broadcast.js uses 39–67 viewers, three repeated users, forces phone open. Recording uses a short local replay. |
+| 12 Arman | Broken | hard-coded indoor destination, pose resets and no car entry. |
+| 13 Ghost | Insufficient quality | procedural veil, mouth and damaged face. Weak portrait effect and limited vocal range. |
+| 14 AI | Partial | hearing, chase, sight, relocation, search and floor changes. Needs dynamic obstruction and tighter-door tests. |
+| 15 Electricity | Partial | 21 switches and breaker interference. Recheck lighting and avoidance of unintended blackouts. |
+| 16 Flashlight | Partial | limited repulsion, drain and hiding rules implemented. Profile shadow pass and verify after changes. |
+| 17 Hiding | Partial | table, bed and wardrobe actions and visitor present. Need mobile clearance around dining table. |
+| 18 Psychological horror | Insufficient quality | mirror, negative, silence, television, music box and rush exist. Need directed physical disturbances and reaction. |
+| 19 Jumpscares | Insufficient quality | portrait fades up, no directed attack. Need timing and reduced-effects check. |
+| 20 Sound | Partial | surface banks, filtering, compressor, context resume and decoupled hush. Need new door and vocal layers and mobile profiling. |
+| 21 Mansion | Partial | worn surfaces, debris, household and studio details. Expand physical dressing and cloth. |
+| 22 Exploration | Implemented | no solution markers, short clues, chapter only on Nightmare. Preserve. |
+| 23 Story | Partial | 1927 fire, optional development and gramophone routes. Challenge premise not shown in action. |
+| 24 Endings | Implemented | three evidence-dependent outcomes, numbered cards and elapsed time. Recheck all paths. |
+| 25 UI | Insufficient quality | preserve estate.webp. Replace oversized controls, presentation and setup. |
+| 26 Landscape | Partial | rotate overlay, lock and suspension present. Check touch cancellation and safe areas. |
+| 27 Credits | Implemented | studio-only credit in text.js, license notices packaged separately. |
+| 28 Platforms | Partial | offline, PWA, APK, Windows, Mac and Apple projects. Native target validation incomplete. |
+| 29 QA | Partial | many tests use poses and skip drawing. Need rendered sightlines, continuous routes and physical input events. |
+| 30 Delivery | Partial | preserve earlier versions, verify corrected preview separately and document gaps. |
+
+## Correction checklist at intake
+
+| Section | Starting status | Acceptance check |
+| --- | --- | --- |
+| 1 | Broken | hold each subtitle, observe moving street, driver and wheels, brake only at destination |
+| 2 | Broken | thousands of viewers, varied chat, notification only, manual phone control |
+| 3 | Partial | bump furniture, topple chairs, break crockery, verify collisions, noise and sleep |
+| 4 | Partial | wind, touch and supernatural response on curtains, towels, clothes, shower and bedding |
+| 5 | Insufficient quality | realistic leaf, hardware and jamb dimensions, sounds, motion and every passage |
+| 6 | Broken | reproduce all four screenshot locations with active culling and collisions |
+| 7 | Missing boarding | turn to player, exit through gate, continuous approach, bend, sit, latch |
+| 8 | Missing | actual reverse camera, two faces, live feed, event and investigation |
+| 9 | Insufficient quality | short portrait strike, synchronized sound, distortion, disappearance and reaction |
+| 10 | Partial | physically trigger and investigate sounds and changes |
+| 11 | Missing | original full body, held equipment and working reflection |
+| 12 | Insufficient quality | add vocal and movement range with spatial cues |
+| 13 | Insufficient quality | new control and menu system, size and opacity, RTL, preserve artwork |
+| 14 | Broken | repeated mixed touches and lost captures across interruptions |
+| 15 | Partial | review Persian script, captions, hints and UI |
+| 16 | Release blocker | profile rendering, memory, audio and input. Physical 13 Pro Max unavailable here |
+| 17 | Partial | keep both lists, retest inherited mechanics |
+| 18 | Open | judge rendered results and interaction quality |
+| 19 | Open | campaigns, evidence routes, offline, timing and visual review |
+| 20 | Open | push checkpoints, build and verify packages and isolated preview |

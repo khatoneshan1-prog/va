@@ -14,8 +14,22 @@ export function controls(actions, active, look) {
     Escape: 'pause',
     Space: 'use',
   }
-  for (let k of Object.keys(actions)) $(k).onclick = () => actions[k]()
-  $('prompt').onclick = actions.use
+  // A secondary touch may never synthesize a click. Act on contact and
+  // ignore only its matching compatibility click, preserving assistive input.
+  for (const [id, action] of Object.entries({ ...actions, prompt: actions.use })) {
+    const node = $(id)
+    let lastTouch = -Infinity
+    node.onpointerdown = (event) => {
+      if (event.pointerType !== 'touch' || !active()) return
+      lastTouch = performance.now()
+      event.preventDefault()
+      action()
+    }
+    node.onclick = (event) => {
+      if (event.detail && event.pointerType !== 'mouse' && performance.now() - lastTouch < 850) return
+      if (active()) action()
+    }
+  }
   window.onkeydown = (e) => {
     if (!active() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
     keys[e.code] = 1

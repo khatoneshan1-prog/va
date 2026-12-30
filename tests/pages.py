@@ -35,10 +35,13 @@ with ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Site,directory=str(ba
  caches=rv.evaluate('''async()=>Object.fromEntries(await Promise.all((await caches.keys()).map(async k=>[k,(await (await caches.open(k)).keys()).map(q=>q.url)])))''')
  print({k:len(v) for k,v in caches.items()},flush=True)
  assert len(caches)==3
+ worker=(base/'va'/'preview-8'/'sw.js').read_text()
+ files=json.JSONDecoder().raw_decode(worker.split('files=',1)[1])[0]
+ expected={test+name for name in files}
  for k,urls in caches.items():
   if k.startswith('villa-'):assert len(urls)==39 and not any(u.startswith(test) for u in urls)
   elif k.startswith('av7-preview-'):assert len(urls)==68 and all(u.startswith(root+'preview-7/') for u in urls)
-  else:assert k.startswith('av8-preview-') and len(urls)==72 and all(u.startswith(test) for u in urls)
+  else:assert k.startswith('av8-preview-') and set(urls)==expected
  rv.screenshot(path=base/'pages8-start.jpg')
  rv.tap('#settings')
  rv.locator('#panel select').first.select_option('0')

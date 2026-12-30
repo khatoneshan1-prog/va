@@ -29,9 +29,7 @@ medium|Medium|متوسط
 high|High|بالا
 padSize|Touch control size|اندازهٔ دکمه‌های لمسی
 opacity|Control opacity|وضوح دکمه‌ها
-sensitivity|Look padSize|Touch control size|اندازهٔ دکمه‌های لمسی
-opacity|Control opacity|وضوح دکمه‌ها
-sensitivity|حساسیت چرخش دوربین
+sensitivity|Look sensitivity|حساسیت چرخش دوربین
 volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی

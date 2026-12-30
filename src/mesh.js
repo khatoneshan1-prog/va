@@ -40,6 +40,8 @@ export const uniforms = {
   roomAO: { value: null },
   heading: { value: 1 },
   atlas: { value: null },
+  kitLight: {value:0},
+  sina: {value:null},
   face: { value: null },
   photo: { value: null },
   press: { value: null },
@@ -97,8 +99,8 @@ export const mat = new T.ShaderMaterial({
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
- uniform sampler2D relief,roomAO,sky,atlas,face,photo,shadow,witness,fabric,props;
- uniform float rooms[36],ambient,latent;
+ uniform sampler2D relief,roomAO,sky,atlas,face,sina,photo,shadow,witness,fabric,props;
+ uniform float rooms[36],ambient,latent,kitLight;
  uniform float heading,lightning,blink,alarm;
  uniform vec3 contactA,contactB,vehicle,emitter;
  uniform vec4 eyeInBeam;
@@ -150,7 +152,7 @@ export const mat = new T.ShaderMaterial({
  vec2 uv=U;
  float lid=(1.-smoothstep(.018,.056,abs(uv.y-.604)))*(1.-smoothstep(.01,.107,abs(abs(uv.x-.5)-.168)));
  uv.y+=lid*blink*.07;
- vec3 skin=texture2D(face,clamp(uv,.012,.988)).rgb;
+ vec3 skin = S.x>10.15 ? texture2D(sina,clamp((uv-vec2(.5,.604))*vec2(1.32,1.27)+vec2(.5,.714),.012,.988)).rgb : texture2D(face,clamp(uv,.012,.988)).rgb;
  vec2 grain=vec2(.746+.051*sin(U.x*15.),.426+.058*cos(U.y*11.));
  vec3 neck=texture2D(face,grain).rgb;
  neck=mix(vec3(.629,.414,.32),neck,.49);
@@ -228,7 +230,7 @@ export const mat = new T.ShaderMaterial({
      light+=vec3(1.,.819,.556)*spread*3.3/(1.+forward*forward*.13);
    }
    if(P.y<.18&&P.z>21.&&n.y>.65){
-    float wet=smoothstep(.22,.62,texture2D(atlas,vec2(.35,.68)+.29*fract(P.xz*.069)).r);
+    float wet=smoothstep(.22,.62,texture2D(atlas,vec2(.35,.68)+.29*fract(P.xz*vec2(.069,2./34.))).r);
     rough=mix(rough*.66,.23,wet);
     vec3 reflected=reflect(-normalize(v),normalize(mix(vec3(0.,1.,0.),n,.23)));
     if(reflected.y>.002) {
@@ -238,7 +240,7 @@ export const mat = new T.ShaderMaterial({
     }
    }
  }
- if(drive>.5&&dist<2.8){watts=.37+.29*sin(P.z*.37);bulb=cameraPosition+vec3(-.72,.69,-.61);}
+ if(drive>.5&&dist<2.8){watts=.37+.29*sin(P.z*.36959914);bulb=cameraPosition+vec3(-.72,.69,-.61);}
  if(attic>.5&&P.z>9.6&&P.z<11.2){
    vec3 edge=P-vec3(6.,8.49,10.54);
    light+=vec3(2.42,.98,.249)*exp(-dot(edge,edge)*.924);
@@ -287,6 +289,16 @@ export const mat = new T.ShaderMaterial({
  }
  float emissive=S.y<0.?-S.y*supply:S.y;
  vec3 linear=albedo*(light*(1.-.53*metal)+vec3(emissive*emissive))+spec;
+ // A separate viewmodel pass is lit in eye space. Cool sky fill,
+ // spill from the display and a warm edge from the torch.
+ if(kitLight>.5){
+   float key=max(0.,dot(n,normalize(vec3(.43,.86,.52))));
+   float rim=pow(1.-max(0.,dot(n,v)),3.);
+   vec3 tint=mix(vec3(.36,.26,.22),vec3(.80,.91,1.),n.y*.5+.5);
+   vec3 grip=base*(tint*.36+vec3(.29,.24,.21)*key)+rim*vec3(.068,.081,.11);
+   gl_FragColor=vec4(grip,1.);
+   return;
+ }
  vec3 rgb=sqrt(max(linear,vec3(0.)));
  if(outside&&P.y<.14){
   vec2 car=abs(P.xz-vehicle.xz);
@@ -298,6 +310,7 @@ export const mat = new T.ShaderMaterial({
  rgb=mix(rgb,rgb*rgb*(3.-2.*rgb),.14);
  float fog=1.-exp(-dist*(outside?.025:.009));
  fog+=outside?.14*exp(-abs(P.y-.64)*1.3)*smoothstep(1.,10.,dist):0.;
+ if(drive>.5)fog=mix(fog,1.,smoothstep(64.,102.,cameraPosition.z)*smoothstep(21.,41.,dist));
  vec3 haze=mix(rgb,vec3(.078,.132,.178),fog);
  // Integrate light scattering only between the eye and the first visible
  // surface. Interpolate homogeneous coordinates before the perspective divide.
@@ -325,6 +338,7 @@ export async function textures(progress) {
     'atlas',
     'photo',
     'face',
+    'sina',
     'witness',
     'fabric',
     'props',

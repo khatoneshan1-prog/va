@@ -15,7 +15,7 @@ for (const relative of readdirSync('assets', { recursive: true }).sort()) {
   let f = 'assets/' + path
   if (f.endsWith('.txt')) licenses.push(text(f))
   if (
-    /^(atlas|photo|face|props|witness|fabric|sky|relief|press|proof|chair|occupied|departure|vacant|return)\.|\.mp3$/.test(
+    /^(atlas|photo|face|sina|props|witness|fabric|sky|relief|press|proof|chair|occupied|departure|vacant|return)\.|\.mp3$/.test(
       path,
     )
   )

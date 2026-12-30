@@ -3,7 +3,6 @@ import { outcomes } from './runs.js'
 import { icon } from './ui.js'
 import { uniforms as lights } from './mesh.js'
 let usingPhone = false,
-  incoming = 0,
   sceneMotion = 0,
   lastCue = '',
   lineOrigin
@@ -247,7 +246,6 @@ function progress(n) {
   state.stage = n
   world.stage = n
   world.kit.chat('live' + n)
-  incoming = 3.5
   if (n !== 5) lights.latent.value = 0
   world.handle.visible = n < 7 || n === 13
   world.tray.sheet.visible = n >= 7
@@ -449,7 +447,7 @@ async function start(continuing = false) {
       world.friend.root.visible = true
       world.kit.reset()
       world.vehicle.openDoors(0)
-      world.road = { z: 120, speed: 5.2 }
+      world.road = { z: 120, speed: 5.2, offset:0 }
       world.kit.chat('live0')
       world.stage = 0
       change('intro')
@@ -1091,7 +1089,6 @@ function play(dt) {
   torch = survival(world, state, p, dt, torch, hidden, ai, notify)
   world.loose.tick(state, dt, p, moving ? (sprint ? 5.39 : speed) : 0, ai, () => {
     world.kit.chat('liveNoise')
-    incoming = 3
     $('noise').textContent = tr('heard')
     $('noise').hidden = false
     world.noiseUntil = time + 2.35
@@ -1173,7 +1170,6 @@ function play(dt) {
     lastCue = haunt.active
     if (['whisper', 'breath', 'knock'].includes(lastCue)) {
       world.kit.chat('liveWhisper')
-      incoming = 2.5
     }
   }
   if (threat && !world.threat) {
@@ -1182,17 +1178,17 @@ function play(dt) {
   }
   if (state.outage && !world.tripped) {
     world.kit.chat('liveTrip')
-    incoming = 3
   }
   world.tripped = state.outage
   world.threat = threat
   world.speed = speed
-  incoming -= dt
+  world.player = p
+  world.duck = duck
   world.holding = shelter
     ? null
     : film
       ? 'record'
-      : usingPhone || (incoming > 0 && !threat && n < 13)
+      : usingPhone
         ? 'live'
         : torch
           ? 'light'
@@ -1206,25 +1202,25 @@ function drive(dt, ending) {
   let t = sceneTime,
     { camera, vehicle, friend, foe } = world,
     duration = ending ? 14 : 27
-  // Dialogue may hold, but the road clock never does. Slow readers get
-  // a red at the crossing. Release the brake when the conversation catches up.
   sceneMotion += dt
   const road = world.road
   if (!ending) {
-    const waiting = manual() && allowed < 4
-    const stop = waiting ? 64.8 : 25.61
-    const distance = road.z - stop
-    const desired = Math.min(waiting ? 5.9 : 7.8, Math.sqrt(Math.max(0, distance * 3.4)))
-    road.speed += Math.max(-2.2 * dt, Math.min(dt * 1.52, desired - road.speed))
-    road.z = Math.max(stop, road.z - road.speed * dt)
-    road.red = waiting
-    if (!manual()) road.z = 25.61 + 94.39 * Math.pow(Math.max(0, 1 - t / duration), 1.326)
-    if (manual() && t > duration - 1.13 && road.z > 25.63) {
-      t = duration - 1.13
-      sceneTime = t
+    const cruising = manual() && allowed < 6
+    if (manual()) {
+      const distance = road.z - 25.61
+      const desired = Math.min(cruising ? 6.9 : 9.8, Math.sqrt(Math.max(0, distance * 3.6)))
+      road.speed += Math.max(-2.4 * dt, Math.min(dt * 1.52, desired - road.speed))
+      road.z = Math.max(25.61, road.z - road.speed * dt)
+      if (cruising && road.z < 105) {
+        road.z += 34
+        road.offset += 34
+      }
+      if (t > duration - 1.13 && road.z > 25.63) sceneTime = t = duration - 1.13
+    } else {
+      road.z = 25.61 + 94.39 * Math.pow(Math.max(0, 1 - t / duration), 1.326)
     }
-    world.signals[0].visible = waiting
-    world.signals[1].visible = !waiting
+    world.signals[0].visible = false
+    world.signals[1].visible = true
   }
   let z = ending ? 25.61 + 78 * (1 - Math.exp(-Math.max(0, sceneMotion - 1.76) * 0.07)) : road.z
   if (t >= duration) {
@@ -1295,18 +1291,18 @@ function drive(dt, ending) {
   world.litWindow.visible = !ending && (manual() ? road.z > 31.8 : t < 22.5)
   let yaw = ending ? pi : 0
   p.z = z
-  p.x = -1.85 + Math.sin(z * 0.09) * 0.15
+  p.x = -1.85 + Math.sin((z-25.61)*pi/17) * 0.084
   p.yaw = yaw
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  const sweep = vehicle.move(time, z, time)
+  const sweep = vehicle.move(time, ending?z:z-road.offset, time)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   subtitle(
     ending
       ? 'out' + Math.min(3, Math.floor(t / 3.5))
-      : manual() && (allowed >= 6 || (allowed === 5 && z > 39))
+      : manual() && (allowed >= 6)
         ? ''
         : 'intro' + Math.floor(t / 4.5),
   )
@@ -1319,16 +1315,16 @@ function drive(dt, ending) {
   )
   let left = ending
     ? 0.66 * Math.max(0, Math.sin(t * 0.642))
-    : 0.12 + 0.88 * Math.max(0, Math.sin((t - 2) * 0.563)) * Math.min(1, (27 - t) / 8)
+    : 0.12 + 0.88 * Math.max(0, Math.sin((sceneMotion - 2) * 0.563)) * Math.min(1, (27 - t) / 8)
   const glance = ending ? 0 : Math.min(1, Math.max(0, (39 - z) / 8))
   const tilt = glance * glance * (3 - 2 * glance)
   // Look past the headliner at the second floor before Arman points it out.
   camera.position.y -= 0.151 * tilt
   camera.position.z -= 0.31 * tilt
   camera.rotation.set(
-    (-0.164 + 0.036 * Math.cos(t * 0.591)) * (1 - tilt) + tilt * 0.244,
+    (-0.164 + 0.036 * Math.cos(sceneMotion * 0.591)) * (1 - tilt) + tilt * 0.244,
     yaw + left * (1 - tilt) - tilt * 0.29,
-    0.012 * Math.cos(t * 0.83),
+    0.012 * Math.cos(sceneMotion * 0.83),
     'YXZ',
   )
   if (ending) {
@@ -1379,6 +1375,7 @@ function frame(now) {
   last = now
   if (document.hidden || portrait || !started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt
+  world.kit.tick(dt, world.holding, world.stage)
   sceneTime = sceneStep(mode, sceneTime, dt, allowed, manual())
   if (playing()) {
     play(dt)
@@ -1520,8 +1517,7 @@ let input = controls(
     bag: journal,
     phone() {
       if (!hidden && !film) {
-        usingPhone = world.holding !== 'live'
-        incoming = 0
+        usingPhone = !usingPhone
         sound('click')
       }
     },

@@ -226,6 +226,7 @@ export async function renderWorld(progress) {
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles
+    u.kitLight.value=1
     world.kit.draw(
       renderer,
       aspect,
@@ -236,6 +237,7 @@ export async function renderWorld(progress) {
       world.stage ?? 0,
       world.threat,
     )
+    u.kitLight.value=0
   }
   progress(0.93)
   await pause()

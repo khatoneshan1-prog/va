@@ -10,7 +10,7 @@ function hand(parent, sign) {
   const wrist = group(parent, sign * 0.044, -0.068, 0.011)
   rod(wrist, [sign * 0.102, -0.204, 0.132], [sign * 0.017, -0.052, 0.006], 0.066, sleeve, 0.043, 18)
   rod(wrist, [sign * 0.031, -0.072, 0.019], [sign * 0.012, -0.039, 0.002], 0.048, rubber, 0.043, 18)
-  orb(wrist, 0, -0.013, -0.009, 0.039, 0.061, 0.036, skin, 16)
+  orb(wrist, 0, -0.013, -0.009, 0.033, 0.054, 0.029, skin, 24)
   for (let i = 0; i < 4; i++) {
     let y = 0.051 - i * 0.019,
       l = 0.052 - 0.004 * Math.abs(i - 1)
@@ -19,10 +19,11 @@ function hand(parent, sign) {
     orb(wrist, -0.014 * sign, y + 0.005, -0.047, 0.012, 0.009, 0.009, skin)
     rod(wrist, [-0.015 * sign, y + 0.005, -0.047], [-l * sign, y, -0.042], 0.009, skin, 0.008)
   }
-  rod(wrist, [sign * 0.016, -0.025, 0.012], [sign * 0.021, 0.013, 0.028], 0.017, skin, 0.014)
-  rod(wrist, [sign * 0.021, 0.013, 0.028], [sign * 0.002, 0.046, 0.026], 0.014, skin, 0.012)
-  orb(wrist, sign * 0.002, 0.046, 0.026, 0.012, 0.014, 0.013, skin)
-  orb(wrist, sign * 0.002, 0.046, 0.037, 0.008, 0.009, 0.002, [0xd6ac91, -1, 0.2])
+  rod(wrist, [sign * 0.016, -0.025, 0.012], [sign * 0.017, 0.013, 0.026], 0.017, skin, 0.014)
+  rod(wrist, [sign * 0.017, 0.013, 0.026], [-sign * 0.009, 0.043, 0.026], 0.013, skin, 0.010)
+  orb(wrist, -sign * 0.009, 0.043, 0.026, 0.011, 0.014, 0.011, skin,18).rotation.z=sign*.57
+  orb(wrist, -sign * 0.009, 0.043, 0.036, 0.007, 0.009, 0.002, [0xd6ac91, -1, 0.2],16).rotation.z=sign*.57
+  orb(wrist,sign*.017,.013,.026,.013,.014,.013,skin,16)
 }
 export function equipment() {
   const scene = new T.Scene(),
@@ -67,25 +68,48 @@ export function equipment() {
   }
   const [ctx, texture] = display(phone, 0, 0, 0.0095, 0.089, 0.171)
   const [lcd, led] = display(cam, 0.027, -0.004, 0.059, 0.115, 0.074)
-  let stream = 0,
-    audience = 0,
-    last = '',
-    queue = [],
-    next = 0,
-    changed = false,
-    oldTime = -1
+  const badge = document.getElementById('phone'), feed = document.getElementById('feed')
+  const names = ['Nilo', 'Farid.H', 'raha', 'soroosh87', 'AVIN', 'Saba.mp4', 'tin4', 'Reza_V', 'Shayan', 'Parnia', 'Dorsa', 'amir.jpg', 'Kimia', 'N.M', 'shabgard']
+  let stream = 0, audience, goal, last, queue, next, changed, unread, oldTime=-1, clock, quiet, previous
   function reset() {
-    stream = 0
-    audience = 39 + Math.floor(Math.random() * 29)
-    last = ''
-    queue = []
-    next = 0
-    changed = true
+    stream=clock=quiet=0
+    goal=audience=3900+Math.floor(Math.random()*2900)
+    last=''
+    queue=[]
+    next=5
+    previous=-1
+    changed=true
+    unread=false
+    badge.classList.remove('unread')
+    feed.textContent=''
   }
   function chat(key) {
-    if (queue.includes(key)) return
-    queue = [...queue.slice(-2), key]
-    changed = true
+    if (queue.some(m=>m.key===key)) return
+    const users=names.filter(name=>!queue.some(m=>m.name===name))
+    queue=[...queue.slice(-2), {key,name:users[Math.floor(Math.random()*users.length)]}]
+    const spike = {liveHunt:1240,live6:1930,liveNoise:390,liveTrip:260,liveWhisper:610,live13:800,live7:-540,liveCrash:775}
+    goal=Math.max(2400,goal+(spike[key]??Math.random()*270-112))
+    unread=true
+    changed=true
+    quiet=0
+  }
+  function tick(dt,mode,stage) {
+    clock+=dt
+    quiet+=dt
+    if (clock>=next) {
+      next=clock+5+Math.random()*8
+      const pool = stage<2?[0,1,2,3,4,5]:stage<6?[3,5,6,7,8,9]:[8,9,10,11,12,13,14,15]
+      if(quiet>4)chat('aside'+pool[Math.floor(Math.random()*pool.length)])
+    }
+    if(mode==='live')unread=false
+    badge.classList.toggle('unread',unread)
+    if(Math.floor(clock*2)===previous)return
+    previous=Math.floor(clock*2)
+    goal=Math.max(2400,goal+Math.random()*29-15)
+    audience=Math.round(audience+(goal-audience)*.064+Math.random()*13-6)
+    const comment=queue.at(-1)
+    feed.textContent='◉ '+audience.toLocaleString(prefs.lang?'fa-IR':'en-US')+(comment&&quiet<4.5?'   '+comment.name+'  '+tr(comment.key):'')
+    changed=true
   }
   reset()
   function draw(renderer, aspect, t, dt, mode, speed, step, threat) {
@@ -119,14 +143,6 @@ export function equipment() {
       sway * 2 + (target === phone ? -0.079 : 0.042),
     )
     if (target === phone) {
-      if (t > next) {
-        next = t + 3 + Math.random() * 4
-        audience = Math.max(
-          9,
-          Math.min(460, audience + Math.floor(Math.random() * 12) - (threat ? 1 : 5)),
-        )
-        changed = true
-      }
       if (changed) {
         ctx.fillStyle = '#101b21'
         ctx.fillRect(0, 0, 384, 720)
@@ -141,16 +157,17 @@ export function equipment() {
         ctx.fillText(prefs.lang ? 'گفت‌وگوی زنده' : 'LIVE CHAT', 22, 154)
         ctx.direction = prefs.lang ? 'rtl' : 'ltr'
         ctx.textAlign = 'start'
-        queue.forEach((key, i) => {
+        queue.forEach(({key,name}, i) => {
           const x = prefs.lang ? 356 : 24
           ctx.fillStyle = '#d3ab82'
           ctx.font = 'bold 29px sans-serif'
-          ctx.fillText(['Nilo', 'Farid.H', 'raha'][i], x, 232 + i * 129)
+          ctx.fillText(name, x, 232 + i * 129)
           ctx.fillStyle = '#f8ede7'
           ctx.font = '32px Fa,sans-serif'
           ctx.fillText(tr(key), x, 282 + i * 129, 335)
         })
         ctx.direction = 'ltr'
+        ctx.textAlign='left'
         ctx.fillStyle = '#bc3442'
         ctx.fillRect(146, 639, 92, 9)
         texture.needsUpdate = true
@@ -180,7 +197,7 @@ export function equipment() {
   }
   return {
     reset,
-    chat,
+    chat, tick,
     draw,
     get audience() {
       return audience

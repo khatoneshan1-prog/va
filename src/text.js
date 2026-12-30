@@ -162,7 +162,7 @@ intro1|Arman — {name}, I agreed to one night. Where did twenty-four hours come
 intro2|Me — You still owe me for our first stream. Your mum was our only viewer.|من — لایو اولمون یادت رفته؟ اگه مامانت نمی‌اومد یه نفرم نگاهمون نمی‌کرد.
 intro3|Arman — She called twice on the way. I told her I’d get you home safe.|آرمان — تو راه دو بار زنگ زده. بهش گفتم خودم سالم می‌رسونمت خونه.
 intro4|Me — You heard it here. I won’t leave the villa for a whole day. I promise.|من — بچه‌ها، همه شنیدین دیگه. تا فردا همین موقع پامو از ویلا بیرون نمی‌ذارم. قول می‌دم.
-intro5|Arman — {name}, look up. Someone’s at that round window.|آرمان — {name}، بالا رو ببین. یکی پشت اون پنجرهٔ گِرده‌ست.
+intro5|Arman — {name}, keep an eye on the round window.|آرمان — {name}، حواست به اون پنجره گِرده باشه.
 chat0|Arman — Leave the gate open, will you?|آرمان — در رو باز بذار، باشه؟
 gateReply|Me — You can still wait in the car.|من — هنوزم می‌تونی تو ماشین بمونی.
 gateEnd|Arman — If that door shuts, I want to be on your side of it.|آرمان — اگه اون در بسته شد، می‌خوام این طرفش کنار تو باشم.
@@ -218,6 +218,23 @@ free0|Me — Rana Nouri. Take one.|من — رعنا نوری، برداشت ا�
 free1|Arman — Look. She’s walking out.|آرمان — نگاه کن. داره از خونه میاد بیرون.
 free2|Me — Stop the camera. Let her go.|من — دوربین رو خاموش کن. بذار بره.
 free3|Arman — It stopped on its own.|آرمان — خودش خاموش شد.
+aside0|Arman, blink twice if you need help|آرمان اگه زورت کردن دو بار پلک بزن
+aside1|Can barely hear you over the rain|صدای بارون نمی‌ذاره صداتونو بشنوم
+aside2|How far from town is this place?|این ویلا چقدر از شهر دوره؟
+aside3|First time catching you guys live!|اولین باره به لایوتون می‌رسم!
+aside4|Who's staying till morning?|کیا تا صبح بیدارن؟
+aside5|Just put my headphones on. Big mistake.|هندزفری گذاشتم، بد کاری کردم
+aside6|Did the picture just move?|تابلوئه تکون خورد یا من خستم؟
+aside7|Turn the torch back this way|یه لحظه نور بنداز این‌ور
+aside8|Anyone else recording this?|کسی داره اسکرین رکورد می‌گیره؟
+aside9|My dog just started growling|سگم داره به گوشی غُر می‌زنه
+aside10|Please tell me Arman’s watching too|تو رو خدا بگین آرمانم تو لایوه
+aside11|Was that a woman crying?|یه خانوم داشت گریه می‌کرد؟
+aside12|I can hear her in my left ear|صداش تو گوش چپمه
+aside13|My screen froze. Are you okay?|تصویر من پرید. خوبی؟
+aside14|You can break a promise. Just run.|قول و بی‌خیال، فقط بدو
+aside15|I swear she knows where you are|به خدا می‌دونه کجایی
+liveCrash|Rewind! Right behind you!|بزن عقب! درست پشت سرت!
 live0|We hear the rain.|صدای بارون میاد.
 live1|Anyone else see the window?|پنجره رو دیدین؟
 live2|Your lights just went out.|چراغاتون خاموش شد.

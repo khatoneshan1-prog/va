@@ -406,18 +406,22 @@ export function villa(scene) {
   }
   b(geo, 0, -0.071, 15.77, 4.27, 0.14, 13.67, [0xb1b5b4, 7], 0, 2.5)
   door(0, 0, 21, 4, 0, 'gate')
-  b(geo, 0, -0.08, 76, 45, 0.13, 109, [0x595c5f, 5], 0, 3.1)
-  for (let j = 0; j < 21; j++) b(geo, 0, 0.001, 31 + j * 4, 0.09, 0.014, 2.1, cream)
-  for (let x of [-4, 4]) b(geo, x, 0, 79, 0.14, 0.012, 97, white)
+  b(geo, 0, -0.08, 99, 45, 0.13, 155, [0x595c5f, 5], 0, 3.1)
+  for (let j = 0; j < 34; j++) b(geo, 0, 0.001, 31 + j * 4.25, 0.09, 0.014, 2.1, cream)
+  for (let x of [-4, 4]) b(geo, x, 0, 101, 0.14, 0.012, 141, white)
   for (let i of [-1, 1])
-    for (let j = 0; j < 12; j++) {
+    for (let j = 0; j < 18; j++) {
+      // Four blocks repeat in the rain beyond the crossing. The road can
+      // move for any number of circuits, with the same windows and trees.
+      let laneSeed=12783+(j%4)*727+i*340
+      const sample=()=> (laneSeed=laneSeed*16807%2147483647)/2147483647
       let z = 28 + j * 8.5
-      if (j === 4 || j === 8) {
+      if (j === 4) {
         b(geo, i * 15, -0.019, z, 22, 0.03, 7, [0x696963, 5])
         continue
       }
-      let x = i * (10 + rand() * 2),
-        h = 5 + rand() * 6
+      let x = i * (10 + sample() * 2),
+        h = 5 + sample() * 6
       b(geo, x, h * 0.5, z, 7, h, 8, [0x9a958e, 0], 0, 4)
       b(geo, x, h, z, 7.5, 0.27, 8.35, iron)
       const face = x - i * 3.5
@@ -433,7 +437,7 @@ export function villa(scene) {
       for (let y = 1.6; y < h - 1; y += 2.9) {
         b(geo, face, y + 1.238, z, 0.162, 0.13, 8.2, stone)
         for (let dx of [-2, 1.8]) {
-          const pane = rand() > 0.69 ? [0xe7b57a, 0, 0.53] : [0x476177, 5, 0.029, 0.36]
+          const pane = sample() > 0.69 ? [0xe7b57a, 0, 0.53] : [0x476177, 5, 0.029, 0.36]
           b(geo, face - i * 0.036, y, z + dx, 0.085, 1.486, 1.749, rust)
           b(geo, face - i * 0.094, y, z + dx, 0.042, 1.353, 1.615, pane)
           for (let offset of [-0.403, 0, 0.403])
@@ -446,7 +450,7 @@ export function villa(scene) {
         c(geo, 4.9 * i, 2.7, z, 0.067, 5.4, iron)
         rod(geo, [4.9 * i, 5.36, z], [i * 3.65, 5.6, z], 0.05, iron)
         b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
-      } else tree(geo, i * 5.2, z, 0.86)
+      } else tree(geo, i * 5.2, z, 0.86, sample)
     }
   world.signals = [group(scene), group(scene)]
   for (let i of [-1, 1]) {
@@ -463,12 +467,12 @@ export function villa(scene) {
           2.1,
         ])
     }
-    for (let j = 0; j < 12; j++) {
-      b(geo, i * (0.36 + j * 0.67), 0.008, 61, 0.38, 0.012, 1.97, [0xd0c8b6, 5])
+    for (let j = 0; j < 18; j++) {
+      if(j<12)b(geo, i * (0.36 + j * 0.67), 0.008, 61, 0.38, 0.012, 1.97, [0xd0c8b6, 5])
       let p = group(geo, i * 4.169, 0.09, 28 + j * 8.5)
       for (let k = 0; k < 8; k++)
         b(p, 0, 0.03, 0.505 + k * 1.056, 0.25, 0.157, 1.031, [0x777578, 5], 0.016)
-      if (j % 3 === 0) {
+      if (j % 4 === 0) {
         c(p, i * 1.01, 0.883, 0, 0.064, 1.766, iron)
         b(p, i * 1.01, 1.75, 0, 0.813, 0.296, 0.074, [0x477687, 8], 0.033)
         for (let k = 0; k < 4; k++)
@@ -486,20 +490,20 @@ export function villa(scene) {
   freeze(geo, 6)
   return world
 }
-function tree(g, x, z, s) {
+function tree(g, x, z, s, sample=rand) {
   let p = group(g, x, 0, z),
     bark = [0x554341, 2]
   rod(p, [0, 0, 0], [0.17, 4 * s, 0], 0.32 * s, bark, 0.114)
   for (let i = 0; i < 6; i++) {
     let X = Math.sin(i * 2.4) * s,
       Z = Math.cos(i * 2.4) * s,
-      Y = s * (2 + rand() * 2)
+      Y = s * (2 + sample() * 2)
     rod(p, [0.1, Y, 0], [X, Y + 1, Z], 0.091, bark, 0.063, 5)
     for (let j of [-1, 1])
       rod(
         p,
         [X, Y + 1, Z],
-        [X * 1.85 + j * 0.53, Y + 1.43 + rand() * 1.6, Z * 1.9],
+        [X * 1.85 + j * 0.53, Y + 1.43 + sample() * 1.6, Z * 1.9],
         0.056,
         bark,
         0.007,

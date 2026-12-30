@@ -1061,3 +1061,6 @@ html.portrait body>*:not(#rotate){visibility:hidden}
 #prompt{border:none;border-bottom:1px solid #d6af7c;color:#fff4db}
 #top{gap:7px}
 #panel label{gap:6px}
+#phone { position:relative }
+#phone.unread::after { content:"";position:absolute;inset:4% 3% auto auto;width:9px;height:9px;background:#ff3934;border-radius:50%;outline:2px solid #190d0c;box-shadow:0 0 9px #ff271e99 }
+#feed { position:absolute;top:13%;inset-inline-start:5%;max-width:40%;white-space:pre-wrap;color:#ede5d7;text-shadow:0 1px 3px #000;font:500 clamp(11px,3vh,17px)/1.55 Fa,sans-serif;unicode-bidi:plaintext }

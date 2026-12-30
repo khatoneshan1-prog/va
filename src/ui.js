@@ -65,6 +65,8 @@ const defaults = {
   adaptive: true,
   stats: false,
   sensitivity: 50,
+  padSize: 44,
+  opacity: 72,
   subtitles: true,
   autoTalk: false,
   gentle: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
@@ -86,6 +88,8 @@ export function address(name) {
 export const tr = (k) =>
   (dict[k]?.[prefs.lang] ?? k).replaceAll('{name}', '\u2068' + player + '\u2069')
 export function translate() {
+  document.documentElement.style.setProperty('--pad', 0.79 + prefs.padSize * 0.0048)
+  document.documentElement.style.setProperty('--density', 0.31 + prefs.opacity * 0.0069)
   document.documentElement.lang = prefs.lang ? 'fa' : 'en'
   for (let el of document.querySelectorAll('[data-icon],[data-t]')) {
     let { icon: name, t } = el.dataset
@@ -114,6 +118,7 @@ export function home() {
 export function dialog(title, content, buttons) {
   $('overlay').hidden = false
   let p = $('panel')
+  p.dataset.screen = title
   p.classList.remove('epilogue')
   p.innerHTML = '<h2>' + tr(title) + '</h2>' + content
   for (let [k, fn] of buttons) {
@@ -167,6 +172,8 @@ export function settings(back, onlyLang, change) {
     'resolution',
     'adaptive',
     'stats',
+    'padSize',
+    'opacity',
   ]) {
     let select =
       key === 'language'
@@ -215,6 +222,8 @@ export function settings(back, onlyLang, change) {
       'resolution',
       'adaptive',
       'stats',
+      'padSize',
+      'opacity',
     ][i]
     el.oninput = () => {
       prefs[key] = el.type === 'checkbox' ? el.checked : Number(el.value)

@@ -256,11 +256,11 @@ function hand(p, i, len) {
   rod(palm, [-i * 0.018, -0.054, 0.064], [-i * 0.035, -0.086, 0.059], 0.012, material, 0.008)
   return freeze(palm)
 }
-export function actor(scene, monster = false, creator=false) {
+export function actor(scene, monster = false, creator = false) {
   let root = group(scene),
     body = makeBone(root, 0, 0.91),
     head = makeBone(body, 0, monster ? 0.685 : 0.696, monster ? 0.018 : 0.023)
-  let garment = monster ? [0x756960, 15] : creator?[0xad633e,13]:canvas,
+  let garment = monster ? [0x756960, 15] : creator ? [0xad633e, 13] : canvas,
     legs = [],
     arms = []
   let shape = monster
@@ -373,23 +373,23 @@ export function actor(scene, monster = false, creator=false) {
     b(body, 0, 0.21, 0.128, 0.018, 0.41, 0.018, lining)
   }
   let camera = monster ? null : cameraModel(body, 0, 0.211, 0.187)
-  let phone,lamp
-  if(creator){
-    phone=group(body)
-    b(phone,0,0,0,.088,.175,.013,black,.005)
-    b(phone,0,0,-.008,.082,.162,.002,[0x78b4cd,-1,.65])
-    for(const y of [.043,.065])o(phone,-.023,y,.008,.009,.009,.004,glass)
+  let phone, lamp
+  if (creator) {
+    phone = group(body)
+    b(phone, 0, 0, 0, 0.088, 0.175, 0.013, black, 0.005)
+    b(phone, 0, 0, -0.008, 0.082, 0.162, 0.002, [0x78b4cd, -1, 0.65])
+    for (const y of [0.043, 0.065]) o(phone, -0.023, y, 0.008, 0.009, 0.009, 0.004, glass)
     freeze(phone)
-    lamp=group(body)
-    rod(lamp,[0,0,-.096],[0,0,.089],.031,iron,.042,18)
-    rod(lamp,[0,0,.072],[0,0,.129],.051,black,.059,18)
-    o(lamp,0,0,.13,.05,.05,.005,lit)
+    lamp = group(body)
+    rod(lamp, [0, 0, -0.096], [0, 0, 0.089], 0.031, iron, 0.042, 18)
+    rod(lamp, [0, 0, 0.072], [0, 0, 0.129], 0.051, black, 0.059, 18)
+    o(lamp, 0, 0, 0.13, 0.05, 0.05, 0.005, lit)
     freeze(lamp)
-    phone.visible=lamp.visible=false
-    for(const i of [-1,1]){
-      b(body,.118*i,.329,.105,.097,.112,.035,garment,.01)
-      b(body,.118*i,.371,.129,.11,.047,.017,denim,.004)
-      o(body,.118*i,.365,.141,.009,.009,.004,gold)
+    phone.visible = lamp.visible = false
+    for (const i of [-1, 1]) {
+      b(body, 0.118 * i, 0.329, 0.105, 0.097, 0.112, 0.035, garment, 0.01)
+      b(body, 0.118 * i, 0.371, 0.129, 0.11, 0.047, 0.017, denim, 0.004)
+      o(body, 0.118 * i, 0.365, 0.141, 0.009, 0.009, 0.004, gold)
     }
   }
   if (camera) freeze(camera)
@@ -484,7 +484,21 @@ export function actor(scene, monster = false, creator=false) {
     glance = 0,
     nextLook = 0,
     phase = 0
-  let model = { root, camera, phone, lamp,eyes:hairpiece.userData.eyes, head, body, arms, legs, animate, phase: 0, behavior: 'idle', speaking: false }
+  let model = {
+    root,
+    camera,
+    phone,
+    lamp,
+    eyes: hairpiece.userData.eyes,
+    head,
+    body,
+    arms,
+    legs,
+    animate,
+    phase: 0,
+    behavior: 'idle',
+    speaking: false,
+  }
   function animate(t, dt, speed, drive = false, fear = 0, behavior = model.behavior) {
     let ease = 1 - Math.exp(-dt * 9),
       panic = behavior === 'panic',

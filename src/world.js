@@ -1,3 +1,4 @@
+import { dynamics } from './dynamics.js'
 import { switches } from './power.js'
 import { looseObjects } from './impacts.js'
 import { staircase } from './stairs.js'
@@ -115,18 +116,19 @@ export function villa(scene) {
         let X = w / 2 - 0.157
         const knob = id === 'entry' && j === -1 ? group(p) : p
         b(knob, X, 1.14, j * 0.055, 0.093, 0.34, 0.029, gold, 0.013)
-        c(knob,X,1.19,j*.087,.016,.065,iron).rotation.x=pi/2
-        o(knob,X,1.19,j*.11,.031,.031,.026,gold)
-        rod(knob,[X,1.19,j*.112],[X-.133,1.179,j*.117],.014,gold,.019,12)
-        o(knob,X-.13,1.179,j*.117,.022,.019,.018,gold)
+        c(knob, X, 1.19, j * 0.087, 0.016, 0.065, iron).rotation.x = pi / 2
+        o(knob, X, 1.19, j * 0.11, 0.031, 0.031, 0.026, gold)
+        rod(knob, [X, 1.19, j * 0.112], [X - 0.133, 1.179, j * 0.117], 0.014, gold, 0.019, 12)
+        o(knob, X - 0.13, 1.179, j * 0.117, 0.022, 0.019, 0.018, gold)
         o(knob, X, 1.041, j * 0.072, 0.015, 0.029, 0.012, black)
         if (knob !== p) world.handle = freeze(knob)
       }
       if (id !== 'vault')
         for (const sign of [-1, 1]) {
-          for (const y of [0.15, h - 0.15, h * .46]) b(p, 0, y, 0.041 * sign, w - 0.17, 0.048, 0.025, oak, 0.008)
+          for (const y of [0.15, h - 0.15, h * 0.46])
+            b(p, 0, y, 0.041 * sign, w - 0.17, 0.048, 0.025, oak, 0.008)
           for (const side of [-1, 1])
-            b(p, side * (w / 2 - 0.098), h / 2, 0.041 * sign, 0.048, h - .3, 0.025, oak, 0.008)
+            b(p, side * (w / 2 - 0.098), h / 2, 0.041 * sign, 0.048, h - 0.3, 0.025, oak, 0.008)
           for (const y of [1.035, 1.255])
             o(p, w / 2 - 0.157, y, 0.072 * sign, 0.008, 0.008, 0.007, iron)
         }
@@ -413,8 +415,8 @@ export function villa(scene) {
     for (let j = 0; j < 18; j++) {
       // Four blocks repeat in the rain beyond the crossing. The road can
       // move for any number of circuits, with the same windows and trees.
-      let laneSeed=12783+(j%4)*727+i*340
-      const sample=()=> (laneSeed=laneSeed*16807%2147483647)/2147483647
+      let laneSeed = 12783 + (j % 4) * 727 + i * 340
+      const sample = () => (laneSeed = (laneSeed * 16807) % 2147483647) / 2147483647
       let z = 28 + j * 8.5
       if (j === 4) {
         b(geo, i * 15, -0.019, z, 22, 0.03, 7, [0x696963, 5])
@@ -468,7 +470,7 @@ export function villa(scene) {
         ])
     }
     for (let j = 0; j < 18; j++) {
-      if(j<12)b(geo, i * (0.36 + j * 0.67), 0.008, 61, 0.38, 0.012, 1.97, [0xd0c8b6, 5])
+      if (j < 12) b(geo, i * (0.36 + j * 0.67), 0.008, 61, 0.38, 0.012, 1.97, [0xd0c8b6, 5])
       let p = group(geo, i * 4.169, 0.09, 28 + j * 8.5)
       for (let k = 0; k < 8; k++)
         b(p, 0, 0.03, 0.505 + k * 1.056, 0.25, 0.157, 1.031, [0x777578, 5], 0.016)
@@ -486,11 +488,12 @@ export function villa(scene) {
   relics(world)
   switches(world)
   world.loose = looseObjects(world)
+  world.dynamics = dynamics(world)
   freeze(shell, 10)
   freeze(geo, 6)
   return world
 }
-function tree(g, x, z, s, sample=rand) {
+function tree(g, x, z, s, sample = rand) {
   let p = group(g, x, 0, z),
     bark = [0x554341, 2]
   rod(p, [0, 0, 0], [0.17, 4 * s, 0], 0.32 * s, bark, 0.114)

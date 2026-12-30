@@ -92,9 +92,10 @@ export function details(w) {
         camera.position.distanceTo(mirror.position) > 5.8
       )
         return
-      const body=w.self?.root, before=body?.visible
-      if(body&&w.player){
-        body.visible=true
+      const body = w.self?.root,
+        before = body?.visible
+      if (body && w.player) {
+        body.visible = true
         body.updateMatrixWorld(true)
       }
       const echo = w.echo?.root
@@ -104,7 +105,7 @@ export function details(w) {
       try {
         render.call(this, renderer, scene, camera, ...args)
       } finally {
-        if(body)body.visible=before
+        if (body) body.visible = before
         if (echo) echo.visible = visible
       }
     }

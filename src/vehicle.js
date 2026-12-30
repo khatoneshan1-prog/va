@@ -462,8 +462,9 @@ export function car(scene) {
     const hinge = group(root, 0.92 * side, 0, -0.946)
     return { hinge, side, panel: group(hinge, -0.92 * side, 0, 0.946) }
   })
-  function openDoors(amount, only=0) {
-    for (const { hinge, side } of doors) hinge.rotation.y = only&&only!==side?0:1.147 * side * amount
+  function openDoors(amount, only = 0) {
+    for (const { hinge, side } of doors)
+      hinge.rotation.y = only && only !== side ? 0 : 1.147 * side * amount
   }
   skin(shell, glass, doors)
   fittings(shell)

@@ -1,4 +1,5 @@
-import {seam} from './cloth.js'
+import { movable, china } from './dynamics.js'
+import { seam } from './cloth.js'
 import { storage } from './storage.js'
 import { darkroom } from './darkroom.js'
 import { receiver } from './receiver.js'
@@ -60,6 +61,7 @@ function chair(p, x, z, a) {
   q.rotation.y = a
   upholstery(q)
   q.scale.set(0.91, 1.1, 1.02)
+  return q
 }
 function book(p, x, y, z, a = 0) {
   let q = group(p, x, y, z)
@@ -157,22 +159,37 @@ export function furnish(world) {
     const inset = group(scene, x, l * 3.6, z)
     inset.rotation.y = a
     const leaves = []
-    rod(p,[-.84,2.04,-.139],[.84,2.04,-.139],.018,iron)
-    for(const sign of [-1,1]){
-      const coat=group(p,sign*.398,0,-.153)
-      const m=sign<0?[0x735847,13]:[0x5a6565,14]
-      rod(p,[sign*.398,2.05,-.153],[sign*.398,1.928,-.153],.011,iron)
-      for(const k of [-1,1])rod(p,[sign*.398,1.94,-.153],[sign*.398+k*.234,1.843,-.153],.019,wood)
-      patch(coat,m,30,22,(u,v)=>{
-        const a=2*pi*u
-        const radius=.077+.16*Math.min(1,v*14)-.041*Math.sin(v*4)+.018*Math.sin(9*a+v*5)
-        return [Math.sin(a)*radius,1.94-v*1.33+.02*Math.sin(a*5)*v,.37*Math.cos(a)*radius]
+    rod(p, [-0.84, 2.04, -0.139], [0.84, 2.04, -0.139], 0.018, iron)
+    for (const sign of [-1, 1]) {
+      const coat = group(p, sign * 0.398, 0, -0.153)
+      const m = sign < 0 ? [0x735847, 13] : [0x5a6565, 14]
+      rod(p, [sign * 0.398, 2.05, -0.153], [sign * 0.398, 1.928, -0.153], 0.011, iron)
+      for (const k of [-1, 1])
+        rod(p, [sign * 0.398, 1.94, -0.153], [sign * 0.398 + k * 0.234, 1.843, -0.153], 0.019, wood)
+      patch(coat, m, 30, 22, (u, v) => {
+        const a = 2 * pi * u
+        const radius =
+          0.077 +
+          0.16 * Math.min(1, v * 14) -
+          0.041 * Math.sin(v * 4) +
+          0.018 * Math.sin(9 * a + v * 5)
+        return [
+          Math.sin(a) * radius,
+          1.94 - v * 1.33 + 0.02 * Math.sin(a * 5) * v,
+          0.37 * Math.cos(a) * radius,
+        ]
       })
-      for(const k of [-1,1])patch(coat,m,12,11,(u,v)=>{
-        const a=2*pi*u,r=.091-.04*v
-        return [k*(.164+.108*v)+Math.sin(a)*r,1.832-v*.79+.023*Math.cos(5*v),.05*v+r*Math.cos(a)]
-      })
-      seam(world,coat,'coat')
+      for (const k of [-1, 1])
+        patch(coat, m, 12, 11, (u, v) => {
+          const a = 2 * pi * u,
+            r = 0.091 - 0.04 * v
+          return [
+            k * (0.164 + 0.108 * v) + Math.sin(a) * r,
+            1.832 - v * 0.79 + 0.023 * Math.cos(5 * v),
+            0.05 * v + r * Math.cos(a),
+          ]
+        })
+      seam(world, coat, 'coat')
     }
     b(p, 0, 1.18, -0.383, 1.9, 2.32, 0.074, oak)
     for (const y of [0.09, 2.26, 2.35]) {
@@ -298,7 +315,7 @@ export function furnish(world) {
         -0.41 + 1.86 * Math.min(0.89, v) + 0.048 * foot + 0.02 * Math.sin(15 * u + z),
       ]
     }
-    const sheet=group(p)
+    const sheet = group(p)
     patch(sheet, textile, 46, 26, drape)
     for (let k of [0.085, 0.8, 0.814])
       patch(sheet, [0xab926c, 15], 46, 2, (u, v) => {
@@ -311,7 +328,7 @@ export function furnish(world) {
       q[1] += 0.026 + 0.039 * Math.sin(pi * v)
       return q
     })
-    seam(world,sheet,'blanket')
+    seam(world, sheet, 'blanket')
     action(p, 'bed', 0, 0.58, 1.29, { hide: 'bed', yaw: pi - a, range: 2.9 })
     for (let i of [-1, 1])
       action(p, 'bed', i * w * 0.51, 0.6, 0, { hide: 'bed', yaw: (i * pi) / 2 - a, range: 2.5 })
@@ -407,7 +424,7 @@ export function furnish(world) {
     for (const a of [-1, 1]) rod(p, [a * 1.16, 2.52, 0.62], [a * 1.16, 3.44, 0.62], 0.012, iron)
     const length = l === 1 ? 1.67 : 0.72
     for (let i = 0; i < 9; i++) ring(p, -1.1 + (length * i) / 8, 2.478, 0.62, 0.053, 0.006, iron)
-    const shower=group(p)
+    const shower = group(p)
     patch(shower, [0x948f82, 15], 54, 17, (u, v) => {
       const fold = Math.sin(17 * pi * u + v * 0.45)
       return [
@@ -416,7 +433,7 @@ export function furnish(world) {
         0.62 + fold * (0.051 + 0.047 * v) + 0.023 * Math.sin(v * 8),
       ]
     })
-    seam(world,shower,'shower')
+    seam(world, shower, 'shower')
     p = place(-5.28, -2.36, 0.62, 0.94, 0)
     b(p, 0, 0.83, -0.31, 0.59, 0.56, 0.27, cream, 0.06)
     c(p, 0, 0.238, 0, 0.21, 0.45, white, 0.18)
@@ -428,7 +445,7 @@ export function furnish(world) {
     c(p, 0.186, 1.116, -0.305, 0.035, 0.038, iron)
     p = place(-7.72, -2.51, 1.198, 0.727)
     washstand(p)
-    linens(geo, layout, l,world)
+    linens(geo, layout, l, world)
     o(p, 0, 1.88, -0.31, 0.54, 0.68, 0.046, gold)
     o(p, 0, 1.88, -0.26, 0.48, 0.61, 0.032, glass)
   }
@@ -498,20 +515,30 @@ export function furnish(world) {
   b(p, 0.03, 0.86, 0.21, 0.32, 0.009, 0.41, white).rotation.y = -0.09
   action(p, 'table', 0, 0.42, 0.52, { hide: 'table', yaw: pi, range: 2.6 })
   action(p, 'press', 0, 0.93, 0.22)
-  chair(p, 0, -1.03, 0)
-  layout.add(0, -7.61, -7.83, 0.56, 0.56, 'low')
+  movable(world, chair(p, 0, -1.03, 0), 'chair', 7, layout.add(0, -7.61, -7.83, 0.56, 0.56, 'low'))
   sofa(-6, -3.86, pi, 1.4)
   rug(7.26, 5.76, 4.54, 4.02)
   p = place(7.26, 5.76, 1.46, 2.58)
   table(p, 1.46, 2.58)
   for (const sign of [-1, 1])
     action(p, 'table', 0, 0.49, sign * 1.29, { hide: 'table', yaw: sign > 0 ? pi : 0, range: 2.6 })
-  vase(p, 0, 0.84, 0)
+  const dining = (world.dining = movable(world, p, 'table', 41))
+  const flowers = group(p, 0, 0.844, 0)
+  vase(flowers, 0, 0, 0)
+  china(world, dining, flowers, 'vase', 0.093)
   for (let i of [-1, 1])
     for (let j of [-1, 1]) {
-      chair(p, i * 1.04, j * 0.69, (-i * pi) / 2)
-      c(p, 0.47 * i, 0.854, j * 0.69, 0.21, 0.032, cream, 0.16, 16)
-      c(p, i * 0.42, 0.927, j * 0.41, 0.05, 0.154, glass)
+      const seat = chair(p, i * 1.04, j * 0.69, (-i * pi) / 2)
+      movable(
+        world,
+        seat,
+        'chair',
+        6.7,
+        layout.add(l, 7.26 + i * 1.04, 5.76 + j * 0.69, 0.53, 0.53, 'low'),
+      )
+      const tumbler = group(p, i * 0.42, 0.85, j * 0.35)
+      c(tumbler, 0, 0.077, 0, 0.05, 0.154, glass)
+      china(world, dining, tumbler, 'glass', 0.05)
     }
   base(5.05, 3.12, 'dining')
   storage(world, place(10.73, 5.3, 2.94, 0.76, -pi / 2, false), 2.94, 1.89, 0.76)
@@ -584,6 +611,16 @@ export function furnish(world) {
   book(p, -0.4, 0.85, -0.046)
   action(p, 'table', 0, 0.51, 0.415, { hide: 'table', yaw: pi, range: 2.55 })
   action(p, 'table', 0, 0.51, -0.415, { hide: 'table', yaw: 0, range: 2.55 })
+  const prep = movable(world, p, 'table', 22)
+  for (let x of [0.29, 0.53]) {
+    const bottle = group(p, x, 0.844, 0.118)
+    c(bottle, 0, 0.114, 0, 0.061, 0.228, glass, 0.057, 16)
+    c(bottle, 0, 0.241, 0, 0.023, 0.044, glass, 0.061, 16)
+    c(bottle, 0, 0.302, 0, 0.023, 0.081, glass)
+    c(bottle, 0, 0.14, 0, 0.062, 0.094, [0xb59869, 15], 0.062, 16)
+    c(bottle, 0, 0.348, 0, 0.025, 0.018, gold)
+    china(world, prep, bottle, 'glass', 0.062)
+  }
   l = 1
   rug(0, -6, 4, 3.75)
   rug(0, 6, 3.9, 4)
@@ -634,12 +671,24 @@ export function furnish(world) {
   c(p, 0.31, 0.643, 0, 0.081, 0.142, cream, 0.061, 16)
   c(p, 0.31, 0.715, 0, 0.069, 0.003, 0x251810)
   ring(p, 0.391, 0.654, 0, 0.041, 0.009, gold)
+  movable(world, p, 'table', 14)
   p = drawers(7.93, -3.68, pi)
   vase(p, 0.58, 1.069, -0.08)
   l = 2
   for (let i = 0; i < 4; i++) {
     shelf(-10.77, -7 + i * 4, pi / 2, false)
     shelf(10.82, -7 + i * 4, -pi / 2, false)
+  }
+  for (const [x, z] of [
+    [-7.8, 4.92],
+    [7.54, 2.34],
+    [5.6, -6.12],
+  ]) {
+    const stool = place(x, z, 0.48, 0.48)
+    legs(stool, 0.51, 0.54, 0.51)
+    c(stool, 0, 0.531, 0, 0.263, 0.069, oak, 0.264, 24)
+    c(stool, 0, 0.577, 0, 0.244, 0.037, cloth, 0.25, 24)
+    movable(world, stool, 'stool', 4.1)
   }
   sofa(-6, 4, 0.0)
   wardrobe(7, -5.76, 0)

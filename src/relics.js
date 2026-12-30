@@ -1,3 +1,4 @@
+import { china } from './dynamics.js'
 import { projector } from './projector.js'
 import {
   box as b,
@@ -71,7 +72,9 @@ export function relics(w) {
     for (let row of [-1, 1]) {
       const q = group(geo, 7.26 + side * 0.48, 0.875, 5.76 + row * 0.69)
       q.rotation.y = (-side * pi) / 2
-      ring(q, 0, 0, 0, 0.171, 0.006, gold).rotation.x = pi / 2
+      const plate = group(q)
+      c(plate, 0, -0.012, 0, 0.21, 0.031, cream, 0.16, 22)
+      ring(plate, 0, 0, 0, 0.171, 0.006, gold).rotation.x = pi / 2
       for (let j of [-1, 1]) {
         b(q, j * 0.245, -0.019, 0, 0.021, 0.014, 0.241, iron, 0.006)
         if (j === 1) b(q, 0.24, -0.016, -0.126, 0.034, 0.014, 0.135, iron, 0.005)
@@ -85,7 +88,20 @@ export function relics(w) {
       ring(cup, 0, 0.116, 0, 0.069, 0.004, brass).rotation.x = pi / 2
       ring(cup, 0.074, 0.061, 0, 0.035, 0.01, porcelain)
       for (let k = 0; k < 4; k++)
-        o(q, 0.111 * Math.cos(1.7 * k), 0.003, 0.094 * Math.sin(k * 2), 0.012, 0.006, 0.009, oak, 5)
+        o(
+          plate,
+          0.111 * Math.cos(1.7 * k),
+          0.003,
+          0.094 * Math.sin(k * 2),
+          0.012,
+          0.006,
+          0.009,
+          oak,
+          5,
+        )
+      china(w, w.dining, cup, 'cup', 0.072)
+      china(w, w.dining, plate, 'plate', 0.21)
+      w.dining.root.attach(q)
     }
   // An old bellows camera and a stack of portrait prints in Davoud's study.
   const bellows = group(geo, -7.97, 0.855, -6.84)

@@ -20,10 +20,11 @@ function hand(parent, sign) {
     rod(wrist, [-0.015 * sign, y + 0.005, -0.047], [-l * sign, y, -0.042], 0.009, skin, 0.008)
   }
   rod(wrist, [sign * 0.016, -0.025, 0.012], [sign * 0.017, 0.013, 0.026], 0.017, skin, 0.014)
-  rod(wrist, [sign * 0.017, 0.013, 0.026], [-sign * 0.009, 0.043, 0.026], 0.013, skin, 0.010)
-  orb(wrist, -sign * 0.009, 0.043, 0.026, 0.011, 0.014, 0.011, skin,18).rotation.z=sign*.57
-  orb(wrist, -sign * 0.009, 0.043, 0.036, 0.007, 0.009, 0.002, [0xd6ac91, -1, 0.2],16).rotation.z=sign*.57
-  orb(wrist,sign*.017,.013,.026,.013,.014,.013,skin,16)
+  rod(wrist, [sign * 0.017, 0.013, 0.026], [-sign * 0.009, 0.043, 0.026], 0.013, skin, 0.01)
+  orb(wrist, -sign * 0.009, 0.043, 0.026, 0.011, 0.014, 0.011, skin, 18).rotation.z = sign * 0.57
+  orb(wrist, -sign * 0.009, 0.043, 0.036, 0.007, 0.009, 0.002, [0xd6ac91, -1, 0.2], 16).rotation.z =
+    sign * 0.57
+  orb(wrist, sign * 0.017, 0.013, 0.026, 0.013, 0.014, 0.013, skin, 16)
 }
 export function equipment() {
   const scene = new T.Scene(),
@@ -68,48 +69,93 @@ export function equipment() {
   }
   const [ctx, texture] = display(phone, 0, 0, 0.0095, 0.089, 0.171)
   const [lcd, led] = display(cam, 0.027, -0.004, 0.059, 0.115, 0.074)
-  const badge = document.getElementById('phone'), feed = document.getElementById('feed')
-  const names = ['Nilo', 'Farid.H', 'raha', 'soroosh87', 'AVIN', 'Saba.mp4', 'tin4', 'Reza_V', 'Shayan', 'Parnia', 'Dorsa', 'amir.jpg', 'Kimia', 'N.M', 'shabgard']
-  let stream = 0, audience, goal, last, queue, next, changed, unread, oldTime=-1, clock, quiet, previous
+  const badge = document.getElementById('phone'),
+    feed = document.getElementById('feed')
+  const names = [
+    'Nilo',
+    'Farid.H',
+    'raha',
+    'soroosh87',
+    'AVIN',
+    'Saba.mp4',
+    'tin4',
+    'Reza_V',
+    'Shayan',
+    'Parnia',
+    'Dorsa',
+    'amir.jpg',
+    'Kimia',
+    'N.M',
+    'shabgard',
+  ]
+  let stream = 0,
+    audience,
+    goal,
+    last,
+    queue,
+    next,
+    changed,
+    unread,
+    oldTime = -1,
+    clock,
+    quiet,
+    previous
   function reset() {
-    stream=clock=quiet=0
-    goal=audience=3900+Math.floor(Math.random()*2900)
-    last=''
-    queue=[]
-    next=5
-    previous=-1
-    changed=true
-    unread=false
+    stream = clock = quiet = 0
+    goal = audience = 3900 + Math.floor(Math.random() * 2900)
+    last = ''
+    queue = []
+    next = 5
+    previous = -1
+    changed = true
+    unread = false
     badge.classList.remove('unread')
-    feed.textContent=''
+    feed.textContent = ''
   }
   function chat(key) {
-    if (queue.some(m=>m.key===key)) return
-    const users=names.filter(name=>!queue.some(m=>m.name===name))
-    queue=[...queue.slice(-2), {key,name:users[Math.floor(Math.random()*users.length)]}]
-    const spike = {liveHunt:1240,live6:1930,liveNoise:390,liveTrip:260,liveWhisper:610,live13:800,live7:-540,liveCrash:775}
-    goal=Math.max(2400,goal+(spike[key]??Math.random()*270-112))
-    unread=true
-    changed=true
-    quiet=0
-  }
-  function tick(dt,mode,stage) {
-    clock+=dt
-    quiet+=dt
-    if (clock>=next) {
-      next=clock+5+Math.random()*8
-      const pool = stage<2?[0,1,2,3,4,5]:stage<6?[3,5,6,7,8,9]:[8,9,10,11,12,13,14,15]
-      if(quiet>4)chat('aside'+pool[Math.floor(Math.random()*pool.length)])
+    if (queue.some((m) => m.key === key)) return
+    const users = names.filter((name) => !queue.some((m) => m.name === name))
+    queue = [...queue.slice(-2), { key, name: users[Math.floor(Math.random() * users.length)] }]
+    const spike = {
+      liveHunt: 1240,
+      live6: 1930,
+      liveNoise: 390,
+      liveTrip: 260,
+      liveWhisper: 610,
+      live13: 800,
+      live7: -540,
+      liveCrash: 775,
     }
-    if(mode==='live')unread=false
-    badge.classList.toggle('unread',unread)
-    if(Math.floor(clock*2)===previous)return
-    previous=Math.floor(clock*2)
-    goal=Math.max(2400,goal+Math.random()*29-15)
-    audience=Math.round(audience+(goal-audience)*.064+Math.random()*13-6)
-    const comment=queue[queue.length-1]
-    feed.textContent='◉ '+audience.toLocaleString(prefs.lang?'fa-IR':'en-US')+(comment&&quiet<4.5?'   '+comment.name+'  '+tr(comment.key):'')
-    changed=true
+    goal = Math.max(2400, goal + (spike[key] ?? Math.random() * 270 - 112))
+    unread = true
+    changed = true
+    quiet = 0
+  }
+  function tick(dt, mode, stage) {
+    clock += dt
+    quiet += dt
+    if (clock >= next) {
+      next = clock + 5 + Math.random() * 8
+      const pool =
+        stage < 2
+          ? [0, 1, 2, 3, 4, 5]
+          : stage < 6
+            ? [3, 5, 6, 7, 8, 9]
+            : [8, 9, 10, 11, 12, 13, 14, 15]
+      if (quiet > 4) chat('aside' + pool[Math.floor(Math.random() * pool.length)])
+    }
+    if (mode === 'live') unread = false
+    badge.classList.toggle('unread', unread)
+    if (Math.floor(clock * 2) === previous) return
+    previous = Math.floor(clock * 2)
+    goal = Math.max(2400, goal + Math.random() * 29 - 15)
+    audience = Math.round(audience + (goal - audience) * 0.064 + Math.random() * 13 - 6)
+    const comment = queue[queue.length - 1]
+    feed.textContent =
+      '◉ ' +
+      audience.toLocaleString(prefs.lang ? 'fa-IR' : 'en-US') +
+      (comment && quiet < 4.5 ? '   ' + comment.name + '  ' + tr(comment.key) : '')
+    changed = true
   }
   reset()
   function draw(renderer, aspect, t, dt, mode, speed, step, threat) {
@@ -129,13 +175,13 @@ export function equipment() {
     lens.aspect = aspect
     lens.updateProjectionMatrix()
     let sway = prefs.gentle ? 0 : 0.004 * Math.sin(t * (2 + speed))
-    const x = target === phone ? -0.186 : target === cam ? 0.195 : 0.209
+    const x = target === phone ? -0.17 : target === cam ? 0.195 : 0.209
     target.position.set(
       x * Math.min(1, aspect / 1.94),
-      (target === phone ? -0.023 : target === cam ? -0.17 : -0.196) -
+      (target === phone ? -0.003 : target === cam ? -0.17 : -0.196) -
         0.19 * (1 - stream) ** 2 +
         sway,
-      -0.425,
+      target === phone ? -0.389 : -0.425,
     )
     target.rotation.set(
       -0.16 + 0.5 * (1 - stream),
@@ -157,7 +203,7 @@ export function equipment() {
         ctx.fillText(prefs.lang ? 'گفت‌وگوی زنده' : 'LIVE CHAT', 22, 154)
         ctx.direction = prefs.lang ? 'rtl' : 'ltr'
         ctx.textAlign = 'start'
-        queue.forEach(({key,name}, i) => {
+        queue.forEach(({ key, name }, i) => {
           const x = prefs.lang ? 356 : 24
           ctx.fillStyle = '#d3ab82'
           ctx.font = 'bold 29px sans-serif'
@@ -167,7 +213,7 @@ export function equipment() {
           ctx.fillText(tr(key), x, 282 + i * 129, 335)
         })
         ctx.direction = 'ltr'
-        ctx.textAlign='left'
+        ctx.textAlign = 'left'
         ctx.fillStyle = '#bc3442'
         ctx.fillRect(146, 639, 92, 9)
         texture.needsUpdate = true
@@ -197,7 +243,8 @@ export function equipment() {
   }
   return {
     reset,
-    chat, tick,
+    chat,
+    tick,
     draw,
     get audience() {
       return audience

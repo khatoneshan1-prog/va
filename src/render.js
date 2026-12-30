@@ -1,4 +1,4 @@
-import {reflection} from './direction.js'
+import { reflection } from './direction.js'
 import { visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
 import { resolution, frameBudget } from './quality.js'
@@ -37,8 +37,8 @@ export async function renderWorld(progress) {
   await pause()
   let world = villa(scene)
   world.kit = equipment()
-  world.self=actor(scene,false,true)
-  world.self.root.visible=false
+  world.self = actor(scene, false, true)
+  world.self.root.visible = false
   u.roomAO.value = bakeOcclusion(world.layout)
   progress(0.63)
   await pause()
@@ -108,6 +108,21 @@ export async function renderWorld(progress) {
     stamp = performance.now(),
     prev = 0
   const budget = frameBudget()
+  const mirrorFrustum = new T.Frustum(),
+    projection = new T.Matrix4()
+  const previousEye = new T.Vector3(0, 99, 0),
+    previousTurn = new T.Quaternion()
+  let shadowStamp = -10,
+    lastSize = 0
+  const staticMeshes = [...world.shell.children, ...world.geo.children]
+  for (const m of staticMeshes) {
+    m.updateMatrix()
+    m.matrixAutoUpdate = false
+  }
+  const contents = [...world.bodies.map((b) => b.root), ...world.fabrics.map((b) => b.root)]
+  const parts = contents
+  const carParts = vehicle.root.children
+
   world.draw = (t, dt, lamp, record, power, drive) => {
     const now = performance.now(),
       delay = prev ? (now - prev) / 1000 : 0
@@ -125,7 +140,10 @@ export async function renderWorld(progress) {
         value.needsUpdate = true
       }
     }
-    const shadow = Math.min(limit, [256, 1024, 2048, 4096][prefs.quality])
+    // Step down the depth buffer only after sustained missed frames.
+    // Keep the user's maximum for fixed rendering and stable frame rates.
+    const shadowTier = Math.max(1, prefs.quality - (scale < 0.8 ? 1 : 0) - (scale < 0.67 ? 1 : 0))
+    const shadow = Math.min(limit, prefs.quality ? 2 ** (9 + shadowTier) : 256)
     if (rt.width !== shadow) {
       rt.setSize(shadow, shadow)
       u.texel.value = 1 / shadow
@@ -150,6 +168,14 @@ export async function renderWorld(progress) {
     rain.visible = outdoors && !drive && prefs.quality > 0
     rain.position.y = -((t * 8) % 5)
     world.shell.visible = eye.z < 64
+    const carVisible = drive || outdoors || (Math.abs(eye.x) < 3.8 && eye.y > 0 && eye.y < 2.8)
+    for (const part of carParts) part.visible = carVisible
+    for (const root of parts) {
+      // Avoid submitting distant movable detail across sealed storeys.
+      // Furniture can move independently of its bind-space bounds.
+
+      root.visible = eye.z < 14 && Math.abs(eye.y - root.position.y) < 4.5
+    }
     for (let root of [friend.root, foe.root, echo.root]) {
       if (!root.visible && root !== echo.root) continue
       // Only show a character in its room or along a visible passage.
@@ -200,9 +226,26 @@ export async function renderWorld(progress) {
     u.eyeInBeam.value.set(eye.x, eye.y, eye.z, 1).applyMatrix4(u.lightMatrix.value)
     motes.material.opacity = 0.085 + 0.21 * lamp + 0.074 * power
     u.shade.value = lamp > 0.12 && prefs.quality > 0 ? 1 : 0
-    const reflecting=!drive && eye.z>-2.73 && eye.z<2.16 && eye.x< -3.43
-    if(reflecting&&world.player)reflection(world,t,dt)
-    if (u.shade.value) {
+    let reflecting = !drive && eye.z > -2.73 && eye.z < 2.16 && eye.x < -3.43
+    if (reflecting) {
+      camera.updateMatrixWorld()
+      mirrorFrustum.setFromProjectionMatrix(
+        projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      )
+      reflecting = world.mirrors.some((m) => mirrorFrustum.intersectsObject(m))
+    }
+    if (reflecting && world.player) reflection(world, t, dt)
+    const refresh =
+      lastSize !== shadow ||
+      eye.distanceToSquared(previousEye) > 0.000025 ||
+      previousTurn.angleTo(camera.quaternion) > 0.002 ||
+      t - shadowStamp > (world.threat || world.striking ? 0.015 : 0.065) ||
+      t < shadowStamp
+    if (u.shade.value && refresh) {
+      previousEye.copy(eye)
+      previousTurn.copy(camera.quaternion)
+      shadowStamp = t
+      lastSize = shadow
       sky.visible = rain.visible = false
       for (let mirror of world.mirrors) mirror.visible = false
       motes.visible = false
@@ -218,8 +261,11 @@ export async function renderWorld(progress) {
       rain.visible = outdoors && !drive && prefs.quality > 0
       motes.visible = !drive
     }
-    for(const mirror of world.mirrors)
-      mirror.visible=reflecting&&mirror.position.distanceToSquared(eye)<29.16&&Math.abs(mirror.position.y-eye.y)<2.06
+    for (const mirror of world.mirrors)
+      mirror.visible =
+        reflecting &&
+        mirror.position.distanceToSquared(eye) < 29.16 &&
+        Math.abs(mirror.position.y - eye.y) < 2.06
     cull(
       camera,
       world.mirrors.some((m) => m.visible),
@@ -227,7 +273,7 @@ export async function renderWorld(progress) {
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles
-    u.kitLight.value=1
+    u.kitLight.value = 1
     world.kit.draw(
       renderer,
       aspect,
@@ -238,7 +284,7 @@ export async function renderWorld(progress) {
       world.stage ?? 0,
       world.threat,
     )
-    u.kitLight.value=0
+    u.kitLight.value = 0
   }
   progress(0.93)
   await pause()

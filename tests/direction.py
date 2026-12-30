@@ -26,6 +26,7 @@ with sync_playwright() as pw:
  for t,name in [(5.91,'self'),(9.83,'arman'),(13.23,'intruder')]:
   ev('t=>qa.stepScene(Math.floor((t-qa.clock)*30))',t)
   snap(name)
+  ev("if(window.walkFrames){const m=qa.world.friend.root;walkFrames.push([...m.position.toArray(),qa.world.vehicle.doors[0].hinge.rotation.y])}")
  ev('qa.stepScene(90)')
  assert ev('qa.playing')
  ev('qa.stageSet(4);qa.pose(-7.72,0,-1.45,0,.094);qa.world.friend.root.visible=false')
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
    walkFrames.push([m.position.x,m.position.y,m.position.z,qa.world.vehicle.doors[0].hinge.rotation.y])
   }}""",t)
   snap(name)
+  ev("if(window.walkFrames){const m=qa.world.friend.root;walkFrames.push([...m.position.toArray(),qa.world.vehicle.doors[0].hinge.rotation.y])}")
   print(name,ev('walkFrames.at(-1)'),flush=True)
  ev("""()=>{for(let i=1;i<walkFrames.length;i++){
   const d=walkFrames[i].slice(0,3).map((v,j)=>v-walkFrames[i-1][j])

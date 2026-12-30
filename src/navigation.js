@@ -23,17 +23,43 @@ export class Layout {
   add(l, x, z, w, d, kind = 'wall') {
     let b = { minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, kind, l }
     this.walls.push(b)
+    this.index(b)
+    return b
+  }
+  relocate(b, minX, maxX, minZ, maxZ) {
+    const dirty =
+      Math.floor(b.minX - 0.6) !== Math.floor(minX - 0.6) ||
+      Math.floor(b.minZ - 0.6) !== Math.floor(minZ - 0.6) ||
+      Math.floor(b.maxX + 0.6) !== Math.floor(maxX + 0.6) ||
+      Math.floor(b.maxZ + 0.6) !== Math.floor(maxZ + 0.6)
+    if (dirty) this.index(b, true)
+    Object.assign(b, { minX, maxX, minZ, maxZ })
+    if (dirty) this.index(b)
+  }
+  index(b, remove = false) {
+    const l = b.l
     for (let i = Math.floor(b.minX - 0.6); i <= Math.floor(b.maxX + 0.6); i++)
       for (let j = Math.floor(b.minZ - 0.6); j <= Math.floor(b.maxZ + 0.6); j++) {
         let key = l * 10000 + (i + 40) * 100 + j
         if (!this.buckets.has(key)) this.buckets.set(key, [])
-        this.buckets.get(key).push(b)
+        const list = this.buckets.get(key)
+        if (remove) list.splice(list.indexOf(b), 1)
+        else list.push(b)
       }
     return b
   }
   hit(x, z, y, r = 0.235, ai = false, vision = false) {
     if (Math.abs(x) > 14.7 || z > 28 || z < -11) return true
-    for (let d of this.doors) {
+    if (this.indexed !== this.doors.length) {
+      this.byLevel = new Map()
+      for (const door of this.doors) {
+        const l = door.block.l
+        if (!this.byLevel.has(l)) this.byLevel.set(l, [])
+        this.byLevel.get(l).push(door)
+      }
+      this.indexed = this.doors.length
+    }
+    for (let d of this.byLevel.get(Math.round(y / H)) || []) {
       if (
         Math.round(y / H) !== d.block.l ||
         Math.abs(x - d.x) > d.w + 0.6 ||

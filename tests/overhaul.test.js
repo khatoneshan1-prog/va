@@ -514,6 +514,7 @@ test('Fragile objects have physical supports, reachable edges and floor contact'
       new Raycaster(new Vector3(x, t.y + 0.31, z), new Vector3(0, -1, 0), 0, 1.7).intersectObjects([
         w.geo,
         w.shell,
+        ...w.bodies.map(b=>b.root),
       ])[0].point.y
     assert.ok(Math.abs(top(t.x, t.z) - t.y) < 0.001, [t.x, t.z, t.y])
     const x = t.x + 0.39 * Math.sin(t.a),

@@ -1,4 +1,4 @@
-import {seam} from './cloth.js'
+import { seam } from './cloth.js'
 import { group, box, orb, rod, ring, tube, patch, pi, iron, black, gold, cream } from './mesh.js'
 const enamel = [0xede2c9, 0, 0.045, 0.12],
   bronze = [0xa57443, -1, 0.06, 0.71]
@@ -90,7 +90,7 @@ export function washstand(p) {
   const rim = ring(p, 0, 1.88, -0.233, 0.501, 0.017, bronze)
   rim.scale.y = 1.267
 }
-export function linens(geo, layout, level,world) {
+export function linens(geo, layout, level, world) {
   const x = -7.237,
     z = 1.812
   const rack = group(geo, x, level * 3.6, z)
@@ -122,7 +122,7 @@ export function linens(geo, layout, level,world) {
         0.106 - 0.037 * Math.cos(t * pi) + fold * (0.008 + 0.039 * d),
       ]
     }
-    const cloth=group(rack)
+    const cloth = group(rack)
     patch(cloth, side === 1 ? [0x967d64, 15] : [0x727c7a, 14], 34, 32, shape)
     for (const row of [0.887, 0.93])
       patch(cloth, [0xbdb391, 15], 34, 2, (u, v) => {
@@ -130,7 +130,7 @@ export function linens(geo, layout, level,world) {
         q[2] += 0.004
         return q
       })
-    seam(world,cloth,'towel')
+    seam(world, cloth, 'towel')
   }
   // An old ribbed iron radiator, with return pipes through the floor.
   const heat = group(geo, -5.079, level * 3.6, 1.631)

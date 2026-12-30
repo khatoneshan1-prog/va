@@ -6,7 +6,7 @@ unlock|Unlock|باز کردن قفل
 enterCode|Enter code|وارد کردن رمز
 movingDoor|Door in motion|در دارد حرکت می‌کند
 title|Abandoned Villa|ویلای متروکه
-tag|Some promises should never be made.|بعضی قول‌ها را نباید داد.
+tag|Some promises should never be made.|بعضی قول‌ها رو نباید داد.
 new|New Game|بازی جدید
 continue|Continue|ادامه بازی
 settings|Settings|تنظیمات
@@ -27,7 +27,11 @@ quality|Graphics|کیفیت تصویر
 low|Low|پایین
 medium|Medium|متوسط
 high|High|بالا
-sensitivity|Look sensitivity|حساسیت چرخش دوربین
+padSize|Touch control size|اندازهٔ دکمه‌های لمسی
+opacity|Control opacity|وضوح دکمه‌ها
+sensitivity|Look padSize|Touch control size|اندازهٔ دکمه‌های لمسی
+opacity|Control opacity|وضوح دکمه‌ها
+sensitivity|حساسیت چرخش دوربین
 volume|Master volume|صدای کلی
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
@@ -48,7 +52,7 @@ inventory|Inventory|وسایل
 empty|Nothing collected yet.|هنوز چیزی برنداشته‌ای.
 retry|Retry checkpoint|تلاش دوباره از آخرین ذخیره
 dead|It kept you|گرفتارت کرد
-advice|Break its line of sight before hiding. Crouch and turn off your light to slip away.|قبل از پنهان شدن از دیدش خارج شو. بنشین و چراغ را خاموش کن تا متوجهت نشود.
+advice|Break its line of sight before hiding. Crouch and turn off your light to slip away.|اول از جلو چشمش دور شو. بعد چراغو خاموش کن، بشین و یه جا قایم شو.
 saved|Checkpoint saved|بازی ذخیره شد
 offline|Ready offline|آمادهٔ بازی آفلاین
 nosave|Local storage unavailable. Keep this tab open.|ذخیره‌سازی در دسترس نیست. این صفحه را باز نگه دار.
@@ -67,7 +71,7 @@ adaptive|Dynamic resolution|تنظیم خودکار وضوح
 stats|Show resolution and FPS|نمایش وضوح و نرخ فریم
 rotate|Turn your device sideways|گوشی را افقی بگیر
 end|Ending 1 of 3 · The passenger|پایان ۱ از ۳ · مسافر
-after|Arman drove until the rain stopped. At the first red light he counted three faces in the mirror. The knocking came from under your seat.|آرمان آن‌قدر راند تا باران بند آمد. پشت اولین چراغ قرمز، توی آینه سه صورت دید. این بار صدای ضربه از زیر صندلی تو می‌آمد.
+after|Arman drove until the rain stopped. At the first red light he counted three faces in the mirror. The knocking came from under your seat.|آرمان تا وقتی بارون بند اومد، یه‌سره رانندگی کرد. پشت اولین چراغ قرمز، توی آینه سه تا صورت دید. این بار از زیر صندلی تو می‌کوبیدن.
 ch1|I    Arrival|۱    ورود
 ch2|II    Something is wrong|۲    یک جای کار می‌لنگد
 ch3|III    Alone|۳    تنها
@@ -79,14 +83,14 @@ obj2|Find a fuse.|فیوز را پیدا کن.
 obj3|Restore the power.|برق را وصل کن.
 obj4|Set up the second camera.|دوربین دوم را کار بگذار.
 obj5|Record the family portrait.|از عکس خانوادگی فیلم بگیر.
-obj6|Catch up with Arman.|خودت را به آرمان برسان.
+obj6|Catch up with Arman.|خودتو برسون به آرمان.
 obj7|Find Mina’s key.|کلید مینا را پیدا کن.
 obj8|Unlock the attic.|قفل زیرشیروانی را باز کن.
 obj9|Film the glass negative.|از نگاتیو شیشه‌ای فیلم بگیر.
 obj10|Open the projection room.|درِ اتاق نمایش را باز کن.
 obj11|Recover Davoud’s last reel.|آخرین حلقهٔ فیلم داوود را بردار.
 obj12|Return to your recording.|به محل ضبط برگرد.
-obj13|Reach the car.|خودت را به ماشین برسان.
+obj13|Reach the car.|خودتو برسون به ماشین.
 salon|Lounge|پذیرایی
 dining|Dining room|ناهارخوری
 open|Open|باز کردن
@@ -96,8 +100,8 @@ entry|Front door|در ورودی
 door|Door|در
 attic|Attic|زیرشیروانی
 vault|Projection room|اتاق نمایش
-locked|The keyhole is shaped like a camera.|سوراخ قفل شبیه دوربین است.
-sealed|There is no handle on this side anymore.|دستگیرهٔ این طرف در ناپدید شده.
+locked|The keyhole is shaped like a camera.|جای کلیدش شبیه دوربینه.
+sealed|There is no handle on this side anymore.|این طرف که دستگیره داشت…
 shutCabinet|Close cabinet|بستن کابینت
 cabinet|Open cabinet|باز کردن کابینت
 rule|A loose page|برگ جداشده
@@ -163,21 +167,21 @@ intro2|Me — You still owe me for our first stream. Your mum was our only viewe
 intro3|Arman — She called twice on the way. I told her I’d get you home safe.|آرمان — تو راه دو بار زنگ زده. بهش گفتم خودم سالم می‌رسونمت خونه.
 intro4|Me — You heard it here. I won’t leave the villa for a whole day. I promise.|من — بچه‌ها، همه شنیدین دیگه. تا فردا همین موقع پامو از ویلا بیرون نمی‌ذارم. قول می‌دم.
 intro5|Arman — {name}, keep an eye on the round window.|آرمان — {name}، حواست به اون پنجره گِرده باشه.
-chat0|Arman — Leave the gate open, will you?|آرمان — در رو باز بذار، باشه؟
+chat0|Arman — Leave the gate open, will you?|آرمان — درو نبندیا، باشه؟
 gateReply|Me — You can still wait in the car.|من — هنوزم می‌تونی تو ماشین بمونی.
-gateEnd|Arman — If that door shuts, I want to be on your side of it.|آرمان — اگه اون در بسته شد، می‌خوام این طرفش کنار تو باشم.
+gateEnd|Arman — If that door shuts, I want to be on your side of it.|آرمان — اگه بازم در قفل شد چی؟ می‌خوام این‌ورش پیش تو باشم.
 paperAsk|Me — He told the firemen she wasn’t even here.|من — به مأمورا گفته زنش اصلاً اینجا نبوده.
 paperAnswer|Arman — Then who was knocking when they got here?|آرمان — پس وقتی رسیدن کی داشته به در می‌کوبیده؟
-paperPromise|Arman — If we lose each other, meet me at the car.|آرمان — اگه همدیگه رو گم کردیم، پای ماشین می‌بینمت.
-secondCamera|Arman — Where do you want the wide shot?|آرمان — نمای باز رو کجا بگیریم؟
+paperPromise|Arman — If we lose each other, meet me at the car.|آرمان — اگه همدیگه رو گم کردیم، بیا دم ماشین.
+secondCamera|Arman — Where do you want the wide shot?|آرمان — دوربین دومو کجا بذارم؟
 frameAnswer|Me — Somewhere we can see who comes down those stairs.|من — یه جایی که ببینیم کی از اون پله‌ها میاد پایین.
-chat1|Arman — The lights are dead. Think they kept a spare fuse?|آرمان — برق قطعه. به نظرت اینجا فیوز یدکی پیدا می‌شه؟
+chat1|Arman — The lights are dead. Think they kept a spare fuse?|آرمان — هیچی روشن نمی‌شه. فکر می‌کنی فیوز یدکی داشته باشن؟
 fuseFound|Me — Got one. Where’s the box?|من — پیدا کردم. جعبه‌فیوز کجاست؟
-fuseReply|Arman — I saw thick cables going downstairs. Let’s follow them.|آرمان — چند تا کابل کلفت دیدم که می‌رفتن پایین. بیا دنبالشون بریم.
+fuseReply|Arman — I saw thick cables going downstairs. Let’s follow them.|آرمان — اون سیمای کلفتو دیدی؟ می‌رفتن پایین. بیا ببینیم کجا می‌رن.
 chat2|Arman — Hold still. Listen to the floor above us.|آرمان — وایسا. گوش کن ببین از بالا چی میاد.
-stepsReply|Me — We stopped walking. It didn’t.|من — ما که وایسادیم. اون هنوز داره راه می‌ره.
+stepsReply|Me — We stopped walking. It didn’t.|من — آرمان، ما دوتا که وایسادیم… پس این صدای پای کیه؟
 stepsEnd|Arman — Let’s get the second camera up.|آرمان — بیا دوربین دوم رو راه بندازیم.
-chat3|Arman — Face detection just picked up three people.|آرمان — دوربین سه تا صورت تشخیص داده.
+chat3|Arman — Face detection just picked up three people.|آرمان — صبر کن… چرا دور سه تا صورت کادر کشیده؟
 portraitReply|Me — Where?|من — کجا؟
 portraitEnd|Arman — The family picture. Hold the camera still.|آرمان — توی عکس خانوادگی. دوربین رو ثابت نگه دار.
 hello|Me — Hey, everyone! We finally made it. That’s the villa right behind me.|من — بچه‌ها چطورین؟ بالاخره رسیدیم! اینم همون ویلایی که قولشو داده بودیم.
@@ -189,7 +193,7 @@ go0|Arman — Give me your hand. Look at me! I’m not going back in there.|آر
 go1|Me — The backup is still running. Give me a minute to get it.|من — دوربین دوم هنوز روشنه. یه دقیقه وایسا برش دارم.
 go2|Arman — Leave it, {name}. I’ll get the car started. Come straight out.|آرمان — ولش کن، {name}، تو رو خدا! من ماشینو روشن می‌کنم، تو هم زود بیا.
 alone|Me — Arman? The handle’s gone.|من — آرمان؟ دستگیره نیست.
-aloneReply|Me — There’s a name scratched into the lock. Mina.|من — یه اسم روی قفل کنده‌ن. مینا.
+aloneReply|Me — There’s a name scratched into the lock. Mina.|من — یه اسمی رو قفل کَندن… مینا.
 letterReply|Me — This was meant for her aunt. It never left the house.|من — نامه رو واسه خاله‌ش نوشته. پس چرا هنوز اینجاست؟
 atticWhisper|The Witness — How long did you promise?|شاهد — قول دادی چقدر بمونی؟
 counts|Me — Three groups, just like the wheels on that lock.|من — سه دسته‌ست. قفل هم سه تا چرخ داشت.
@@ -211,9 +215,9 @@ route1|Cut the feed|پخش را قطع کن
 route2|Broadcast the evidence|مدارک را پخش کن
 route3|Restore Rana’s frame|قاب رعنا را به فیلم برگردان
 end2|Ending 2 of 3 · On the record|پایان ۲ از ۳ · شهادت
-after2|By morning the photographs were everywhere. Police found the bricked-up exit behind the screen. Arman comes home alone. On the recovered footage, you are still holding the door open.|صبح، عکس‌ها همه‌جا پخش شده بود. پلیس پشت پردهٔ نمایش دری پیدا کرد که با آجر بسته بودند. آرمان تنها به خانه برگشت. توی فیلمی که پیدا کردند، تو هنوز در را باز نگه داشته‌ای.
+after2|By morning the photographs were everywhere. Police found the bricked-up exit behind the screen. Arman comes home alone. On the recovered footage, you are still holding the door open.|تا صبح عکس‌ها همه‌جا پخش شد. پلیس پشت پردهٔ نمایش یه در پیدا کرد که جلوش دیوار کشیده بودن. آرمان تنها برگشت خونه. توی فیلمی که پیدا کردن، هنوز درو باز نگه داشتی.
 end3|Ending 3 of 3 · In her own name|پایان ۳ از ۳ · به نام خودش
-after3|You and Arman gave Mina’s letter and the locket to her granddaughter. She already had the family photograph. For the first time, all three faces were there.|تو و آرمان نامه و گردنبند را به نوهٔ مینا رساندید. عکس خانوادگی را خودش داشت. می‌گفت اولین بار است که هر سه چهره توی عکس پیداست.
+after3|You and Arman gave Mina’s letter and the locket to her granddaughter. She already had the family photograph. For the first time, all three faces were there.|تو و آرمان نامه و گردنبندو رسوندین به نوهٔ مینا. عکس خانوادگی رو خودش داشت. می‌گفت اولین باره که صورت هر سه‌تاشون توی عکس پیداست.
 proof0|Me — Arman, save the stream. I’ve found the picture.|من — آرمان، لایو رو ذخیره کن. عکس رو پیدا کردم.
 proof1|Arman — {name}, I can see you on the screen. Why is your seat empty?|آرمان — {name}، توی تصویر می‌بینمت. پس چرا صندلیت خالیه؟
 proof2|Me — Someone has to hold the door.|من — یکی باید در رو باز نگه داره.
@@ -236,7 +240,7 @@ aside10|Please tell me Arman’s watching too|تو رو خدا بگین آرما
 aside11|Was that a woman crying?|یه خانوم داشت گریه می‌کرد؟
 aside12|I can hear her in my left ear|صداش تو گوش چپمه
 aside13|My screen froze. Are you okay?|تصویر من پرید. خوبی؟
-aside14|You can break a promise. Just run.|قول و بی‌خیال، فقط بدو
+aside14|You can break a promise. Just run.|قولو بی‌خیال، فقط بدو
 aside15|I swear she knows where you are|به خدا می‌دونه کجایی
 liveCrash|Rewind! Right behind you!|بزن عقب! درست پشت سرت!
 live0|We hear the rain.|صدای بارون میاد.

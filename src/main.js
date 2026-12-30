@@ -1,4 +1,4 @@
-import {farewell,hold,strike} from './direction.js'
+import { farewell, hold, strike } from './direction.js'
 import { flip, resetPower, survival } from './power.js'
 import { outcomes } from './runs.js'
 import { icon } from './ui.js'
@@ -7,7 +7,7 @@ let usingPhone = false,
   sceneMotion = 0,
   lastCue = '',
   lineOrigin
-import {curtains,sway} from './cloth.js'
+import { curtains, sway } from './cloth.js'
 import { generate, solution, settingsForRun, safeName, itemAt } from './runs.js'
 import { contents } from './drawers.js'
 import { tapePolicy } from './recording.js'
@@ -115,7 +115,7 @@ function change(next) {
   allowed = 0
   if (world) {
     world.holding = null
-    lights.burst.value=0
+    lights.burst.value = 0
     lights.latent.value = 0
     if (next === 'intro' || next === 'ending') sceneMotion = 0
   }
@@ -262,14 +262,14 @@ function progress(n) {
   hallKnock = false
   capture = 0
   if (n === 5) {
-    const piece=world.loose.pieces.find(q=>q.shards&&q.block.l===1&&!q.asleep)
-    if(piece)piece.falling=true
-    sound('sob',piece?.mesh.position??{x:0,y:3.6,z:5})
+    const piece = world.loose.pieces.find((q) => q.shards && q.block.l === 1 && !q.asleep)
+    if (piece) piece.falling = true
+    sound('sob', piece?.mesh.position ?? { x: 0, y: 3.6, z: 5 })
     exchange('chat3', 'portraitReply', 'portraitEnd')
   }
   if (n === 6) {
     world.foe.root.visible = false
-    exchange('denial','panic')
+    exchange('denial', 'panic')
     sound('hiss', world.friend.root.position)
   }
   if (n === 7) {
@@ -308,10 +308,10 @@ function reset(saved) {
   tapePolicy(nightmare())
   world.vehicle.openDoors(0)
   world.endShot = -1
-  world.self.root.visible=false
-  world.friend.camera.position.set(0,.211,.187)
-  world.friend.camera.rotation.set(0,0,0)
-  world.echo.root.visible=false
+  world.self.root.visible = false
+  world.friend.camera.position.set(0, 0.211, 0.187)
+  world.friend.camera.rotation.set(0, 0, 0)
+  world.echo.root.visible = false
   world.boarded = false
   world.noiseUntil = 0
   world.tripped = world.threat = false
@@ -345,6 +345,7 @@ function reset(saved) {
   state.cut ??= []
   resetPower(world, state)
   world.loose.reset(state)
+  world.dynamics.reset()
   world.kit.reset()
   usingPhone = false
   lastCue = ''
@@ -455,7 +456,7 @@ async function start(continuing = false) {
       world.friend.root.visible = true
       world.kit.reset()
       world.vehicle.openDoors(0)
-      world.road = { z: 120, speed: 5.2, offset:0 }
+      world.road = { z: 120, speed: 5.2, offset: 0 }
       world.kit.chat('live0')
       world.stage = 0
       change('intro')
@@ -496,10 +497,16 @@ function parting() {
   film = false
   duck = false
   let f = world.friend
-  position(f,0,0,18.84,pi-.24)
-  setDoor(world.layout.doors.find(a=>a.id==='gate'),true,{x:0,z:22},'hand',sound)
-  world.vehicle.root.position.set(-1.88,0,25.61)
-  world.vehicle.root.rotation.y=0
+  position(f, 0, 0, 18.84, pi - 0.24)
+  setDoor(
+    world.layout.doors.find((a) => a.id === 'gate'),
+    true,
+    { x: 0, z: 22 },
+    'hand',
+    sound,
+  )
+  world.vehicle.root.position.set(-1.88, 0, 25.61)
+  world.vehicle.root.rotation.y = 0
   sceneMotion = 0
   f.behavior = 'afraid'
   world.echo.root.visible = false
@@ -624,7 +631,7 @@ function use() {
   }
   // Working the latch slowly while crouched carries less than a slam.
   ai.hear(p, duck && (a.leaf || a.slide) ? 3.4 : 7)
-  if ((id === 'entry'||id==='gate') && n === 6) {
+  if ((id === 'entry' || id === 'gate') && n === 6) {
     parting()
     return
   }
@@ -1039,6 +1046,14 @@ function play(dt) {
   let speed = moving ? (sprint ? 5.39 : duck ? 1.38 : 2.79) : 0
   let cy = Math.cos(p.yaw),
     sy = Math.sin(p.yaw)
+  world.dynamics.tick(
+    dt,
+    p,
+    ((sy * f + cy * s) * speed) / len,
+    ((-cy * f + sy * s) * speed) / len,
+    ai,
+    impactNoise,
+  )
   if (speed) {
     let before = { ...p }
     layout.move(p, ((sy * f + cy * s) * dt * speed) / len, ((-cy * f + sy * s) * dt * speed) / len)
@@ -1098,17 +1113,18 @@ function play(dt) {
     return
   }
   torch = survival(world, state, p, dt, torch, hidden, ai, notify)
-  world.loose.tick(state, dt, p, moving ? (sprint ? 5.39 : speed) : 0, ai, () => {
+  world.loose.tick(state, dt, p, moving ? (sprint ? 5.39 : speed) : 0, ai, impactNoise)
+  function impactNoise() {
     world.kit.chat('liveNoise')
     $('noise').textContent = tr('heard')
     $('noise').hidden = false
     world.noiseUntil = time + 2.35
-  })
-  if (!(time < world.noiseUntil)) $('noise').hidden = true
+  }
+  if (world.striking || !(time < world.noiseUntil)) $('noise').hidden = true
   $('charge').hidden = !nightmare()
   if (nightmare()) $('charge').textContent = Math.ceil(100 * state.charge) + '%  +' + state.cells
-  curtains(world.drapes,p,time,dt)
-  sway(world,p,time,dt,haunt.active||world.striking)
+  curtains(world.drapes, p, time, dt)
+  sway(world, p, time, dt, haunt.active || world.striking)
   updateObjects(dt)
   if (line && lineOrigin && (dist(p, lineOrigin) > 9 || floorOf(p) !== floorOf(lineOrigin)))
     clearExchange()
@@ -1130,32 +1146,34 @@ function play(dt) {
       sound('inhale', { x: p.x + 0.3, y: p.y + 1.51, z: p.z - 0.15 })
       friend.startle = 1.44
     }
-    if(focused && capture>=1.018 && capture<1.443){
-      if(!world.striking){
-        sound('strike',p)
+    if (focused && capture >= 0.82 && capture < 1.018 && !prefs.gentle) torchLevel *= 0.48
+    if (focused && capture >= 1.018 && capture < 1.443) {
+      if (!world.striking) {
+        clearExchange()
+        sound('strike', p)
         world.kit.chat('liveCrash')
-        world.striking=true
+        world.striking = true
       }
-      strike(world,Math.min(1,(capture-1.018)*4.8),time,dt,prefs.gentle)
-    }else world.striking=false
+      strike(world, Math.min(1, (capture - 1.018) * 4.8), time, dt, prefs.gentle)
+    } else world.striking = false
     if (!hallKnock && p.z < 4) {
       hallKnock = true
-      const door=world.layout.doors.find(a=>a.id==='entry')
-      if(door.open)setDoor(door,false,null,'slam',sound)
-      else sound('knock',door)
+      const door = world.layout.doors.find((a) => a.id === 'entry')
+      if (door.open) setDoor(door, false, null, 'slam', sound)
+      else sound('knock', door)
     }
   } else if (n >= 7) ai.tick(dt, time, p, duck, torch, !!hidden, n, die)
   if (!playing()) return
   let dread = haunt.tick(dt, time, p, n, film, hidden, speed, ai.state, prefs.gentle, torch)
-  lights.burst.value=n===5&&world.striking?(prefs.gentle?.35:1.5):0
-  if(n===5&&world.striking&&!prefs.gentle){
-    dread.lamps*=.14
-    dread.beam=.39+.45*Math.pow(Math.cos(36*time),2)
+  lights.burst.value = n === 5 && world.striking ? (prefs.gentle ? 0.35 : 1.5) : 0
+  if (n === 5 && world.striking && !prefs.gentle) {
+    dread.lamps *= 0.14
+    dread.beam = 0.39 + 0.45 * Math.pow(Math.cos(36 * time), 2)
   }
   if (dread.printed) say('pressReply')
   if (world.tray.complete && !state.notes.includes('proofNote')) {
-   state.notes.push('proofNote')
-   checkpoint()
+    state.notes.push('proofNote')
+    checkpoint()
   }
   if (dread.answer) say('tvAnswer')
   const busy = ai.state === 'chasing' || ai.state === 'attacking' || !!hidden || !!haunt.active
@@ -1211,15 +1229,7 @@ function play(dt) {
   world.speed = speed
   world.player = p
   world.duck = duck
-  world.holding = shelter
-    ? null
-    : film
-      ? 'record'
-      : usingPhone
-        ? 'live'
-        : torch
-          ? 'light'
-          : null
+  world.holding = shelter ? null : film ? 'record' : usingPhone ? 'live' : torch ? 'light' : null
   $('phone').classList.toggle('on', world.holding === 'live')
   world.draw(time, dt, torchLevel * dread.beam, film, power, false)
   if (film) sample(dt, interference && !prefs.gentle)
@@ -1254,7 +1264,7 @@ function drive(dt, ending) {
     if (ending) endGame()
     else {
       road.exit = 0
-      road.beat=-1
+      road.beat = -1
       sound('latch')
       change('alight')
       show('skip', true)
@@ -1319,18 +1329,18 @@ function drive(dt, ending) {
   world.litWindow.visible = !ending && (manual() ? road.z > 31.8 : t < 22.5)
   let yaw = ending ? pi : 0
   p.z = z
-  p.x = -1.85 + Math.sin((z-25.61)*pi/17) * 0.084
+  p.x = -1.85 + Math.sin(((z - 25.61) * pi) / 17) * 0.084
   p.yaw = yaw
   let car = vehicle.root
   car.position.set(p.x, 0, z)
   car.rotation.y = yaw
-  const sweep = vehicle.move(time, ending?z:z-road.offset, time)
+  const sweep = vehicle.move(time, ending ? z : z - road.offset, time)
   let sign = ending ? -1 : 1
   position(friend, p.x - 0.469 * sign, -0.303, z + 0.153 * sign, yaw + pi)
   subtitle(
     ending
       ? 'out' + Math.min(3, Math.floor(t / 3.5))
-      : manual() && (allowed >= 6)
+      : manual() && allowed >= 6
         ? ''
         : 'intro' + Math.floor(t / 4.5),
   )
@@ -1395,74 +1405,85 @@ function drive(dt, ending) {
 }
 // An exchange recorded from the two actual lenses. The final pan follows
 // Arman's wrist back to the gate when the knocks interrupt his take.
-function reportAtGate(t,dt){
-  const {camera:c,friend:f,self:m,echo,g=world.layout.doors.find(d=>d.id==='gate')}=world
-  const shot=t<4.15?0:t<7.7?1:t<8.65?2:t<9.96?3:4
-  if(t>=11.52){
-    f.camera.position.set(0,.211,.187)
-    f.camera.rotation.set(0,0,0)
-    echo.root.visible=false
+function reportAtGate(t, dt) {
+  const {
+    camera: c,
+    friend: f,
+    self: m,
+    echo,
+    g = world.layout.doors.find((d) => d.id === 'gate'),
+  } = world
+  const shot = t < 4.15 ? 0 : t < 7.7 ? 1 : t < 8.65 ? 2 : t < 9.96 ? 3 : 4
+  if (t >= 11.52) {
+    f.camera.position.set(0, 0.211, 0.187)
+    f.camera.rotation.set(0, 0, 0)
+    echo.root.visible = false
     reset()
     return
   }
-  if(shot!==world.road.beat){
-    world.road.beat=shot
-    if(!shot)restoreDoor(g,false)
-    if(shot===1)world.kit.chat('aside4')
-    if(shot===2){
-      sound('knock',g)
+  if (shot !== world.road.beat) {
+    world.road.beat = shot
+    if (!shot) restoreDoor(g, false)
+    if (shot === 1) world.kit.chat('aside4')
+    if (shot === 2) {
+      sound('knock', g)
       world.kit.chat('liveCrash')
     }
-    if(shot===3)setDoor(g,true,{x:0,z:23},'hand',sound)
-    if(shot===4)setDoor(g,false,null,'slam',sound)
+    if (shot === 3) setDoor(g, true, { x: 0, z: 23 }, 'hand', sound)
+    if (shot === 4) setDoor(g, false, null, 'slam', sound)
   }
-  tickDoor(g,dt,[])
-  subtitle(shot===0?'hello':shot===1?'challenge':shot>=3?'who':'')
-  show('finder',true)
-  $('counter').textContent='00:00:'+String(28+Math.floor(t))
-  const pan=Math.max(0,Math.min(1,(t-7.7)/1.09))
-  const turn=pan*pan*(3-2*pan)
-  for(const actor of [f,m]){
-    const isMe=actor===m
-    actor.speaking=isMe?talk.talking&&!talk.speakingAsArman:talk.speakingAsArman
-    actor.root.position.set(isMe?.24:1.43,0,isMe?22.16:23.38)
-    actor.root.rotation.y=isMe?.773+turn*1.96:pi+.773-.29*turn
-    actor.animate(time,dt,0,false,shot>=2?.97:.08)
-    actor.head.rotation.y=-actor.body.rotation.y+.038*Math.sin(t*3)
-    hold(actor,'record',time,.045)
-    actor.root.visible=isMe?shot!==0&&shot!==1:shot===1||shot===2
+  tickDoor(g, dt, [])
+  subtitle(shot === 0 ? 'hello' : shot === 1 ? 'challenge' : shot >= 3 ? 'who' : '')
+  show('finder', true)
+  $('counter').textContent = '00:00:' + String(28 + Math.floor(t))
+  const pan = Math.max(0, Math.min(1, (t - 7.7) / 1.09))
+  const turn = pan * pan * (3 - 2 * pan)
+  for (const actor of [f, m]) {
+    const isMe = actor === m
+    actor.speaking = isMe ? talk.talking && !talk.speakingAsArman : talk.speakingAsArman
+    actor.root.position.set(isMe ? 0.24 : 1.43, 0, isMe ? 22.16 : 23.38)
+    actor.root.rotation.y = isMe ? 0.773 + turn * 1.96 : pi + 0.773 - 0.29 * turn
+    actor.animate(time, dt, 0, false, shot >= 2 ? 0.97 : 0.08)
+    actor.head.rotation.y = -actor.body.rotation.y + 0.038 * Math.sin(t * 3)
+    hold(actor, 'record', time, 0.045)
+    actor.root.visible = isMe ? shot !== 0 && shot !== 1 : shot === 1 || shot === 2
   }
-  const rig=shot===0?f:m
-  if(shot===0)m.root.visible=true
-  if(shot>=2)m.root.visible=false
-  rig.camera.localToWorld(c.position.set(0,.034,.158))
-  const subject=shot===0?m:f, q=subject.root.position
-  if(shot>=2){
-    c.position.set(1.43-turn*.93,1.55+.012*Math.cos(t*5),23.38)
-    f.root.visible=false
-    m.root.visible=turn<.83
+  const rig = shot === 0 ? f : m
+  if (shot === 0) m.root.visible = true
+  if (shot >= 2) m.root.visible = false
+  rig.camera.localToWorld(c.position.set(0, 0.034, 0.158))
+  const subject = shot === 0 ? m : f,
+    q = subject.root.position
+  if (shot >= 2) {
+    c.position.set(1.43 - turn * 0.93, 1.55 + 0.012 * Math.cos(t * 5), 23.38)
+    f.root.visible = false
+    m.root.visible = turn < 0.83
   }
-  const aim=shot>=2?m.root.position:q
-  c.lookAt(aim.x*(1-turn),1.51+.013*Math.sin(time*3.35),aim.z*(1-turn)+turn*13.1)
-  c.rotation.z=.019*Math.sin(t*2.36)+Math.sin(turn*pi)*.069
-  echo.root.visible=shot===3&&t>9.24&&t<9.83
-  if(echo.root.visible){
-    echo.root.position.set(-1.94+6.9*(t-9.24),0,13.76)
-    echo.root.rotation.y=pi*.47
-    echo.phase+=dt*6
-    echo.animate(time,dt,4.5,false,0,'stalking')
+  const aim = shot >= 2 ? m.root.position : q
+  c.lookAt(
+    aim.x * (1 - turn),
+    1.51 + 0.013 * Math.sin(time * 3.35),
+    aim.z * (1 - turn) + turn * 13.1,
+  )
+  c.rotation.z = 0.019 * Math.sin(t * 2.36) + Math.sin(turn * pi) * 0.069
+  echo.root.visible = shot === 3 && t > 9.24 && t < 9.83
+  if (echo.root.visible) {
+    echo.root.position.set(-1.94 + 6.9 * (t - 9.24), 0, 13.76)
+    echo.root.rotation.y = pi * 0.47
+    echo.phase += dt * 6
+    echo.animate(time, dt, 4.5, false, 0, 'stalking')
   }
-  $('view').style.filter='brightness('+Math.min(1,t*3.6,(11.52-t)*2.9)+')'
-  world.draw(time,dt,.58,true,0,false)
-  mix(dt,'play',{x:c.position.x,y:0,z:c.position.z,yaw:-c.rotation.y},0,false,false)
+  $('view').style.filter = 'brightness(' + Math.min(1, t * 3.6, (11.52 - t) * 2.9) + ')'
+  world.draw(time, dt, 0.58, true, 0, false)
+  mix(dt, 'play', { x: c.position.x, y: 0, z: c.position.z, yaw: -c.rotation.y }, 0, false, false)
 }
 function frame(now) {
   fitScreen()
   requestAnimationFrame(frame)
   // The driving spline and alighting rig can follow elapsed time without
   // tunnelling. Collision, pursuit and door movement keep a bounded step.
-  const cinematic=mode==='intro' || mode==='alight'
-  const dt = Math.max(0.001, Math.min(cinematic ? .45 : .09, (now - last) / 1000 || 0.016))
+  const cinematic = mode === 'intro' || mode === 'alight'
+  const dt = Math.max(0.001, Math.min(cinematic ? 0.45 : 0.09, (now - last) / 1000 || 0.016))
   last = now
   if (document.hidden || portrait || !started || ['menu', 'loading', 'panel'].includes(mode)) return
   time += dt
@@ -1484,7 +1505,7 @@ function frame(now) {
       return x * x * (3 - 2 * x)
     }
     if (t >= 3.65) {
-      reportAtGate(t-3.65,dt)
+      reportAtGate(t - 3.65, dt)
       return
     }
     const open = smooth(t / 0.79) - smooth((t - 2.09) / 0.64)
@@ -1531,16 +1552,19 @@ function frame(now) {
     return
   }
   if (mode === 'parting') {
-    subtitle(sceneTime>=10.2?'':'go'+Math.min(2,Math.floor(sceneTime/3.4)))
+    subtitle(sceneTime >= 10.2 ? '' : 'go' + Math.min(2, Math.floor(sceneTime / 3.4)))
     friend.speaking = talk.speakingAsArman
-    if(sceneTime>=6.8&&(!manual()||allowed>=2))sceneMotion+=dt
-    if(sceneTime>=10.2&&sceneMotion>=8.59){depart();return}
+    if (sceneTime >= 6.8 && (!manual() || allowed >= 2)) sceneMotion += dt
+    if (sceneTime >= 10.2 && sceneMotion >= 8.59) {
+      depart()
+      return
+    }
 
     updateObjects(dt)
-    farewell(world,dt,time,sceneMotion)
-    const f=friend.root.position
-    const fade=manual()&&allowed<3?1:Math.min(1,(8.59-sceneMotion)*2)
-    $('view').style.filter='brightness('+Math.max(0, Math.min(1,sceneTime*3,fade))+')'
+    farewell(world, dt, time, sceneMotion)
+    const f = friend.root.position
+    const fade = manual() && allowed < 3 ? 1 : Math.min(1, (8.59 - sceneMotion) * 2)
+    $('view').style.filter = 'brightness(' + Math.max(0, Math.min(1, sceneTime * 3, fade)) + ')'
     world.draw(time, dt, 0.29, false, 0.45, false)
     let eye = camera.position
     mix(
@@ -1651,6 +1675,20 @@ function setup() {
     ],
   )
   const input = $('alias')
+  const picker = $('difficulty')
+  const modes = document.createElement('div')
+  modes.className = 'levels'
+  picker.parentElement.after(modes)
+  for (const option of picker.options) {
+    const choice = document.createElement('button')
+    choice.type = 'button'
+    choice.textContent = option.textContent
+    choice.onclick = () => {
+      picker.value = option.value
+      picker.onchange()
+    }
+    modes.append(choice)
+  }
   input.value = newName
   input.placeholder = tr('visitorName')
   input.onkeydown = (e) => {
@@ -1659,8 +1697,11 @@ function setup() {
       $('begin').click()
     }
   }
-  $('panel').querySelector('button').id = 'begin'
+  $('panel').querySelector(':scope > button').id = 'begin'
   $('difficulty').onchange = () => {
+    Array.from(modes.children).forEach((button, index) =>
+      button.setAttribute('aria-pressed', String(index === picker.selectedIndex)),
+    )
     $('rules').textContent =
       tr('rules' + $('difficulty').value) +
       (read('game') && $('difficulty').value !== '2' ? ' ' + tr('confirm') : '')

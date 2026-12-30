@@ -35,3 +35,23 @@ test('Rapid reading preserves the exit and the rear seat reveal at different upd
     }
   }
 })
+
+import { dict } from '../src/text.js'
+test('Every display string has both languages and keeps its speaker and player placeholder', () => {
+  const speakers = { Me: 'من', Arman: 'آرمان', 'The Witness': 'شاهد' }
+  for (const [id, pair] of Object.entries(dict)) {
+    assert.equal(pair.length, 2, id)
+    const [en, fa] = pair
+    assert.ok(en.trim() && fa.trim(), id)
+    assert.equal(en.split('{name}').length, fa.split('{name}').length, id)
+    const who = en.split(' — ')[0]
+    if (Object.hasOwn(speakers, who)) assert.equal(fa.split(' — ')[0], speakers[who], id)
+    assert.doesNotMatch(fa, /۰۳:۰۰|۰۳:٠٠|03:00|OpenAI|Three\.js/, id)
+    assert.doesNotMatch(en, /03:00|OpenAI|Three\.js/, id)
+  }
+  assert.deepEqual(dict.credit, ['2007 Studio', 'ساخته استودیو ۲۰۰۷'])
+  for (const [i, id] of ['end', 'end2', 'end3'].entries()) {
+    assert.ok(dict[id][0].startsWith('Ending ' + (i + 1) + ' of 3'))
+    assert.ok(dict[id][1].startsWith('پایان ' + '۱۲۳'[i] + ' از ۳'))
+  }
+})

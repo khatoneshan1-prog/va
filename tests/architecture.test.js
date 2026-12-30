@@ -169,3 +169,33 @@ test('No hidden wall caps coplanar with boards at the kitchen approach or attic'
     assert.ok(Math.abs(hits[0].point.y - y) < 0.00001)
   }
 })
+
+import { actor } from '../src/actors.js'
+test("The Witness's crown clears the attic floor and all three flights during a hunt", () => {
+  const stalker = actor(new Scene(), true)
+  let height = 0
+  // Use the animated meshes including the torn veil and trailing strips.
+  // Cover different breathing phases and transitions into and out of a chase.
+  for (const behavior of ['observing', 'stalking', 'watching', 'chasing', 'attacking']) {
+    for (let frame = 0; frame < 48; frame++) {
+      const speed = behavior === 'chasing' ? 4.6 : behavior === 'stalking' ? 1.8 : 0
+      stalker.phase += speed / 24
+      stalker.animate(frame / 12, 1 / 12, speed, false, 0, behavior)
+      stalker.root.updateMatrixWorld(true)
+      height = Math.max(height, new Box3().setFromObject(stalker.head, true).max.y)
+    }
+  }
+  assert.ok(height > 1.9 && height < 3.4, 'Crown at ' + height)
+  for (const flight of flights) {
+    for (let i = 0; i <= 40; i++) {
+      const z = run * (1 - i / 20),
+        y = elevation(flight.x, z, flight.l * H)
+      for (const offset of [-0.39, 0, 0.39]) {
+        assert.ok(
+          roof(flight.x + offset, y, z) > height,
+          JSON.stringify({ height, flight, z, offset }),
+        )
+      }
+    }
+  }
+})

@@ -256,3 +256,28 @@ test('Every seeded drawer can be reached from the foyer before either special lo
     assert.ok(nav.see(end, { x: d.x, y: end.y, z: d.z }, d.block), i)
   }
 })
+
+test('Walk through every open door in both directions with its panel left parked', () => {
+  const cases = []
+  for (const door of nav.doors) {
+    door.locked = false
+    restoreDoor(door, true)
+  }
+  for (const d of nav.doors) {
+    for (const sign of d.fixedSign ? [d.fixedSign] : [1, -1]) {
+      restoreDoor(d, true, sign)
+      const dx = Math.sin(d.a),
+        dz = Math.cos(d.a)
+      for (const s of [1, -1]) {
+        const end = at(d.x + dx * 0.74 * s, d.block.l * 3.6, d.z + dz * 0.74 * s)
+        const p = at(d.x - dx * 0.74 * s, end.y, d.z - dz * 0.74 * s)
+        assert.ok(!nav.hit(p.x, p.z, p.y), JSON.stringify({ door: d.id, p }))
+        nav.move(p, dx * 1.48 * s, dz * 1.48 * s)
+        assert.ok(dist(p, end) < 0.01, JSON.stringify({ name: d.id, p, end, sign }))
+        cases.push([d.id, s, sign])
+      }
+    }
+  }
+  assert.equal(nav.doors.length, 18)
+  assert.ok(cases.length >= 36)
+})

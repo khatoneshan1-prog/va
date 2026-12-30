@@ -1,9 +1,10 @@
 // Test bundle only. Keep actual movement, sight, actors, door swings, stamina,
 // footfalls and interaction checks live. The route supplies steering and key presses.
-window.walkCampaign = function (base, hz = 30) {
+window.walkCampaign = function (base, hz = 30, stream = 127) {
+  const priorSave = JSON.stringify(read('game'))
   // Replay a fixed random stream. Recovery always uses an earned checkpoint.
   const random = Math.random
-  let seed = 127
+  let seed = stream
   Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const draw = world.draw,
     dt = 1 / hz
@@ -33,6 +34,8 @@ window.walkCampaign = function (base, hz = 30) {
           at: world.foe.root.position,
           aim: current?.id,
           clock,
+          stamina,
+          exhausted,
           blocked: world.layout.doors.filter((d) => d.motion?.blocked).map((d) => d.id),
         }),
       )
@@ -94,7 +97,11 @@ window.walkCampaign = function (base, hz = 30) {
     check(d.open, 'Door did not open')
   }
   function stage(n) {
-    check(state.stage === n && read('game').stage === n, 'Stage ' + n)
+    check(
+      state.stage === n &&
+        (nightmare() ? JSON.stringify(read('game')) === priorSave : read('game').stage === n),
+      'Stage ' + n,
+    )
     stages.push(n)
     segment = 'after ' + n
   }
@@ -109,7 +116,7 @@ window.walkCampaign = function (base, hz = 30) {
         if (n < 13) stage(n + 1)
         return
       } catch (e) {
-        if (mode !== 'attack' || tries === 4) throw e
+        if (nightmare() || mode !== 'attack' || tries === 4) throw e
         const saved = read('game')
         check(saved.stage === n, 'Missing retry')
         retryStages.push(n)
@@ -124,6 +131,17 @@ window.walkCampaign = function (base, hz = 30) {
     interact(id)
     wait(1.84)
     button()
+  }
+  function repel() {
+    if (!torch) tap('KeyF')
+    const m = world.foe.root.position
+    for (let i = 0; i < 8 * hz; i++) {
+      p.yaw = Math.atan2(m.x - p.x, p.z - m.z)
+      p.pitch = 0
+      step()
+      if (dist(m, p) < 3.15 && world.layout.see(p, m)) break
+    }
+    tap('KeyF')
   }
   const dining = base === 'dining'
   function toCase() {
@@ -195,24 +213,38 @@ window.walkCampaign = function (base, hz = 30) {
     leg(7, () => {
       tap('KeyF')
       walk([-1.35, 3.56], [-1.35, -3.62], [0, -4.38], [0, 5.52], [-2.51, 5.52])
-      tap('KeyC')
+      if (!duck) tap('KeyC')
       door()
       walk([-4.78, 5.52], [-6.07, 4.15])
       interact('drawer', 'key')
       button()
     })
     leg(8, () => {
+      if (difficulty) {
+        if (duck) tap('KeyC')
+        key('ShiftLeft')
+      }
       walk([-4.78, 5.52], [1.35, 5.63])
       interact('attic')
     })
     leg(9, () => {
-      wait(1.15)
-      walk([1.35, 3.56], [1.35, -3.67], [0, -6.27])
+      wait(difficulty ? 0.42 : 1.15)
+      walk([1.35, 3.56], [1.35, -3.67])
+      if (difficulty) walk([3.56, -5.41])
+      else walk([0, -6.27])
+      key('ShiftLeft', false)
       recordGoal('plate')
     })
     leg(10, () => {
+      if (difficulty) {
+        if (duck) tap('KeyC')
+        // Circle the figure near the black glass and come back past her left shoulder.
+        key('ShiftLeft', false)
+        repel()
+        key('ShiftLeft')
+        walk([3.48, -6.89], [0.17, -6.81], [0.14, -4.38], [1.35, -3.55])
+      } else walk([1.35, -3.67])
       walk(
-        [1.35, -3.67],
         [1.35, 3.56],
         [1.35, 5.42],
         [0, 5.42],
@@ -225,16 +257,32 @@ window.walkCampaign = function (base, hz = 30) {
         [1.35, 3.55],
         [0, 3.58],
       )
+      key('ShiftLeft', false)
       interact('vault')
-      for (const digit of [7,1,3]) button(digit)
+      for (const digit of [
+        [7, 1, 3],
+        [3, 1, 7],
+        [6, 8, 2],
+      ][difficulty])
+        button(digit)
     })
     leg(11, () => {
-      wait(1.19)
-      walk([0, 6.65])
+      wait(difficulty ? 0.42 : 1.19)
+      if (difficulty) key('ShiftLeft')
+      walk(difficulty ? [0.48, 5.75] : [0, 6.65])
       interact('reel')
       button()
     })
     leg(12, () => {
+      if (difficulty) {
+        key('ShiftLeft')
+        // Draw her past the projectionist's chair before doubling back to the stairs.
+        walk([3.23, 5.79], [4.2, 8.55])
+        key('ShiftLeft', false)
+        repel()
+        key('ShiftLeft')
+        walk([5.88, 8.55], [5.87, 5.71], [0.52, 5.71], [0.52, 4.27])
+      }
       walk([0, 3.96], [1.35, 3.55], [1.35, -3.62], [0, -4.37], [0, 5.5])
       toCase()
       interact(base)
@@ -248,6 +296,7 @@ window.walkCampaign = function (base, hz = 30) {
     check(mode === 'ending', 'Missing ending')
     return {
       base,
+      difficulty,
       hz,
       stages,
       retryStages,

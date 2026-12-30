@@ -589,11 +589,11 @@ test('After a long unseen patrol a displacement stays behind the player and outs
   assert.ok(!nav.see(p, m))
   // Keep the patrol out of sight in the cellar until the displacement
   // window opens. Examine the actual arrival before any further movement.
-  for(let i=0;i<1200 && m.y<0;i++){
-   position(w.foe,0,-3.6,-7.2)
-   ai.tick(.05,4.1+i*.05,p,false,false,false,7,()=>{})
+  for (let i = 0; i < 1200 && m.y < 0; i++) {
+    position(w.foe, 0, -3.6, -7.2)
+    ai.tick(0.05, 4.1 + i * 0.05, p, false, false, false, 7, () => {})
   }
-  assert.equal(ai.state,'observing')
+  assert.equal(ai.state, 'observing')
   // The library is behind a closed door at this heading.
   assert.ok(m.y === 0 && m.z < p.z && !nav.see(p, m) && dist(m, p) > 5.5, JSON.stringify(m))
   assert.ok(!nav.hit(m.x, m.z, m.y, 0.52))

@@ -232,3 +232,27 @@ test('Hunter starts off the stair exit and a footstep above is muffled by the sl
   h.tick(0.03, 0.03, p, false, false, false, 7, () => assert.fail())
   assert.equal(h.state, 'investigating')
 })
+test('Every seeded drawer can be reached from the foyer before either special lock is solved', () => {
+  const drawers = w.items.filter((a) => a.slide)
+  assert.equal(drawers.length, 15)
+  for (const door of nav.doors) {
+    door.locked = ['attic', 'vault'].includes(door.id)
+    restoreDoor(door, !door.locked)
+  }
+  for (const [i, d] of drawers.entries()) {
+    const start = at(0, 0, 6.42),
+      end = [1.01, 1.39, 1.61, 0.8]
+        .flatMap((gap) =>
+          [0, -0.4, 0.4, -0.68, 0.68].map((dx) =>
+            at(d.x + dx, d.block.l * 3.6, d.face + gap * d.direction),
+          ),
+        )
+        .find(
+          (q) => !nav.hit(q.x, q.z, q.y, 0.24) && nav.see(q, { x: d.x, y: q.y, z: d.z }, d.block),
+        )
+    assert.ok(end, i)
+    assert.ok(i >= 6 || end.y === 0)
+    follow(start, end)
+    assert.ok(nav.see(end, { x: d.x, y: end.y, z: d.z }, d.block), i)
+  }
+})

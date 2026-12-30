@@ -69,7 +69,7 @@ export function relics(w) {
   // The house still has four place settings, but only two cups contain tea.
   for (let side of [-1, 1])
     for (let row of [-1, 1]) {
-      const q = group(geo, 7.84 + side * 0.48, 0.875, 5.31 + row * 0.69)
+      const q = group(geo, 7.26 + side * 0.48, 0.875, 5.76 + row * 0.69)
       q.rotation.y = (-side * pi) / 2
       ring(q, 0, 0, 0, 0.171, 0.006, gold).rotation.x = pi / 2
       for (let j of [-1, 1]) {

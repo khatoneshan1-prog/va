@@ -43,7 +43,7 @@ export const library = [
   'porcelain8',
   'fracture8',
   'widow8',
-  'wail8',
+  'wail8','sob','shriek','oak','scrape',
 ]
 let ctx,
   master,
@@ -389,6 +389,17 @@ export function sound(k, pos) {
     case 'ceramic':
       clip('porcelain8', to, 0.76, 0.35, 2.7, r)
       break
+    case 'chair':
+      clip('scrape',to,.62,0,1.4,rand(.76,1.08))
+      break
+    case 'sob':
+      clip('sob',to,.68,0,4.98,rand(.87,1.01))
+      break
+    case 'strike':
+      clip('shriek',to,.58,0,1.87,.82*r)
+      clip('filmtear7',to,.48,2.68,.85,.87,.04)
+      impact(to,81,.32,.43,.017)
+      break
     case 'scrape':
       clip('sliding7', to, 0.48, 2.73, 1.36, 0.71)
       break
@@ -415,6 +426,7 @@ export function sound(k, pos) {
       clip('rattle', to, 1.07, 0.11, 3.83, r)
       break
     case 'scream':
+      clip('shriek',to,.44,.04,1.86,r*.7)
       clip('wail8', to, 0.52, 0.13, 1.3, 0.8 * r)
       clip('rift', to, 0.4, 4.83, 2, r)
       break
@@ -429,7 +441,8 @@ export function sound(k, pos) {
     case 'hinge':
     case 'creep':
       if (k !== 'creep') clip('latch', to, 0.48, 0.26, 0.49, r)
-      clip('hinge', to, 0.54, 0.24, 1.04, r, 0.17)
+      clip('oak',to,.67,0,.86,k==='creep'?.57:rand(.75,1.13))
+      clip('hinge', to, 0.51, rand(.14,.37), k==='creep'?2.15:1.13, k==='creep'?.65:r, 0.17)
       clip('wood', to, 1.2, 5.22, 1.46, k === 'creep' ? 0.45 : r, 0.135)
       clip('iron', to, 0.39, 0.2, 1.03, k === 'creep' ? 0.43 : 0.77, 0.08)
       break
@@ -451,6 +464,7 @@ export function sound(k, pos) {
         k === 'slam' ? 1.54 : 0.45,
         r,
       )
+      clip('oak',to,k==='slam'?.83:.4,1.03,.93,rand(.65,1.09))
       let metal = ['vault', 'gate'].includes(pos?.id)
       clip(metal ? 'iron' : 'hinge', to, k === 'slam' ? 1 : 0.45, metal ? 4.38 : 5.42, 1.85, r)
       impact(to, 117, k === 'slam' ? 0.44 : 0.18, 0.42, 0.1)

@@ -1,5 +1,5 @@
 // The same centreline and thickness drive hinge rotation, sight, and swept movement.
-const halfThickness = 0.078
+const halfThickness = 0.064
 const swing = Math.PI * 0.506
 export const sideOf = (d, x, z) => (x - d.x) * Math.sin(d.a) + (z - d.z) * Math.cos(d.a)
 export const along = (d, x, z) => (x - d.x) * Math.cos(d.a) - (z - d.z) * Math.sin(d.a)
@@ -124,7 +124,7 @@ export function panelDistance(d, origin, ray) {
     for (const [a, b, r] of [
       [u, ray.x * c - ray.z * s, width / 2 + 0.015],
       [v, ray.x * s + ray.z * c, halfThickness],
-      [origin.y - d.y, ray.y, d.twin ? 1.35 : 1.218],
+      [origin.y - (d.block.l * 3.6 + (d.h || 2.57) / 2), ray.y, (d.h || 2.57) / 2],
     ]) {
       if (Math.abs(b) < 1e-7) {
         if (Math.abs(a) > r) hi = -1

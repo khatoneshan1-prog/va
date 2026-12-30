@@ -151,7 +151,7 @@ test('Closing reverses when blocked. An obstruction on another floor has no effe
   setDoor(d, true, at(0, 0, 7))
   tickDoor(d, 1, [])
   assert.ok(nav.see(at(0, 0, 8), at(0, 0, 10)))
-  assert.ok(doorHit(d, -1, 10, 0.1))
+  assert.ok(doorHit(d, -d.w / 2, 10, 0.1))
 })
 
 test('Locks, obstructions and restored swings respect the actual panel', () => {

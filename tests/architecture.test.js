@@ -199,3 +199,27 @@ test("The Witness's crown clears the attic floor and all three flights during a 
     }
   }
 })
+
+import { visibility } from '../src/visibility.js'
+import { PerspectiveCamera } from 'three'
+
+test('The active drawing pass retains a ceiling above every stairwell even from a crouch', () => {
+  const camera = new PerspectiveCamera(69, 2.2, 0.04, 92)
+  const cull = visibility(w)
+  for (const {x, l} of flights) {
+    for (const height of [.96, 1.605]) for (const dx of [-.38, 0, .38]) {
+      camera.position.set(x+dx, l*H+height, 3.12)
+      camera.lookAt(x, (l+2)*H, -.45)
+      cull(camera)
+      const ray = new Raycaster(camera.position, camera.getWorldDirection(new Vector3()))
+      const first=ray.intersectObjects(w.shell.children.filter(m=>m.visible))[0]
+      assert.ok(first && first.point.y > (l+1)*H && first.point.y < (l+2)*H, [l,dx,height,first?.point.y])
+    }
+  }
+})
+test('Picture surrounds stand clear of tall furniture and wardrobe cornices',()=>{
+  for(const {block:f} of w.frames)for(const b of w.layout.walls){
+    if(b.kind !== 'tall' || f.l!==b.l) continue
+    assert.ok(Math.max(f.minX-b.maxX,b.minX-f.maxX,f.minZ-b.maxZ,b.minZ-f.maxZ)>.065,JSON.stringify({f,b}))
+  }
+})

@@ -27,10 +27,15 @@ export function controls(actions, active, look) {
   window.onkeyup = (e) => delete keys[e.code]
   let canvas = $('view'),
     pad = $('joystick')
+  // Capture can fail after an iOS interruption. Keep tracking the ID at
+  // window level even when the browser delivers the end to another node.
+  function capture(node, id) {
+    try { node.setPointerCapture(id) } catch {}
+  }
   canvas.onpointerdown = (e) => {
     if (!active() || drag || e.button > 0) return
     drag = [e.pointerId, e.clientX, e.clientY]
-    canvas.setPointerCapture(e.pointerId)
+    capture(canvas, e.pointerId)
   }
   canvas.ondblclick=()=>{if(active()&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()?.catch(()=>{})}
   canvas.onpointermove = (e) => {
@@ -44,12 +49,7 @@ export function controls(actions, active, look) {
     drag[1] = e.clientX
     drag[2] = e.clientY
   }
-  canvas.onlostpointercapture =
-    canvas.onpointerup =
-    canvas.onpointercancel =
-      (e) => {
-        if (e.pointerId === drag?.[0]) drag = null
-      }
+
   function move(e) {
     if (!active() || e.pointerId !== joy) return
     let rect = pad.getBoundingClientRect()
@@ -68,7 +68,7 @@ export function controls(actions, active, look) {
   pad.onpointerdown = (e) => {
     if (!active() || joy !== null || e.button > 0) return
     joy = e.pointerId
-    pad.setPointerCapture(joy)
+    capture(pad, joy)
     move(e)
   }
   pad.onpointermove = move
@@ -77,22 +77,30 @@ export function controls(actions, active, look) {
     stick = [0, 0]
     $('thumb').style.transform = ''
   }
-  pad.onlostpointercapture =
-    pad.onpointerup =
-    pad.onpointercancel =
-      (e) => {
-        if (e.pointerId === joy) clear()
-      }
+  function release(e) {
+    if (e.pointerId === joy) clear()
+    if (e.pointerId === drag?.[0]) drag = null
+  }
+  function reset() {
+    if (document.pointerLockElement) document.exitPointerLock()
+    keys = {}
+    clear()
+    drag = null
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture'])
+    window.addEventListener(type, release, true)
+  window.addEventListener('pointermove', e=>{ if (!e.buttons) release(e) }, true)
+  for(const type of ['touchend','touchcancel'])
+    window.addEventListener(type,e=>{ if(!e.touches.length) { clear(); drag=null } }, {passive:true,capture:true})
+  for(const type of ['blur','pagehide','pageshow','orientationchange'])
+    window.addEventListener(type,reset)
+  document.addEventListener('visibilitychange',reset)
+  document.addEventListener('freeze',reset)
   document.addEventListener('contextmenu', (e) => e.preventDefault())
   for (let type of ['gesturestart', 'gesturechange', 'gestureend'])
     document.addEventListener(type, (e) => e.preventDefault(), { passive: false })
   return {
-    reset() {
-      if(document.pointerLockElement)document.exitPointerLock()
-      keys = {}
-      clear()
-      drag = null
-    },
+    reset,
     read(dt) {
       let axis = (a, b) => (keys[a] || 0) - (keys[b] || 0)
       look(axis('ArrowRight', 'ArrowLeft') * dt * 1.94, axis('ArrowUp', 'ArrowDown') * dt * 1.68)

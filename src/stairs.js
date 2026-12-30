@@ -77,7 +77,7 @@ export function staircase(w, door) {
     if (l === 1) {
       // A full landing separates the attic security door from the first riser.
       const z = 4.18,
-        width = 1.3
+        width = 1.08
       const d = door(l, x, z, width, 0, 'attic')
       // Swing inward along the left wall of the 1.38 m clear landing.
       // An outward swing traps a visitor standing at the centre of the lock.
@@ -88,6 +88,7 @@ export function staircase(w, door) {
         b(g, X, y + 0.523, 0.69, 0.144, 1.046, 6.98, oak, 0, 1.8)
         b(g, X, y + 1.05, 0.69, 0.19, 0.075, 6.98, wood)
         layout.add(l, X, 3.49, 0.14, 1.38)
+        layout.add(l,x+i*(half+width/2)*.5,z,half-width/2,.146)
         b(
           g,
           x + i * (half + width / 2) * 0.5,
@@ -99,7 +100,7 @@ export function staircase(w, door) {
           oak,
         )
       }
-      b(g, x, y + 3.031, z, width + 0.18, 0.931, 0.145, oak)
+      b(g, x, y + 2.823, z, width + 0.18, 1.286, 0.145, oak)
       // A shaded half-landing light below the head of the enclosed service stair.
       b(g, x, top - 0.397, -run - 0.151, 1.28, 0.074, 0.204, wood)
     }

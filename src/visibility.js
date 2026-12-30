@@ -52,6 +52,7 @@ export function occluded(eye, b) {
 export function visibility(world) {
   const chunks = [...world.geo.children, ...world.shell.children].filter((m) => m.isMesh)
   for (const m of chunks) m.geometry.computeBoundingBox()
+  const structure = new Set(world.shell.children)
   const view = new Frustum(),
     matrix = new Matrix4()
   return function cull(camera, mirror = false) {
@@ -63,10 +64,16 @@ export function visibility(world) {
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     for (const m of chunks) {
       const b = m.geometry.boundingBox
+      // A room above a stair is visible up to two storeys away. Structural
+      // slabs must terminate those rays even when detail batches are culled.
+      if (structure.has(m)) {
+        m.visible = mirror || view.intersectsBox(b)
+        continue
+      }
       m.visible =
         (mirror || view.intersectsBox(b)) &&
-        !(indoor && b.min.y > eye.y + 5.25) &&
-        !(b.max.y < (indoor ? eye.y - 5.3 : Math.min(-0.2, eye.y - 5.3))) &&
+        !(indoor && b.min.y > eye.y + 7.25) &&
+        !(b.max.y < (indoor ? eye.y - 7.25 : Math.min(-0.2, eye.y - 7.25))) &&
         !(b.min.z > 28 && b.min.z > eye.z + 63) &&
         !(eye.z > 41 && b.max.z < 8.5) &&
         (mirror || !occluded(eye, b))

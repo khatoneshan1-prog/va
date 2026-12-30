@@ -42,7 +42,7 @@ export function villa(scene) {
   function door(l, x, z, w, a = 0, id = 'door', opened = false) {
     let y = l * H,
       vert = !!a,
-      h = id === 'gate' ? 2.84 : 2.57
+      h = id === 'gate' ? 2.84 : id === 'entry' ? 2.37 : 2.18
     let frame = group(geo, x, y, z)
     frame.rotation.y = a
     let mount = group(scene, x, y, z)
@@ -51,6 +51,7 @@ export function villa(scene) {
       p = group(leaf, w / 2)
     let block = layout.add(l, x, z, vert ? 0.15 : w, vert ? w : 0.15)
     let item = add(id, x, y + 1.35, z, {
+      h,
       leaf,
       block,
       open: opened,
@@ -65,7 +66,7 @@ export function villa(scene) {
     item.defaultSign = a ? -Math.sign(x) : id === 'vault' ? -1 : 1
     if (a && Math.abs(z) < 2) item.fixedSign = item.defaultSign
     // The kitchen leaf parks in the pantry, leaving a clear aisle for both fridge doors.
-    if (!a && id === 'door') item.fixedSign = item.defaultSign = -1
+    if (!a && id === 'door') item.fixedSign = item.defaultSign = z > 0 ? 1 : -1
     if (id === 'gate') {
       p.position.x = w * 0.25
       w *= 0.5
@@ -98,33 +99,36 @@ export function villa(scene) {
       }
       b(frame, 0, h + 0.075, 0, w + 0.44, 0.18, 0.39, wood)
       b(frame, 0, h + 0.19, 0, w + 0.54, 0.077, 0.45, oak)
-      b(p, 0, h / 2, 0, w, h, 0.103, id === 'vault' ? iron : wood)
-      if (id !== 'vault') b(p, 0, h / 2, 0, w - 0.048, h - 0.035, 0.129, [0xeed3ba, 16])
-      for (let Y of [0.26, 1.3, 2.32]) {
+      b(p, 0, h / 2, 0, w, h, 0.058, id === 'vault' ? iron : wood)
+      if (id !== 'vault') b(p, 0, h / 2, 0, w - 0.048, h - 0.035, 0.069, [0xeed3ba, 16])
+      for (let Y of [0.23, h * 0.5, h - 0.23]) {
         c(p, -w / 2, Y, 0, 0.036, 0.235, iron)
         c(p, -w / 2, Y + 0.119, 0, 0.042, 0.035, gold)
       }
       if (id === 'vault')
-        for (let Y of [0.625, 1.89])
+        for (let Y of [0.55, 1.63])
           for (let i of [-1, 1]) {
-            b(p, i * w * 0.228, Y, 0, w * 0.392, 1.06, 0.124, oak)
-            b(p, i * w * 0.228, Y, 0, w * 0.339, 0.972, 0.139, wood)
+            b(p, i * w * 0.228, Y, 0, w * 0.392, 0.97, 0.124, oak)
+            b(p, i * w * 0.228, Y, 0, w * 0.339, 0.86, 0.139, wood)
           }
       for (let j of [-1, 1]) {
         let X = w / 2 - 0.157
         const knob = id === 'entry' && j === -1 ? group(p) : p
-        b(knob, X, 1.14, j * 0.082, 0.116, 0.34, 0.029, gold, 0.013)
-        o(knob, X, 1.19, j * 0.138, 0.065, 0.065, 0.063, gold)
-        o(knob, X, 1.041, j * 0.108, 0.015, 0.029, 0.012, black)
+        b(knob, X, 1.14, j * 0.055, 0.093, 0.34, 0.029, gold, 0.013)
+        c(knob,X,1.19,j*.087,.016,.065,iron).rotation.x=pi/2
+        o(knob,X,1.19,j*.11,.031,.031,.026,gold)
+        rod(knob,[X,1.19,j*.112],[X-.133,1.179,j*.117],.014,gold,.019,12)
+        o(knob,X-.13,1.179,j*.117,.022,.019,.018,gold)
+        o(knob, X, 1.041, j * 0.072, 0.015, 0.029, 0.012, black)
         if (knob !== p) world.handle = freeze(knob)
       }
       if (id !== 'vault')
         for (const sign of [-1, 1]) {
-          for (const y of [0.2, 2.38]) b(p, 0, y, 0.07 * sign, w - 0.17, 0.048, 0.025, oak, 0.008)
+          for (const y of [0.15, h - 0.15, h * .46]) b(p, 0, y, 0.041 * sign, w - 0.17, 0.048, 0.025, oak, 0.008)
           for (const side of [-1, 1])
-            b(p, side * (w / 2 - 0.098), 1.29, 0.07 * sign, 0.048, 2.16, 0.025, oak, 0.008)
+            b(p, side * (w / 2 - 0.098), h / 2, 0.041 * sign, 0.048, h - .3, 0.025, oak, 0.008)
           for (const y of [1.035, 1.255])
-            o(p, w / 2 - 0.157, y, 0.099 * sign, 0.008, 0.008, 0.007, iron)
+            o(p, w / 2 - 0.157, y, 0.072 * sign, 0.008, 0.008, 0.007, iron)
         }
       if (item.locked) {
         const z = id === 'vault' ? -0.11 : 0.11
@@ -178,28 +182,28 @@ export function villa(scene) {
     for (let i of [-1, 1]) wall(l, i * 11.4, 0, 0.25, 18.3, M, l === 0 || l === 1)
     wall(l, 0, -9, 22.8, 0.22, M, l >= 0 && l < 2)
     if (l === 0) {
-      for (let i of [-1, 1]) wall(l, i * 6.2, 9, 10.4, 0.28, [0xbbc5c6, 0])
-      wall(l, 0, 9, 2, 0.28, cream, false, 2.57, 1.03)
-      door(l, 0, 9, 2, 0, 'entry')
+      for (let i of [-1, 1]) wall(l, i * 6.055, 9, 10.69, 0.28, [0xbbc5c6, 0])
+      wall(l, 0, 9, 1.42, 0.28, cream, false, 2.37, 1.23)
+      door(l, 0, 9, 1.42, 0, 'entry')
     } else wall(l, 0, 9, 22.8, 0.25, M, false)
     if (l === 0 || l === 1) {
       if (l === 0) b(geo, 7.4, 0.011, -6, 7.78, 0.022, 5.85, [0xadaba3, 4], 0, 3.2)
       for (let i of [-1, 1]) {
         let last = -9
         for (let Z of [-6, -0.5, 5.5]) {
-          let start = Z - 0.81
+          let start = Z - 0.54
           wall(l, i * 3.4, (last + start) / 2, 0.19, start - last, M)
-          wall(l, i * 3.4, Z, 0.19, 1.62, M, false, 2.57, 1.03)
-          door(l, i * 3.4, Z, 1.62, pi / 2, 'door', Z === 5.5 && l === 0)
-          last = Z + 0.81
+          wall(l, i * 3.4, Z, 0.19, 1.08, M, false, 2.18, 1.42)
+          door(l, i * 3.4, Z, 1.08, pi / 2, 'door', Z === 5.5 && l === 0)
+          last = Z + 0.54
         }
         wall(l, i * 3.4, (last + 9) / 2, 0.19, 9 - last, M)
         for (let Z of [-3, 2]) {
           if (i === 1 && l === 0) {
-            wall(l, 5.92, Z, 5.04, 0.19, M)
-            wall(l, 10.75, Z, 1.3, 0.19, M)
-            wall(l, 9.27, Z, 1.66, 0.19, M, false, 2.57, 1.03)
-            door(l, 9.27, Z, 1.66, 0, 'door', true)
+            wall(l, 6.065, Z, 5.33, 0.19, M)
+            wall(l, 10.605, Z, 1.59, 0.19, M)
+            wall(l, 9.27, Z, 1.08, 0.19, M, false, 2.18, 1.42)
+            door(l, 9.27, Z, 1.08, 0, 'door', true)
           } else wall(l, 7.4 * i, Z, 8, 0.19, M)
         }
         b(geo, i * 7.42, l * H + 0.012, -0.5, 7.73, 0.02, 4.76, [0xdbcab9, 4], 0, 3.2)
@@ -216,8 +220,9 @@ export function villa(scene) {
   }
   slab(3, -11.65, 11.65, -9.25, 9.25, oak)
   staircase(world, door)
-  for (let i of [-1, 1]) wall(-1, i * 6.22, 5.18, 10.36, 0.3, [0xaaaaaa, 5], false)
-  door(-1, 0, 5.18, 2.08, 0, 'vault')
+  for (let i of [-1, 1]) wall(-1, i * 6.02, 5.18, 10.76, 0.3, [0xaaaaaa, 5], false)
+  wall(-1, 0, 5.18, 1.28, 0.3, oak, false, 2.18, 1.42)
+  door(-1, 0, 5.18, 1.28, 0, 'vault')
   for (let i = -1; i <= 1; i++)
     rod(geo, [-10 + i * 0.4, -0.54, -8.84], [-10 + i * 0.4, -0.54, 8.85], 0.13, iron)
   for (let j = -4; j <= 4; j++) {

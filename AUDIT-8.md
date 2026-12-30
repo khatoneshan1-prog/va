@@ -61,3 +61,7 @@ The baseline is the playable 8.0 preview at e685d26 and the saved development br
 | 18 | Open | judge rendered results and interaction quality |
 | 19 | Open | campaigns, evidence routes, offline, timing and visual review |
 | 20 | Open | push checkpoints, build and verify packages and isolated preview |
+
+## Work log
+
+* First correction pass removed the height rejection on structural batches, moved the offending landscape and dining suite, reversed the pantry swing at the dining room, rebuilt hardware and reduced interior openings to 1.08 × 2.18 m. New culling, cornice and passage checks passed in the 29-test architecture and navigation run. Input reset now catches lost capture at the window and interruption events. New door, chair, cry and scream sounds are included. Rendered review, furniture dynamics and interruption stress tests remain open.

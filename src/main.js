@@ -123,6 +123,7 @@ function change(next) {
     if (next === 'intro' || next === 'ending') sceneMotion = 0
   }
   mode = next
+  world?.resetTiming?.()
   input.reset()
   if (['menu', 'panel', 'loading'].includes(next)) mix(0, next, p, 0, false, false)
   if (next !== 'panel') sceneTime = 0
@@ -235,6 +236,7 @@ function inspect(k, back = resume) {
 }
 function checkpoint() {
   if (nightmare()) return
+  state.room = { ...world.dynamics.capture(), pieces: world.loose.capture() }
   state.position = { ...p }
   state.chapter = chapter(state.stage)
   state.swings = world.layout.doors.map((d) => d.sign)
@@ -348,7 +350,8 @@ function reset(saved) {
   state.cut ??= []
   resetPower(world, state)
   world.loose.reset(state)
-  world.dynamics.reset()
+  world.dynamics.reset(state.room)
+  world.striking = false
   world.kit.reset()
   usingPhone = false
   lastCue = ''

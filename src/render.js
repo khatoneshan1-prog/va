@@ -108,6 +108,14 @@ export async function renderWorld(progress) {
     stamp = performance.now(),
     prev = 0
   const budget = frameBudget()
+  const intervals = new Float32Array(120)
+  let cursor = 0,
+    filled = 0
+  world.resetTiming = () => {
+    prev = frames = cursor = filled = 0
+    stamp = performance.now()
+    $('stats').textContent = ''
+  }
   const mirrorFrustum = new T.Frustum(),
     projection = new T.Matrix4()
   const previousEye = new T.Vector3(0, 99, 0),
@@ -147,11 +155,25 @@ export async function renderWorld(progress) {
       u.texel.value = 1 / shadow
     }
     if ($('stats').hidden === prefs.stats) $('stats').hidden = !prefs.stats
+    if (prefs.stats && delay > 0) {
+      intervals[cursor] = delay * 1000
+      cursor = (cursor + 1) % intervals.length
+      filled = Math.min(filled + 1, intervals.length)
+    }
     frames++
     if (now - stamp > 1000) {
-      if (prefs.stats)
+      if (prefs.stats && filled) {
+        const p95 = intervals.slice(0, filled).sort()[Math.ceil(0.95 * filled) - 1]
         $('stats').textContent =
-          w + ' × ' + h + '   ' + Math.round((frames * 1000) / (now - stamp)) + ' FPS'
+          w +
+          ' × ' +
+          h +
+          '   ' +
+          Math.round((frames * 1000) / (now - stamp)) +
+          ' FPS   P95 ' +
+          p95.toFixed(1) +
+          ' ms'
+      }
       frames = 0
       stamp = now
     }

@@ -65,3 +65,55 @@ test('Folds, stitching and hems move together, settle at rest, and respond witho
     assert.ok(moved(), type)
   }
 })
+
+import { validCheckpoint } from '../src/checkpoint.js'
+test('Resume the flying dishes and table, preserve fallen shards and rebuild moving hiding spots', () => {
+  const s = { stage: 1, position: { ...away, x: 0, yaw: 0, pitch: 0 }, items: [], notes: [] }
+  w.loose.reset(s)
+  w.dynamics.reset()
+  const save = () =>
+    JSON.parse(
+      JSON.stringify({ ...s, room: { ...w.dynamics.capture(), pieces: w.loose.capture() } }),
+    )
+  const load = (data) => {
+    w.loose.reset(data)
+    w.dynamics.reset(data.room)
+  }
+  function advance(n) {
+    for (let i = 0; i < n; i++) {
+      step(away, 0, 0)
+      w.loose.tick(s, 1 / 60, away, 0, ai, noise)
+    }
+  }
+  step({ x: 7.48, y: 0, z: 4.22 }, 0, 5.39)
+  w.loose.pieces[0].falling = true
+  advance(6)
+  const mid = save()
+  assert.ok(
+    validCheckpoint(mid),
+    JSON.stringify([mid.room.bodies.length, mid.room.dishes.length, mid.room.pieces.length]),
+  )
+  assert.ok(mid.room.dishes.some((d) => d?.length === 11))
+  assert.ok(mid.room.pieces[0].length === 11)
+  const anchor = w.dining.links[0][0].z
+  load({})
+  load(mid)
+  assert.deepEqual(save().room, mid.room)
+  assert.equal(w.dining.links[0][0].z, anchor)
+  advance(180)
+  const end = save()
+  assert.ok(validCheckpoint(end))
+  assert.ok(end.room.dishes.some((d) => d?.length === 2))
+  const count = heard.length
+  load({})
+  load(end)
+  advance(100)
+  assert.equal(heard.length, count)
+  assert.deepEqual(save(), end)
+  assert.ok(w.dishes.some((a) => a.broken && !a.root.visible && a.shards.visible))
+  end.room.bodies[0][0] = 99999
+  assert.ok(!validCheckpoint(end))
+  mid.room.dishes[0] = [1, null]
+  assert.ok(!validCheckpoint(mid))
+  load({})
+})

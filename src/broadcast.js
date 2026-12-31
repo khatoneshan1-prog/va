@@ -1,30 +1,112 @@
 import * as T from 'three'
-import { box, group, orb, rod, ring, freeze, black, iron, red, glass, pi } from './mesh.js'
+import { mat, box, group, orb, rod, ring, freeze, black, iron, red, glass, pi } from './mesh.js'
 import { cameraModel } from './furniture.js'
 import { prefs, tr } from './ui.js'
 
 const skin = [0xc59671, -1, 0.22],
   sleeve = [0x4d565a, 13, 0.14],
   rubber = [0x23262b, -1, 0.15, 0.25]
-function hand(parent, sign) {
-  const wrist = group(parent, sign * 0.044, -0.068, 0.011)
+// Loft across the thenar pad and thumb joints, keeping shallow creases and a
+// continuous silhouette. The left hand rolls round the phone's side rail.
+function gripSurface(parent, sign, loops, thumb = false) {
+  const count = 16
+  const position = [],
+    uv = [],
+    index = [],
+    pigment = [],
+    surface = []
+  for (let i = 0; i < loops.length; i++) {
+    const [x, y, z, r, d, shade] = loops[i]
+    const before = loops[Math.max(0, i - 1)],
+      after = loops[Math.min(loops.length - 1, i + 1)]
+    const angle = thumb ? Math.atan2(after[0] - before[0], after[1] - before[1]) : 0
+    for (let j = 0; j < count; j++) {
+      const a = (j * 2 * pi) / count,
+        h = Math.cos(a) * r
+      const k = i * count + j,
+        b = i * count + ((j + 1) % count)
+      position.push(sign * (x + h * Math.cos(angle)), y - h * Math.sin(angle), z + d * Math.sin(a))
+      uv.push(j / count, i / loops.length)
+      const tone = shade * (1 - 0.19 * Math.max(0, -Math.sin(a)))
+      pigment.push(0.78 * tone, 0.56 * tone, 0.435 * tone)
+      surface.push(-1, 0.22, 0)
+      if (i)
+        index.push(
+          ...(sign > 0
+            ? [k - count, k, b, b, b - count, k - count]
+            : [k - count, b, k, b, k - count, b - count]),
+        )
+    }
+  }
+  const geo = new T.BufferGeometry()
+  for (const [name, buf] of Object.entries({ position, uv, pigment, surface }))
+    geo.setAttribute(name, new T.Float32BufferAttribute(buf, name === 'uv' ? 2 : 3))
+  geo.setIndex(index)
+  geo.computeVertexNormals()
+  parent.add(new T.Mesh(geo, mat))
+}
+function hand(parent, sign, phone = false) {
+  const wrist = group(parent, sign * (phone ? 0.051 : 0.044), -0.068, 0.011)
   rod(wrist, [sign * 0.102, -0.204, 0.132], [sign * 0.017, -0.052, 0.006], 0.066, sleeve, 0.043, 18)
   rod(wrist, [sign * 0.031, -0.072, 0.019], [sign * 0.012, -0.039, 0.002], 0.048, rubber, 0.043, 18)
-  orb(wrist, 0, -0.013, -0.009, 0.033, 0.054, 0.029, skin, 24)
+  gripSurface(wrist, sign, [
+    [0.015, -0.058, 0.002, 0.028, 0.024, 0.65],
+    [0.012, -0.038, 0.002, 0.03, 0.025, 0.85],
+    [0.009, -0.025, 0.0, 0.032, 0.024, 0.94],
+    [0.009, -0.013, -0.002, 0.032, 0.024, 0.98],
+    [0.012, 0.002, -0.005, 0.026, 0.024, 1],
+    [0.016, 0.012, -0.009, 0.021, 0.023, 0.98],
+    [0.017, 0.021, -0.011, 0.017, 0.018, 0.95],
+    [0.016, 0.032, -0.013, 0.013, 0.012, 0.89],
+    [0.015, 0.043, -0.015, 0.008, 0.01, 0.84],
+    [0.015, 0.046, -0.014, 0, 0, 0.81],
+  ])
   for (let i = 0; i < 4; i++) {
-    let y = 0.051 - i * 0.019,
-      l = 0.052 - 0.004 * Math.abs(i - 1)
-    rod(wrist, [0, y * 0.42, 0], [0.016 * sign, y, -0.021], 0.011, skin, 0.01)
-    rod(wrist, [0.016 * sign, y, -0.021], [-0.015 * sign, y + 0.006, -0.047], 0.01, skin, 0.009)
-    orb(wrist, -0.014 * sign, y + 0.005, -0.047, 0.012, 0.009, 0.009, skin)
-    rod(wrist, [-0.015 * sign, y + 0.005, -0.047], [-l * sign, y, -0.042], 0.009, skin, 0.008)
+    const y = 0.056 - i * 0.0195,
+      outside = 0.014 - 0.001 * i,
+      depth = phone ? -0.03 : -0.047
+    const l = 0.059 - 0.006 * Math.abs(i - 1),
+      r = 0.0095 - i * 0.0004
+    const knuckle = [outside * sign, y, -0.013]
+    rod(wrist, [0.021 * sign, y - 0.016, -0.008], knuckle, r + 0.001, skin, r, 12)
+    orb(wrist, ...knuckle, r, r, r, [0xbc8969, -1, 0.22], 14)
+    rod(wrist, knuckle, [-0.005 * sign, y + 0.005, depth], r, skin, r - 0.0006, 12)
+    orb(wrist, -0.005 * sign, y + 0.005, depth, r, r, r, skin)
+    rod(wrist, [-0.005 * sign, y + 0.005, depth], [-l * sign, y, depth], r, skin, r - 0.001)
   }
-  rod(wrist, [sign * 0.016, -0.025, 0.012], [sign * 0.017, 0.013, 0.026], 0.017, skin, 0.014)
-  rod(wrist, [sign * 0.017, 0.013, 0.026], [-sign * 0.009, 0.043, 0.026], 0.013, skin, 0.01)
-  orb(wrist, -sign * 0.009, 0.043, 0.026, 0.011, 0.014, 0.011, skin, 18).rotation.z = sign * 0.57
-  orb(wrist, -sign * 0.009, 0.043, 0.036, 0.007, 0.009, 0.002, [0xd6ac91, -1, 0.2], 16).rotation.z =
-    sign * 0.57
-  orb(wrist, sign * 0.017, 0.013, 0.026, 0.013, 0.014, 0.013, skin, 16)
+  gripSurface(
+    wrist,
+    sign,
+    [
+      [0.017, -0.029, 0.007, 0.015, 0.013, 0.85],
+      [0.015, -0.014, 0.014, 0.019, 0.015, 0.94],
+      [0.013, -0.003, 0.016, 0.018, 0.014, 0.96],
+      [0.009, 0.009, 0.018, 0.0148, 0.0126, 1],
+      [0.006, 0.015, 0.019, 0.0139, 0.012, 1],
+      [0.002, 0.021, 0.018, 0.012, 0.011, 0.97],
+      [-0.003, 0.027, 0.017, 0.011, 0.0106, 1],
+      [-0.006, 0.03, 0.016, 0.0114, 0.0109, 0.98],
+      [-0.0069, 0.031, 0.0158, 0.0111, 0.0106, 0.83],
+      [-0.008, 0.032, 0.0156, 0.011, 0.0105, 1],
+      [-0.014, 0.037, 0.014, 0.0102, 0.01, 1.05],
+      [-0.021, 0.042, 0.013, 0.009, 0.009, 1.07],
+      [-0.025, 0.044, 0.013, 0.006, 0.006, 1.04],
+      [-0.027, 0.045, 0.013, 0, 0, 1],
+    ],
+    true,
+  )
+  const nail = orb(
+    wrist,
+    -sign * 0.017,
+    0.039,
+    0.023,
+    0.0065,
+    0.008,
+    0.0019,
+    [0xdeb197, -1, 0.22],
+    16,
+  )
+  nail.rotation.set(-0.19, 0.08 * sign, sign * 0.87)
 }
 export function equipment() {
   const scene = new T.Scene(),
@@ -35,7 +117,7 @@ export function equipment() {
   box(phone, 0, 0, 0, 0.098, 0.189, 0.013, iron, 0.006)
   box(phone, 0, 0, 0.005, 0.096, 0.187, 0.008, black, 0.004)
   box(phone, -0.05, 0.037, 0, 0.004, 0.03, 0.004, rubber)
-  hand(phone, -1)
+  hand(phone, -1, true)
   const shell = cameraModel(cam, 0, 0, 0)
   shell.rotation.y = pi
   const grip = group(cam, 0.056, 0.021, 0)

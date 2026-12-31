@@ -1,4 +1,33 @@
+// Three lists follow the stable construction order of the villa. Older
+// checkpoints omit the room and start with the original furniture poses.
+function validRoom(r) {
+  const list = (a, n, ok) => Array.isArray(a) && a.length === n && a.every(ok)
+  const tuple = (a, n) => list(a, n, (v) => Number.isFinite(v) && Math.abs(v) <= 16)
+  const bit = (v) => v === 0 || v === 1
+  const motion = (a) => tuple(a, 11) && Math.abs(Math.hypot(...a.slice(7)) - 1) < 0.001
+  return (
+    !!r &&
+    list(
+      r.bodies,
+      11,
+      (a) =>
+        tuple(a, 13) &&
+        Math.abs(a[2]) <= 0.22 &&
+        a[3] >= 0 &&
+        a[3] <= Math.PI / 2 &&
+        Math.hypot(a[4], a[5]) <= 1.001 &&
+        a[6] >= 0 &&
+        bit(a[10]) &&
+        a[11] >= 0 &&
+        a[11] <= 0.72 &&
+        bit(a[12]),
+    ) &&
+    list(r.dishes, 15, (a) => a === null || tuple(a, 2) || (motion(a) && bit(a[6]))) &&
+    list(r.pieces, 19, (a) => tuple(a, 2) || (motion(a) && a[2] >= 0 && a[2] <= 0.39 && a[3] >= 0))
+  )
+}
 export function validCheckpoint(s) {
+  if (s?.room !== undefined && !validRoom(s.room)) return false
   if (!s || !Number.isInteger(s.stage) || s.stage < 0 || s.stage > 13) return false
   if (s.stage >= 5 && !['salon', 'dining'].includes(s.base)) return false
   if (s.difficulty !== undefined && ![0, 1].includes(s.difficulty)) return false

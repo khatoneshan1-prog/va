@@ -113,8 +113,43 @@ export function dynamics(w) {
       z + rz + Math.max(0, high * b.tz),
     )
   }
-  function reset() {
-    for (const b of w.bodies) {
+  // Save only dynamic values. Collider bounds, floor heights and links are
+  // always reconstructed from the authored villa on load.
+  function capture() {
+    return {
+      bodies: w.bodies.map((b) => [
+        b.root.position.x,
+        b.root.position.z,
+        b.angle,
+        b.roll,
+        b.tx,
+        b.tz,
+        b.fall,
+        b.vx,
+        b.vz,
+        b.spin,
+        +b.sleep,
+        b.cool,
+        +b.contact,
+      ]),
+      dishes: w.dishes.map((a) =>
+        a.broken
+          ? [a.shards.position.x, a.shards.position.z]
+          : a.flying
+            ? [
+                ...a.root.position.toArray(),
+                a.vx,
+                a.vy,
+                a.vz,
+                +a.onTop,
+                ...a.root.quaternion.toArray(),
+              ]
+            : null,
+      ),
+    }
+  }
+  function reset(saved) {
+    for (const [i, b] of w.bodies.entries()) {
       b.root.position.copy(b.origin)
       Object.assign(b, {
         vx: 0,
@@ -129,14 +164,48 @@ export function dynamics(w) {
         cool: 0,
         contact: false,
       })
+      if (saved) {
+        const [x, z, angle, roll, tx, tz, fall, vx, vz, spin, sleep, cool, contact] =
+          saved.bodies[i]
+        b.root.position.set(x, b.origin.y, z)
+        Object.assign(b, {
+          angle,
+          roll,
+          tx,
+          tz,
+          fall,
+          vx,
+          vz,
+          spin,
+          sleep: !!sleep,
+          cool,
+          contact: !!contact,
+        })
+      }
       sync(b)
     }
-    for (const a of w.dishes) {
+    for (const [i, a] of w.dishes.entries()) {
       a.b.root.add(a.root)
       a.root.position.copy(a.rest)
       a.root.quaternion.copy(a.home)
       a.shards.visible = a.flying = a.broken = false
       a.root.visible = true
+      const data = saved?.dishes[i]
+      if (!data) continue
+      if (data.length === 2) {
+        a.shards.position.set(data[0], a.b.origin.y + 0.021, data[1])
+        a.shards.visible = a.broken = true
+        a.root.visible = false
+      } else {
+        w.scene.add(a.root)
+        a.root.position.fromArray(data)
+        a.root.quaternion.fromArray(data, 7)
+        a.vx = data[3]
+        a.vy = data[4]
+        a.vz = data[5]
+        a.flying = true
+        a.onTop = !!data[6]
+      }
     }
   }
   // Reserve the full sweep, including the handle and a walking margin on
@@ -313,5 +382,5 @@ export function dynamics(w) {
     }
   }
   reset()
-  return { reset, tick }
+  return { reset, tick, capture }
 }

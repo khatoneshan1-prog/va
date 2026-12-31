@@ -59,9 +59,20 @@ export function looseObjects(w) {
     freeze(shards)
     pieces.push({ x, y, z, a, mesh, type, rest, shards, tilt: 0, block: { l: floor } })
   }
+  // Keep the support point even after the table has left the shards behind.
+  for (const t of pieces) t.origin = [t.x, t.z]
+  const capture = () =>
+    pieces.map((t) =>
+      t.falling
+        ? [t.x, t.z, t.travel, t.v, ...t.mesh.position.toArray(), ...t.mesh.quaternion.toArray()]
+        : [t.x, t.z],
+    )
   const reset = (s) => {
     s.fallen ??= []
     for (const [i, t] of pieces.entries()) {
+      const data = s.room?.pieces[i] ?? t.origin
+      t.x = data[0]
+      t.z = data[1]
       t.travel = 0
       t.v = 0
       t.falling = t.asleep = false
@@ -71,6 +82,13 @@ export function looseObjects(w) {
       t.mesh.visible = true
       if (t.shards) t.shards.visible = false
       if (s.fallen.includes(i)) settle(t)
+      else if (data.length === 11) {
+        t.travel = data[2]
+        t.v = data[3]
+        t.mesh.position.fromArray(data, 4)
+        t.mesh.quaternion.fromArray(data, 7)
+        t.falling = true
+      }
     }
   }
   function settle(t) {
@@ -121,5 +139,5 @@ export function looseObjects(w) {
       }
     }
   }
-  return { pieces, reset, tick }
+  return { pieces, reset, tick, capture }
 }

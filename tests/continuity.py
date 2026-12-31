@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         path=root / 'scratch' / 'qa.js', content_type='application/javascript'))
     # Observe the final mixed signal after the compressor without changing the route to speakers.
     page.add_init_script("""
-    localStorage.setItem('villa5.prefs',JSON.stringify({quality:0,adaptive:false,autoTalk:true}))
+    localStorage.setItem('villa5.prefs',JSON.stringify({quality:0,adaptive:false,stats:true,autoTalk:true}))
     window.AudioContext = class extends window.AudioContext {
         createDynamicsCompressor() {
             const compressor=super.createDynamicsCompressor()
@@ -128,5 +128,11 @@ with sync_playwright() as pw:
     print('Simulated idle pass', simulated)
     assert simulated['count'] == 9000 and not simulated['dark']
     assert simulated['mode'] == 'play' and simulated['audio'] == 'running'
+    page.evaluate("document.querySelector('#pause').click()")
+    summary = page.locator('#panel .timings')
+    summary.locator('summary').evaluate('el=>el.click()')
+    assert 'FPS' in summary.inner_text() and 'P95' in summary.inner_text()
+    assert page.evaluate('qa.world.meter.summary().count')>=report['frames']-1
+    print('Pause report',summary.inner_text())
     assert not errors, errors
     browser.close()

@@ -214,6 +214,7 @@ export function haunting(world) {
     hiding = hidden ? hiding + dt : 0
     if (!hidden) heard = false
     let indoors = p.z < 8.9
+    let reaction
     let answer = false
     let printed = false
     if (world.tray.active) {
@@ -231,6 +232,7 @@ export function haunting(world) {
         remaining = music = 0
         if (origin) {
           sound('shutter', origin)
+          reaction = 'liveStill'
           printed = true
         }
       }
@@ -255,6 +257,7 @@ export function haunting(world) {
       world.bird.rotation.y = pi + Math.min(1, elapsed / 3.2) * pi * 2
       if (note < 5 && elapsed > note * 0.52) chime(world.bird.position, note++)
       if (note === 5 && elapsed > 4.42) {
+        reaction = 'liveBox'
         chime(behind(p, 0.88), note++)
         sound('inhale', behind(p, 0.38))
       }
@@ -377,6 +380,7 @@ export function haunting(world) {
             steps++
           }
           if (steps === 2 && phase >= 2.93) {
+            reaction = 'liveGlass'
             sound('tapGlass', pane)
             steps++
           }
@@ -420,6 +424,7 @@ export function haunting(world) {
           }
           if (phase > 3.44 && steps === 1) {
             steps++
+            if (refuge.hide === 'wardrobe') reaction = 'liveSlats'
             sound('inhale', origin)
           }
         }
@@ -544,7 +549,7 @@ export function haunting(world) {
     uniforms.lightning.value = indoors
       ? 0
       : Math.pow(Math.max(0, Math.sin(t * 0.357)), 145) * (0.48 + 0.26 * Math.cos(t * 22))
-    return { lamps, beam, hush, stress, aperture, answer, printed }
+    return { lamps, beam, hush, stress, aperture, answer, printed, reaction }
   }
   return {
     reset,

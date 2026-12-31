@@ -1,3 +1,4 @@
+import { timingReport } from './performance.js'
 import { farewell, hold, strike } from './direction.js'
 import { flip, resetPower, survival } from './power.js'
 import { outcomes } from './runs.js'
@@ -118,6 +119,7 @@ function change(next) {
   allowed = 0
   if (world) {
     world.holding = null
+    world.monitorPlay = next === 'play'
     lights.burst.value = 0
     lights.latent.value = 0
     if (next === 'intro' || next === 'ending') sceneMotion = 0
@@ -196,8 +198,10 @@ function pause() {
     recordStart()
   }
   change('panel')
+  const sample = world.meter.summary()
+  const report = () => prefs.stats ? timingReport(sample, world.profile, tr) : ''
   let panel = () =>
-    dialog('pause', '<p>' + objective() + '</p>', [
+    dialog('pause', '<p>' + objective() + '</p>' + report(), [
       ['resume', resume],
       ['bag', journal],
       ['help', () => dialog('help', note('guide') + note('keys'), [['back', panel]])],
@@ -456,6 +460,7 @@ async function start(continuing = false) {
       haunt = haunting(world)
     }
     await audio
+    world.meter.clear()
     $('progress').value = 1
     if (continuing && read('game')) reset(read('game'))
     else {
@@ -1191,6 +1196,7 @@ function play(dt) {
     dread.lamps *= 0.14
     dread.beam = 0.39 + 0.45 * Math.pow(Math.cos(36 * time), 2)
   }
+  if (dread.reaction) world.kit.chat(dread.reaction)
   if (dread.printed) say('pressReply')
   if (world.tray.complete && !state.notes.includes('proofNote')) {
     state.notes.push('proofNote')
@@ -1679,6 +1685,15 @@ let input = controls(
     }
   },
 )
+// Event timestamps and performance.now share a time origin in modern browsers.
+// Ignore hovering, menu input, and release events that reset the current scene.
+function timeInput(event) {
+  if (!prefs.stats || !playing() || (event.type === 'pointermove' && !event.buttons && !document.pointerLockElement)) return
+  world.meter.input(event.timeStamp)
+}
+for (const kind of ['pointerdown', 'pointermove', 'keydown'])
+  window.addEventListener(kind, timeInput, { passive: true, capture: true })
+
 function setup() {
   dialog(
     'new',
@@ -1783,6 +1798,7 @@ function fitScreen() {
   root.style.setProperty('--vh', h * 0.01 + 'px')
   if (portrait !== w < h) {
     portrait = w < h
+    world?.resetTiming?.()
     if (portrait) mix(0, 'panel', p, 0, false, false)
     if (!portrait && started) audioStart()
     last = performance.now()
@@ -1794,6 +1810,7 @@ fitScreen()
 window.addEventListener('resize', fitScreen)
 window.visualViewport?.addEventListener('resize', fitScreen)
 document.addEventListener('visibilitychange', () => {
+  world?.resetTiming?.()
   if (document.hidden && playing()) pause()
 })
 window.addEventListener('blur', () => input.reset())

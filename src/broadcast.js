@@ -239,6 +239,10 @@ export function equipment() {
       live13: 800,
       live7: -540,
       liveCrash: 775,
+      liveGlass: 931,
+      liveSlats: 880,
+      liveStill: 431,
+      liveBox: 215,
     }
     goal = Math.max(2400, goal + (spike[key] ?? Math.random() * 270 - 112))
     unread = true
@@ -252,10 +256,10 @@ export function equipment() {
       next = clock + 5 + Math.random() * 8
       const pool =
         stage < 2
-          ? [0, 1, 2, 3, 4, 5]
+          ? [0, 1, 2, 3, 4, 5, 16, 17, 20, 23]
           : stage < 6
-            ? [3, 5, 6, 7, 8, 9]
-            : [8, 9, 10, 11, 12, 13, 14, 15]
+            ? [3, 5, 6, 7, 8, 9, 17, 18, 19, 22, 23, 26]
+            : [8, 9, 10, 11, 12, 13, 14, 15, 18, 21, 22, 23, 24, 25, 26, 27]
       if (quiet > 4) chat('aside' + pool[Math.floor(Math.random() * pool.length)])
     }
     if (mode === 'live') unread = false

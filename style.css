@@ -1157,3 +1157,9 @@ html.portrait body>*:not(#rotate){visibility:hidden}
   #panel:has(.setup)>h2{font-size:21px;margin-bottom:4px}
   #options button{height:clamp(29px,9.9vh,37px)}
 }
+
+#panel .timings{border-block:1px solid #dfc19e38;color:#dbbf99;font-size:clamp(13px,2.7vh,16px);margin-block:.75em;padding-block:.56em}
+#panel .timings summary{cursor:pointer;min-height:30px;line-height:30px}
+#panel .timings div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2em 1em;color:#e4e0d9;margin-block:.4em}
+#panel .timings bdi{font:12px Mono;color:#edce9c}
+#panel .timings small{display:block;color:#b5b4af;margin-block:.7em;line-height:1.55}

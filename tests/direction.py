@@ -43,6 +43,8 @@ with sync_playwright() as pw:
  assert ev('qa.world.inGlass && !qa.world.echo.root.visible')
  ev('qa.stepScene(16)')
  snap('mist')
+ assert ev('qa.world.kit.snapshot().queue.some(q=>q.key==="liveGlass")')
+ assert ev('qa.world.holding!=="live"')
  assert ev('!qa.world.inGlass && qa.world.glassBreath>0')
  ev('qa.pose(-7.72,0,-1.45,Math.PI,0)')
  snap('away')

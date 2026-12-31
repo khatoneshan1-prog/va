@@ -2,6 +2,7 @@ import { drawReflection } from './mirror.js'
 import { reflection } from './direction.js'
 import { visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
+import { playMeter } from './performance.js'
 import { resolution, frameBudget } from './quality.js'
 import { bakeOcclusion } from './occlusion.js'
 import * as T from 'three'
@@ -110,10 +111,12 @@ export async function renderWorld(progress) {
     stamp = performance.now(),
     prev = 0
   const budget = frameBudget()
+  world.meter = playMeter()
   const intervals = new Float32Array(120)
   let cursor = 0,
     filled = 0
   world.resetTiming = () => {
+    world.meter.interrupt()
     prev = frames = cursor = filled = 0
     stamp = performance.now()
     $('stats').textContent = ''
@@ -135,6 +138,7 @@ export async function renderWorld(progress) {
     const now = performance.now(),
       delay = prev ? (now - prev) / 1000 : 0
     prev = now
+    if (prefs.stats && world.monitorPlay) world.meter.frame(now, delay)
     const scale = budget(delay, prefs)
     const width = Math.round(window.visualViewport?.width || innerWidth),
       height = Math.round(window.visualViewport?.height || innerHeight)

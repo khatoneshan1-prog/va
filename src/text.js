@@ -1,10 +1,10 @@
 const lines = `
-padlock|Locked|قفل است
-stepBack|Step clear of the door.|از جلوی در کنار برو.
-needCode|The lock has three numbers.|قفل سه رقمی است.
+padlock|Locked|قفل شده
+stepBack|Step clear of the door.|یه قدم از در فاصله بگیر.
+needCode|It takes a three-digit code.|رمز این قفل سه‌رقمیه.
 unlock|Unlock|باز کردن قفل
 enterCode|Enter code|وارد کردن رمز
-movingDoor|Door in motion|در دارد حرکت می‌کند
+movingDoor|Wait for the door to stop.|صبر کن تا در وایسه.
 title|Abandoned Villa|ویلای متروکه
 tag|Some promises should never be made.|بعضی قول‌ها رو نباید داد.
 new|New Game|بازی جدید
@@ -28,9 +28,9 @@ low|Low|پایین
 medium|Medium|متوسط
 high|High|بالا
 padSize|Touch control size|اندازهٔ دکمه‌های لمسی
-opacity|Control opacity|وضوح دکمه‌ها
+opacity|Control opacity|شفافیت دکمه‌ها
 sensitivity|Look sensitivity|حساسیت چرخش دوربین
-volume|Master volume|صدای کلی
+volume|Master volume|بلندی صدا
 music|Music|موسیقی
 fx|Effects|جلوه‌های صوتی
 gentle|Reduce flashing and camera shake|کاهش سوسوی نور و لرزش دوربین
@@ -47,16 +47,16 @@ record|Recording camera|دوربین فیلم‌برداری
 use|Interact|تعامل
 tape|Last recording|آخرین فیلم ضبط‌شده
 inventory|Inventory|وسایل
-empty|Nothing collected yet.|هنوز چیزی برنداشته‌ای.
+empty|Nothing collected yet.|هنوز چیزی برنداشتی.
 retry|Retry checkpoint|تلاش دوباره از آخرین ذخیره
 dead|It kept you|گرفتارت کرد
 advice|Break its line of sight before hiding. Crouch and turn off your light to slip away.|اول از جلو چشمش دور شو. بعد چراغو خاموش کن، بشین و یه جا قایم شو.
 saved|Checkpoint saved|بازی ذخیره شد
 offline|Ready offline|آمادهٔ بازی آفلاین
 nosave|Local storage unavailable. Keep this tab open.|ذخیره‌سازی در دسترس نیست. این صفحه را باز نگه دار.
-loadfail|Could not load the game. Check WebGL 2 and the downloaded files.|بازی بارگذاری نشد. پشتیبانی از وب‌جی‌ال ۲ و فایل‌های دانلودشده را بررسی کن.
+loadfail|Could not load the game. Check WebGL 2 and the downloaded files.|بازی باز نشد. فایل‌های دانلودشده و پشتیبانی مرورگر از WebGL 2 رو بررسی کن.
 help|Controls|راهنمای بازی
-guide|Move with the left stick and drag to look. Aim and tap the hand to interact. Tap sprint or crouch to toggle. Film clues with the camera. Review evidence in the journal. If you’re followed, break line of sight before hiding.|با اهرم سمت چپ حرکت کن و با کشیدن انگشت اطراف را ببین. نشانه را روی وسیله بگیر و دکمهٔ دست را بزن. برای دویدن یا نشستن یک بار بزن. از سرنخ‌ها فیلم بگیر و در دفترت مرورشان کن. اگر تعقیبت کردند، قبل از پنهان شدن از دیدشان خارج شو.
+guide|Move with the left stick and drag to look. Aim and tap the hand to interact. Tap sprint or crouch to toggle. Film clues with the camera. Review evidence in the journal. If you’re followed, break line of sight before hiding.|با دکمهٔ گردِ سمت چپ حرکت کن. برای نگاه کردن به اطراف، انگشتت رو روی صفحه بکش. نشونه رو روی وسایل بگیر و دکمهٔ دست رو بزن. برای دویدن یا نشستن یه بار بزن، برای برگشتن به حالت عادی دوباره بزن. از سرنخ‌ها فیلم بگیر و توی دفترت مرورشون کن. اگه افتاد دنبالت، اول از دیدش خارج شو، بعد قایم شو.
 keys|WASD move · Drag or arrows look · E use · Shift sprint · C crouch · F light · R record · P phone · Double-click for mouse look · I journal · Esc pause|حرکت WASD · نگاه با کشیدن یا جهت‌ها · تعامل E · دویدن Shift · نشستن C · چراغ F · ضبط R · گوشی P · دو کلیک برای قفل نشانگر · کیف I · توقف Esc
 tip|Left stick to move  ·  Drag to look  ·  Hand to interact|اهرم چپ برای حرکت · کشیدن برای نگاه · دست برای تعامل
 tipPC|WASD to move  ·  Drag to look  ·  E to interact|حرکت WASD · کشیدن برای نگاه · تعامل E
@@ -67,6 +67,12 @@ preset|Match quality|طبق کیفیت
 native|Native|وضوح نمایشگر
 adaptive|Dynamic resolution|تنظیم خودکار وضوح
 stats|Show resolution and FPS|نمایش وضوح و نرخ فریم
+results|Performance during play|عملکرد حین بازی
+session|Play time, FPS and last resolution|زمان بازی، نرخ فریم و آخرین وضوح
+intervals|Frame time · median / P95|زمان هر فریم · میانه و صدک ۹۵
+stalls|Frames of 100 ms or more|فریم‌های ۱۰۰ میلی‌ثانیه‌ای و بیشتر
+inputLag|Input to drawing · P95|از لمس تا شروع ترسیم · صدک ۹۵
+timingHelp|Recent samples while the counter was on. Input ends at the start of drawing. Display delay is extra.|نمونه‌های اخیر وقتی شمارنده روشن بوده. زمان لمس تا شروع ترسیم محاسبه شده و تأخیر نمایشگر را شامل نمی‌شود.
 rotate|Turn your device sideways|گوشی را افقی بگیر
 end|Ending 1 of 3 · The passenger|پایان ۱ از ۳ · مسافر
 after|Arman drove until the rain stopped. At the first red light he counted three faces in the mirror. The knocking came from under your seat.|آرمان تا وقتی بارون بند اومد، یه‌سره رانندگی کرد. پشت اولین چراغ قرمز، توی آینه سه تا صورت دید. این بار از زیر صندلی تو می‌کوبیدن.
@@ -115,17 +121,17 @@ leave|Leave hiding place|بیرون آمدن
 tv|Switch on television|روشن کردن تلویزیون
 develop|Develop the photograph|ظاهر کردن عکس
 dimLamp|Turn off the flashlight|چراغ‌قوه را خاموش کن
-unsafe|Lose her first.|اول گمش کن.
+unsafe|Lose her first.|اول از دیدش خارج شو.
 lookTray|Examine the tray|بررسی سینی
-noPaper|Me — Nothing in the developer. Just my reflection.|من — توی محلول ظهور چیزی نیست. فقط بازتاب خودمه.
+noPaper|Me — Nothing in the developer. Just my reflection.|من — توی سینی هیچی نیست… فقط صورت خودمو می‌بینم.
 pressReply|Me — That shutter was behind me.|من — صدای شاتر از پشت سرم اومد.
 pressStill|Me — That’s the wardrobe behind me.|من — این همون کمدیه که پشت سرمه.
 gramophone|Play the record|پخش صفحه
 spinning|Record playing|در حال پخش صفحه
 musicFirst|Me — That tune carries right down the stairs.|من — صدای این آهنگ تا پایین پله‌ها می‌ره.
-musicSecond|Me — Let her follow the music. I need to move.|من — بذار دنبال صدا بیاد. باید از اینجا برم.
+musicSecond|Me — Let her follow the music. I need to move.|من — تا حواسش به آهنگه باید در برم.
 bird|Wind the music box|کوک کردن جعبهٔ موسیقی
-birdSong|Me — I know this tune. Mum used to hum it.|من — این آهنگ رو بلدم. مامانم همیشه زمزمه‌اش می‌کرد.
+birdSong|Me — Mum used to hum that. How does it go again?|من — مامانم اینو زیر لب می‌خوند… بقیه‌ش چی بود؟
 birdReply|The Witness — You missed a note.|شاهد — یه نُت رو جا انداختی.
 tvOff|Switch off television|خاموش کردن تلویزیون
 static|Me — That’s our hallway. The cord’s been cut.|من — این که راهروی خودمونه. سیمش رو بریدن.
@@ -142,7 +148,7 @@ ready|The backup camera is running.|دوربین دوم در حال ضبط اس�
 talk|Talk to Arman|صحبت با آرمان
 portrait|Family portrait|عکس خانوادگی
 recording|Recording|در حال ضبط
-recordhint|Keep the subject in frame.|قاب دوربین را ثابت نگه دار.
+recordhint|Keep the subject in frame.|سوژه رو توی کادر نگه دار.
 press|Newspaper clipping|بریدهٔ روزنامه
 pressText|October 1927. The inquest into the fire at Nouri Studio has reopened. A neighbour heard a woman beating on the cellar door long after the photographer told the firemen his wife was away. Davoud Nouri has since disappeared. His daughter Mina is staying with relatives.|مهر ۱۳۰۶. تحقیق دربارهٔ آتش‌سوزی عکاسخانهٔ نوری از سر گرفته شد. داوود نوری به مأموران اطفائیه گفته بود همسرش در سفر است. یکی از همسایگان می‌گوید پس از رسیدن مأموران هنوز صدای زنی را می‌شنیده که به درِ زیرزمین می‌کوبیده. از داوود نوری خبری در دست نیست. مینا، دختر خانواده، نزد بستگانش به سر می‌برد.
 portraitText|Davoud and Mina, 1927. The shape between them only appears on video. Arman was standing just where she looked.|داوود و مینا، ۱۳۰۶. توی عکس بینشان خالی است. فقط توی فیلم می‌شود صورت زن را دید. نگاهش درست به جایی است که آرمان ایستاده بود.
@@ -152,30 +158,30 @@ key|Attic key|کلید زیرشیروانی
 letter|Mina’s letter|نامهٔ مینا
 letterText|Dear Aunt, I found Mother’s things behind the glass plates. Father locked the screening room again. I copied his combination onto a spoiled negative upstairs. The key is yours. If he comes back, please take me away before he finds the film. Mina|خاله جان، وسایل مادر را پشت شیشه‌های عکاسی پیدا کردم. پدر باز اتاق نمایش را قفل کرده. رمزش را روی یکی از نگاتیوهای خرابِ زیرشیروانی خط انداختم. کلید را برایت گذاشتم. اگر پدر برگشت، قبل از اینکه فیلم را پیدا کند بیا دنبالم. مینا
 plate|Glass negative|نگاتیو شیشه‌ای
-transcribe|Trace the scratches|رونویسی خط‌ها
+transcribe|Trace the scratches|کپی کردن خراش‌ها
 plateText|Three groups of cuts under the silver coating. The light picks them up at an angle.|زیر لایهٔ نقره سه دسته خراش افتاده. نور که کج می‌تابد، پیدایشان می‌شود.
 reel|The last reel|آخرین حلقهٔ فیلم
 reelText|Davoud’s last take. Through the smoke he holds the door closed. “I promise I’ll open it as soon as the film runs out.” The strip loops back on itself. From behind the door Rana knocks twice. The second camera catches the same two knocks, here and now.|آخرین برداشت داوود. از لای دود پیداست که در را محکم گرفته. «قول می‌دم تا فیلم تموم شد در رو باز کنم.» دو سر فیلم را به هم چسبانده‌اند. رعنا از پشت در دو بار می‌کوبد. همین حالا صدای همان دو ضربه از دوربین دوم می‌آید.
 wrong|The latch did not move.|زبانه تکان نخورد.
 dial|Enter three digits|سه رقم وارد کن
 ghost|The Witness|شاهد
-intro0|Me — We’re live. Can you hear the rain over the engine?|من — صدام میاد بچه‌ها؟ این‌قدر بارون میاد که صدای موتور رو هم نمی‌شنوم.
-intro1|Arman — {name}, I agreed to one night. Where did twenty-four hours come from?|آرمان — {name}، قرارمون یه شب بود. بیست‌وچهار ساعت رو از کجا آوردی؟
-intro2|Me — You still owe me for our first stream. Your mum was our only viewer.|من — لایو اولمون یادت رفته؟ اگه مامانت نمی‌اومد یه نفرم نگاهمون نمی‌کرد.
-intro3|Arman — She called twice on the way. I told her I’d get you home safe.|آرمان — تو راه دو بار زنگ زده. بهش گفتم خودم سالم می‌رسونمت خونه.
-intro4|Me — You heard it here. I won’t leave the villa for a whole day. I promise.|من — بچه‌ها، همه شنیدین دیگه. تا فردا همین موقع پامو از ویلا بیرون نمی‌ذارم. قول می‌دم.
-intro5|Arman — {name}, keep an eye on the round window.|آرمان — {name}، حواست به اون پنجره گِرده باشه.
+intro0|Me — We’re live. Can you hear me over the rain?|من — خب، لایویم! بچه‌ها صدام میاد یا فقط صدای بارونه؟
+intro1|Arman — Hang on, {name}. Twenty-four hours? You said one night.|آرمان — یه لحظه، {name}… بیست‌وچهار ساعت؟ به من که گفتی یه شب!
+intro2|Me — Your mum’s watching, Arman. Remember when she was our entire audience?|من — آرمان، مامانت اومد تو لایو! یادته اولین بار فقط خودِ اون نگامون می‌کرد؟
+intro3|Arman — She’s called twice already. Mum, I’ll get us both home. Promise.|آرمان — تا حالا دو بار زنگ زده. مامان جان، قول می‌دم جفتمون سالم برگردیم خونه.
+intro4|Me — You all heard him. Here’s my promise. I’m staying in that villa till this time tomorrow.|من — خب، اینم از قول آرمان. منم قول می‌دم تا فردا همین موقع پامو از ویلا بیرون نذارم.
+intro5|Arman — {name}, see that round window? Keep the camera on it.|آرمان — {name}، اون پنجرهٔ گِرد رو می‌بینی؟ دوربینو بگیر سمتش.
 chat0|Arman — Leave the gate open, will you?|آرمان — درو نبندیا، باشه؟
 gateReply|Me — You can still wait in the car.|من — هنوزم می‌تونی تو ماشین بمونی.
-gateEnd|Arman — If that door shuts, I want to be on your side of it.|آرمان — اگه بازم در قفل شد چی؟ می‌خوام این‌ورش پیش تو باشم.
+gateEnd|Arman — If that gate shuts, I want to be on the same side as you.|آرمان — اگه در بسته شه، نمی‌خوام من یه طرفش باشم، تو یه طرفش.
 paperAsk|Me — He told the firemen she wasn’t even here.|من — به مأمورا گفته زنش اصلاً اینجا نبوده.
-paperAnswer|Arman — Then who was knocking when they got here?|آرمان — پس وقتی رسیدن کی داشته به در می‌کوبیده؟
+paperAnswer|Arman — So who was banging on the door when they got there?|آرمان — پس وقتی رسیدن، کی داشته می‌کوبیده به در؟
 paperPromise|Arman — If we lose each other, meet me at the car.|آرمان — اگه همدیگه رو گم کردیم، بیا دم ماشین.
 secondCamera|Arman — Where do you want the wide shot?|آرمان — دوربین دومو کجا بذارم؟
-frameAnswer|Me — Somewhere we can see who comes down those stairs.|من — یه جایی که ببینیم کی از اون پله‌ها میاد پایین.
-chat1|Arman — The lights are dead. Think they kept a spare fuse?|آرمان — هیچی روشن نمی‌شه. فکر می‌کنی فیوز یدکی داشته باشن؟
+frameAnswer|Me — Point it at the stairs. I want to see who comes down.|من — رو به پله‌ها بذار. ببینیم کی میاد پایین.
+chat1|Arman — No power. Any chance they left a spare fuse?|آرمان — برق نداریم. می‌گی یه فیوز یدکی اینجا پیدا می‌شه؟
 fuseFound|Me — Got one. Where’s the box?|من — پیدا کردم. جعبه‌فیوز کجاست؟
-fuseReply|Arman — I saw thick cables going downstairs. Let’s follow them.|آرمان — اون سیمای کلفتو دیدی؟ می‌رفتن پایین. بیا ببینیم کجا می‌رن.
+fuseReply|Arman — Those thick cables go downstairs. Come on.|آرمان — دیدی اون سیما از کجا رد می‌شدن؟ بیا بریم پایین.
 chat2|Arman — Hold still. Listen to the floor above us.|آرمان — وایسا. گوش کن ببین از بالا چی میاد.
 stepsReply|Me — We stopped walking. It didn’t.|من — آرمان، ما دوتا که وایسادیم… پس این صدای پای کیه؟
 stepsEnd|Arman — Let’s get the second camera up.|آرمان — بیا دوربین دوم رو راه بندازیم.
@@ -183,20 +189,20 @@ chat3|Arman — Face detection just picked up three people.|آرمان — صب�
 portraitReply|Me — Where?|من — کجا؟
 portraitEnd|Arman — The family picture. Hold the camera still.|آرمان — توی عکس خانوادگی. دوربین رو ثابت نگه دار.
 hello|Me — Hey, everyone! We finally made it. That’s the villa right behind me.|من — بچه‌ها چطورین؟ بالاخره رسیدیم! اینم همون ویلایی که قولشو داده بودیم.
-challenge|Arman — I said one night. He promised you a whole day. Let’s see who lasts till dawn.|آرمان — من گفتم یه شب، این آقا بهتون قول یه شبانه‌روز داده! ببینیم کی تا صبح دووم میاره.
+challenge|Arman — He promised you a whole day. I reckon he’ll be out by sunrise.|آرمان — حالا این رفیقمون به شما قول یه شبانه‌روز داده… من می‌گم تا صبحم دووم نمیاره!
 who|Me — Arman… who opened that door?|من — آرمان… اون درو کی باز کرد؟
 denial|Me — What the hell was that? No… I’m seeing things.|من — این دیگه چی بود؟… نه، فکر کنم توهم زدم.
-panic|Arman — {name}! She looked straight at me. I’m going outside.|آرمان — {name}، زل زد تو چشمام! من دارم می‌رم بیرون.
-go0|Arman — Give me your hand. Look at me! I’m not going back in there.|آرمان — دستتو بده. منو نگاه کن! به خدا دیگه پامو اون تو نمی‌ذارم.
+panic|Arman — {name}, she was looking right at me. I need some air.|آرمان — {name}… دیدی؟ زل زده بود تو چشمام! بذار برم بیرون، نفسم بالا نمیاد.
+go0|Arman — Look at me. My hands won’t stop shaking. I can’t go back in.|آرمان — منو ببین… دستامو ببین چه جوری می‌لرزه. به خدا نمی‌تونم برگردم اون تو.
 go1|Me — The backup is still running. Give me a minute to get it.|من — دوربین دوم هنوز روشنه. یه دقیقه وایسا برش دارم.
-go2|Arman — Leave it, {name}. I’ll get the car started. Come straight out.|آرمان — ولش کن، {name}، تو رو خدا! من ماشینو روشن می‌کنم، تو هم زود بیا.
-alone|Me — Arman? The handle’s gone.|من — آرمان؟ دستگیره نیست.
-aloneReply|Me — There’s a name scratched into the lock. Mina.|من — یه اسمی رو قفل کَندن… مینا.
+go2|Arman — Please, {name}. Leave it. I’ll start the car. Come straight out.|آرمان — {name}، تو رو خدا بی‌خیالش شو. من می‌رم ماشینو روشن کنم. معطل نکنیا!
+alone|Me — Arman? Where’s the handle?|من — آرمان؟… دستگیره‌ش کو؟
+aloneReply|Me — Someone scratched a name into the lock. Mina.|من — روی قفل یه اسم کَندن… مینا.
 letterReply|Me — This was meant for her aunt. It never left the house.|من — نامه رو واسه خاله‌ش نوشته. پس چرا هنوز اینجاست؟
 atticWhisper|The Witness — How long did you promise?|شاهد — قول دادی چقدر بمونی؟
-counts|Me — Three groups, just like the wheels on that lock.|من — سه دسته‌ست. قفل هم سه تا چرخ داشت.
+counts|Me — Three groups. Three wheels on the lock.|من — سه دسته‌ست… قفله هم سه تا چرخ داشت.
 chairReply|Me — That’s the same chair.|من — این همون صندلیه.
-lastFilm|Me — Our camera’s picking up the knocking. I need to see what’s there.|من — صدای در زدن از دوربین خودمون میاد. باید ببینم چی ضبط کرده.
+lastFilm|Me — That knocking’s on the backup feed. What’s it filming?|من — صبر کن… این صدای در از دوربین دومه. ببینم چی داره می‌گیره.
 vow|Me — I’m breaking my promise. Open the door.|من — زیر قولم می‌زنم. در رو باز کن.
 out0|Me — Drive, Arman. Don’t look back.|من — برو آرمان. پشت سرت رو نگاه نکن.
 out1|Arman — I heard you knocking from inside the boot.|آرمان — از توی صندوق صدات می‌اومد. داشتی در می‌زدی.
@@ -230,16 +236,32 @@ aside2|How far from town is this place?|این ویلا چقدر از شهر د�
 aside3|First time catching you guys live!|اولین باره به لایوتون می‌رسم!
 aside4|Who's staying till morning?|کیا تا صبح بیدارن؟
 aside5|Just put my headphones on. Big mistake.|هندزفری گذاشتم، بد کاری کردم
-aside6|Did the picture just move?|تابلوئه تکون خورد یا من خستم؟
+aside6|Did the picture just move?|اون تابلو تکون خورد یا چشمام خسته‌ست؟
 aside7|Turn the torch back this way|یه لحظه نور بنداز این‌ور
 aside8|Anyone else recording this?|کسی داره اسکرین رکورد می‌گیره؟
 aside9|My dog just started growling|سگم داره به گوشی غُر می‌زنه
-aside10|Please tell me Arman’s watching too|تو رو خدا بگین آرمانم تو لایوه
+aside10|Is Arman still in the chat?|بچه‌ها آرمان هنوز تو لایوه؟
 aside11|Was that a woman crying?|یه خانوم داشت گریه می‌کرد؟
 aside12|I can hear her in my left ear|صداش تو گوش چپمه
-aside13|My screen froze. Are you okay?|تصویر من پرید. خوبی؟
-aside14|You can break a promise. Just run.|قولو بی‌خیال، فقط بدو
+aside13|Did the stream freeze for everyone?|واسه شما هم تصویر گیر کرد؟
+aside14|Forget the promise. Run!|بی‌خیال قولت، فرار کن!
 aside15|I swear she knows where you are|به خدا می‌دونه کجایی
+aside16|Which camera are you using?|دوربینتون چیه؟
+aside17|Can someone pin the challenge?|یکی بگه چالش چیه تازه اومدم
+aside18|Please tell me there’s a way out back|از پشت خونه هم راه داره؟
+aside19|Did you check upstairs yet?|بالا رو هم گشتین؟
+aside20|You two are arguing like my parents|شما دوتا باز افتادین به جون هم؟
+aside21|Let’s see the footage from the other camera|تصویر اون یکی دوربینو نشون بده
+aside22|My little sister just left the room|خواهر کوچیکم گذاشت رفت از اتاق بیرون
+aside23|Anyone got headphones on? Listen closely.|هر کی هدفون داره یه لحظه دقیق گوش بده
+aside24|Can we vote to end this early?|بچه‌ها رأی بدیم تمومش کنه؟
+aside25|Mute the chat and listen|چت رو ببند گوش کن
+aside26|I’m watching this through my fingers|دارم از لای انگشتام نگاه می‌کنم
+aside27|Someone save the stream, please|یکی لایو رو سیو کنه توروخدا
+liveGlass|There was a face by your shoulder|کنار شونه‌ت یه صورت بود
+liveBox|The last note came from behind you|صدای آخری از پشت سرت اومد
+liveStill|That’s the inside of this room|این که همین اتاقه
+liveSlats|Something’s looking through the gap|داره از لای در نگاه می‌کنه
 liveCrash|Rewind! Right behind you!|بزن عقب! درست پشت سرت!
 live0|We hear the rain.|صدای بارون میاد.
 live1|Anyone else see the window?|پنجره رو دیدین؟
@@ -285,8 +307,8 @@ receipt|Studio invoice|رسید عکاسخانه
 receiptText|Rana Nouri. Twelve copies. Retouch the burn on the left cheek. Do not send a copy to the house. The last package was opened. Enclosed with the order, a photograph of my locket and a shellac record.|رعنا نوری، دوازده قطعه. جای سوختگی روی گونهٔ چپ را رتوش کنید. به خانه نفرستید. بستهٔ قبلی را باز کرده بودند. عکس گردنبندم و یک صفحهٔ گرامافون را هم همراه سفارش فرستاده‌ام.
 photograph|Torn photograph|عکس پاره
 photographText|On the back, in Mina’s hand. “Mother, a week before the fire. They told me she’d already gone.”|پشت عکس، به خط مینا: «مادرم، یک هفته قبل از آتش‌سوزی. به من گفته بودند آن موقع دیگر اینجا نبوده.»
-fromLeft|The notches read from left to right.|خط‌ها را از چپ به راست می‌خواندند.
-fromRight|The emulsion faces away. Read the groups from right to left.|روی شیشه به سمت دیوار است. دسته‌ها را از راست به چپ بخوان.
+fromLeft|Read the groups from left to right.|دسته‌ها را از چپ به راست بخوان.
+fromRight|The emulsion faces away. Read the groups from right to left.|پشت شیشه رو به توست. دسته‌ها را از راست به چپ بخوان.
 complement|The dial records the gaps. Each strip once held nine marks.|قفل با تعداد خط‌های پاک‌شده باز می‌شود. هر نوار اول نُه خط داشت.
 hard0|The gate|درِ حیاط
 hard1|Inside|ورود به ویلا

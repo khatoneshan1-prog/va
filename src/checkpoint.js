@@ -45,7 +45,7 @@ export function validCheckpoint(s) {
           typeof m.name === 'string' &&
           m.name.length <= 24 &&
           typeof m.key === 'string' &&
-          /^(?:aside(?:[0-9]|1[0-5])|live(?:[0-9]|1[0-3]|Noise|Hunt|Crash|Trip|Whisper))$/.test(
+          /^(?:aside(?:[0-9]|1[0-9]|2[0-7])|live(?:[0-9]|1[0-3]|Noise|Hunt|Crash|Trip|Whisper|Glass|Box|Still|Slats))$/.test(
             m.key,
           ),
       ))

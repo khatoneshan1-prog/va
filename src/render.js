@@ -129,7 +129,7 @@ export async function renderWorld(progress) {
   }
   const carParts = vehicle.root.children
 
-  world.draw = (t, dt, lamp, record, power, drive) => {
+  world.draw = (t, dt, lamp, record, power, drive, capture) => {
     const now = performance.now(),
       delay = prev ? (now - prev) / 1000 : 0
     prev = now
@@ -169,7 +169,7 @@ export async function renderWorld(progress) {
           ' × ' +
           h +
           '   ' +
-          Math.round((frames * 1000) / (now - stamp)) +
+          ((frames * 1000) / (now - stamp)).toFixed(1) +
           ' FPS   P95 ' +
           p95.toFixed(1) +
           ' ms'
@@ -292,6 +292,7 @@ export async function renderWorld(progress) {
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles
+    capture?.()
     u.kitLight.value = 1
     world.kit.draw(
       renderer,

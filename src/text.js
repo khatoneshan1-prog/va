@@ -183,7 +183,7 @@ chat3|Arman — Face detection just picked up three people.|آرمان — صب�
 portraitReply|Me — Where?|من — کجا؟
 portraitEnd|Arman — The family picture. Hold the camera still.|آرمان — توی عکس خانوادگی. دوربین رو ثابت نگه دار.
 hello|Me — Hey, everyone! We finally made it. That’s the villa right behind me.|من — بچه‌ها چطورین؟ بالاخره رسیدیم! اینم همون ویلایی که قولشو داده بودیم.
-challenge|Arman — We’re staying till morning. Let’s see if the stories check out.|آرمان — قراره تا صبح اینجا بمونیم. ببینیم این چیزایی که می‌گن راسته یا نه.
+challenge|Arman — I said one night. He promised you a whole day. Let’s see who lasts till dawn.|آرمان — من گفتم یه شب، این آقا بهتون قول یه شبانه‌روز داده! ببینیم کی تا صبح دووم میاره.
 who|Me — Arman… who opened that door?|من — آرمان… اون درو کی باز کرد؟
 denial|Me — What the hell was that? No… I’m seeing things.|من — این دیگه چی بود؟… نه، فکر کنم توهم زدم.
 panic|Arman — {name}! She looked straight at me. I’m going outside.|آرمان — {name}، زل زد تو چشمام! من دارم می‌رم بیرون.

@@ -28,6 +28,29 @@ function validRoom(r) {
 }
 export function validCheckpoint(s) {
   if (s?.room !== undefined && !validRoom(s.room)) return false
+  const feed = s?.broadcast
+  if (
+    feed !== undefined &&
+    (!feed ||
+      !Number.isFinite(feed.clock) ||
+      feed.clock < 0 ||
+      feed.clock > 1e9 ||
+      ![feed.audience, feed.goal].every((v) => Number.isFinite(v) && v >= 0 && v < 1e9) ||
+      typeof feed.unread !== 'boolean' ||
+      !Array.isArray(feed.queue) ||
+      feed.queue.length > 3 ||
+      !feed.queue.every(
+        (m) =>
+          m &&
+          typeof m.name === 'string' &&
+          m.name.length <= 24 &&
+          typeof m.key === 'string' &&
+          /^(?:aside(?:[0-9]|1[0-5])|live(?:[0-9]|1[0-3]|Noise|Hunt|Crash|Trip|Whisper))$/.test(
+            m.key,
+          ),
+      ))
+  )
+    return false
   if (!s || !Number.isInteger(s.stage) || s.stage < 0 || s.stage > 13) return false
   if (s.stage >= 5 && !['salon', 'dining'].includes(s.base)) return false
   if (s.difficulty !== undefined && ![0, 1].includes(s.difficulty)) return false

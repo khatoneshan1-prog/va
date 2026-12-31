@@ -237,6 +237,7 @@ function inspect(k, back = resume) {
 function checkpoint() {
   if (nightmare()) return
   state.room = { ...world.dynamics.capture(), pieces: world.loose.capture() }
+  state.broadcast = world.kit.snapshot()
   state.position = { ...p }
   state.chapter = chapter(state.stage)
   state.swings = world.layout.doors.map((d) => d.sign)
@@ -247,26 +248,26 @@ function checkpoint() {
   if (!save('game', state) && !(state.stills && save('game', { ...state, stills: undefined })))
     notify('nosave')
 }
-function progress(n) {
+function progress(n, restoring = false) {
   clearExchange()
   expires = 0
   state.stage = n
   world.stage = n
-  world.kit.chat('live' + n)
+  if (!restoring && (n || !world.kit.clock)) world.kit.chat('live' + n)
   if (n !== 5) lights.latent.value = 0
   world.handle.visible = n < 7 || n === 13
   world.tray.sheet.visible = n >= 7
-  if (n === 3) exchange('fuseFound', 'fuseReply')
-  if (n === 8) exchange('letterReply')
-  if (n === 9) {
+  if (!restoring && n === 3) exchange('fuseFound', 'fuseReply')
+  if (!restoring && n === 8) exchange('letterReply')
+  if (!restoring && n === 9) {
     exchange('atticWhisper')
     sound('hiss', p)
   }
-  if (n === 10) exchange('counts')
-  if (n === 12) exchange('lastFilm')
-  hallKnock = false
+  if (!restoring && n === 10) exchange('counts')
+  if (!restoring && n === 12) exchange('lastFilm')
+  hallKnock = restoring && !!state.hallKnock
   capture = 0
-  if (n === 5) {
+  if (n === 5 && !restoring) {
     const piece = world.loose.pieces.find((q) => q.shards && q.block.l === 1 && !q.asleep)
     if (piece) piece.falling = true
     sound('sob', piece?.mesh.position ?? { x: 0, y: 3.6, z: 5 })
@@ -274,14 +275,16 @@ function progress(n) {
   }
   if (n === 6) {
     world.foe.root.visible = false
-    exchange('denial', 'panic')
-    sound('hiss', world.friend.root.position)
+    if (!restoring) {
+      exchange('denial', 'panic')
+      sound('hiss', world.friend.root.position)
+    }
   }
-  if (n === 7) {
+  if (n === 7 && !restoring) {
     ai.reset(7, p)
     exchange('alone', 'aloneReply')
   }
-  if (n === 13) {
+  if (n === 13 && !restoring) {
     setDoor(
       world.layout.doors.find((d) => d.id === 'gate'),
       true,
@@ -301,10 +304,10 @@ function progress(n) {
     if (d.id === 'attic') d.locked = n < 9
     if (d.id === 'vault') d.locked = n < 11
   }
-  checkpoint()
+  if (!restoring) checkpoint()
   updateHUD()
 }
-function reset(saved) {
+function reset(saved, arriving = false) {
   if (saved) {
     difficulty = saved.difficulty ?? 0
     newName = safeName(saved.name) || tr('visitorName')
@@ -352,7 +355,7 @@ function reset(saved) {
   world.loose.reset(state)
   world.dynamics.reset(state.room)
   world.striking = false
-  world.kit.reset()
+  if (!arriving) world.kit.reset(state.broadcast)
   usingPhone = false
   lastCue = ''
   world.variant = scenario.variant
@@ -403,7 +406,7 @@ function reset(saved) {
   position(world.vehicle, -1.88, 0, 25.61)
   world.vehicle.root.rotation.y = 0
   ai.reset(state.stage, p)
-  progress(state.stage)
+  progress(state.stage, !!saved)
   world.friend.root.visible = state.stage < 7
   for (let d of world.layout.doors) {
     if (doorHit(d, p.x, p.z, 0.235) && Math.abs(d.y - 1.35 - p.y) < 0.65) {
@@ -426,6 +429,9 @@ function reset(saved) {
       }
   }
   updateObjects(0.5)
+  // Refresh a damaged primary save only after the fallback has been
+  // applied and any door or legacy position conflicts have been resolved.
+  if (saved) checkpoint()
   if (!saved) notify(matchMedia('(pointer:coarse)').matches ? 'tip' : 'tipPC', 6)
   resume()
 }
@@ -1009,6 +1015,15 @@ function updateHUD() {
   ])
     $(id).classList.toggle('on', on)
 }
+function updateCounter(seconds) {
+  const total = Math.floor(seconds)
+  if (total === displayedSecond) return
+  displayedSecond = total
+  $('counter').textContent = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(':')
+}
+let displayedSecond = -1
 function record(dt) {
   show('finder', film)
   if (!film) {
@@ -1017,7 +1032,7 @@ function record(dt) {
   }
   elapsed += dt
   $('rec').textContent = '● ' + tr('recording')
-  $('counter').textContent = new Date(elapsed * 1000).toISOString().slice(11, 19)
+  updateCounter(elapsed)
   let id = current?.id
   if ((id === 'portrait' && state.stage === 5) || (id === 'plate' && state.stage === 9)) {
     capture += dt
@@ -1127,7 +1142,7 @@ function play(dt) {
     world.noiseUntil = time + 2.35
   }
   if (world.striking || !(time < world.noiseUntil)) $('noise').hidden = true
-  show('charge',nightmare())
+  show('charge', nightmare())
   if (nightmare()) $('charge').textContent = Math.ceil(100 * state.charge) + '%  +' + state.cells
   curtains(world.drapes, p, time, dt)
   sway(world, p, time, dt, haunt.active || world.striking)
@@ -1163,7 +1178,7 @@ function play(dt) {
       strike(world, Math.min(1, (capture - 1.018) * 4.8), time, dt, prefs.gentle)
     } else world.striking = false
     if (!hallKnock && p.z < 4) {
-      hallKnock = true
+      state.hallKnock = hallKnock = true
       const door = world.layout.doors.find((a) => a.id === 'entry')
       if (door.open) setDoor(door, false, null, 'slam', sound)
       else sound('knock', door)
@@ -1238,8 +1253,15 @@ function play(dt) {
   world.duck = duck
   world.holding = shelter ? null : film ? 'record' : usingPhone ? 'live' : torch ? 'light' : null
   $('phone').classList.toggle('on', world.holding === 'live')
-  world.draw(time, dt, torchLevel * dread.beam, film, power, false)
-  if (film) sample(dt, interference && !prefs.gentle)
+  world.draw(
+    time,
+    dt,
+    torchLevel * dread.beam,
+    film,
+    power,
+    false,
+    film ? () => sample(dt, interference && !prefs.gentle, world.kit.monitor) : null,
+  )
   mix(dt, mode, p, speed, threat, n > 6, { ...dread, hidden: !!hidden })
 }
 function drive(dt, ending) {
@@ -1402,9 +1424,7 @@ function drive(dt, ending) {
   } else foe.root.visible = false
   show('finder', !ending || t > 7)
   $('rec').textContent = '● ' + tr('recording')
-  $('counter').textContent = new Date((ending ? state.elapsed : 0) * 1000 + sceneMotion * 1000)
-    .toISOString()
-    .slice(11, 19)
+  updateCounter(world.kit.clock)
   $('view').style.filter =
     'brightness(' + Math.min(1, sceneMotion * 1.8, (duration - t) * 1.46) + ')'
   world.draw(time, dt, 0.09, false, 0, true)
@@ -1425,7 +1445,7 @@ function reportAtGate(t, dt) {
     f.camera.position.set(0, 0.211, 0.187)
     f.camera.rotation.set(0, 0, 0)
     echo.root.visible = false
-    reset()
+    reset(undefined, true)
     return
   }
   if (shot !== world.road.beat) {
@@ -1442,7 +1462,7 @@ function reportAtGate(t, dt) {
   tickDoor(g, dt, [])
   subtitle(shot === 0 ? 'hello' : shot === 1 ? 'challenge' : shot >= 3 ? 'who' : '')
   show('finder', true)
-  $('counter').textContent = '00:00:' + String(28 + Math.floor(t))
+  updateCounter(world.kit.clock)
   const pan = Math.max(0, Math.min(1, (t - 7.7) / 1.09))
   const turn = pan * pan * (3 - 2 * pan)
   for (const actor of [f, m]) {
@@ -1629,7 +1649,10 @@ let input = controls(
     record() {
       if (!hidden) {
         if (film) keepTape()
-        else recordStart()
+        else {
+          recordStart()
+          elapsed = 0
+        }
         film = !film
         sound('static')
         capture = 0
@@ -1737,7 +1760,7 @@ $('full').onclick = async () => {
 }
 if (!document.documentElement.requestFullscreen) show('full', false)
 $('skip').onclick = () => {
-  if (mode === 'intro' || mode === 'alight') reset()
+  if (mode === 'intro' || mode === 'alight') reset(undefined, true)
   else if (mode === 'parting') depart()
   else if (mode === 'ending') endGame()
 }

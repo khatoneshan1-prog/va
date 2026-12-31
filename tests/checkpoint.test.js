@@ -27,3 +27,33 @@ test('Accept legacy door booleans and both bases. Reject broken checkpoint data'
     assert.equal(validCheckpoint({ ...valid, ...bad }), false)
   assert.ok(!validCheckpoint(null))
 })
+
+test('Reject malformed audience and comment history while keeping pre-stream saves readable', () => {
+  const saved = {
+    stage: 1,
+    position: { x: 0, y: 0, z: 8, yaw: 0, pitch: 0 },
+    items: [],
+    notes: [],
+    broadcast: {
+      clock: 43.27,
+      goal: 4510.5,
+      audience: 4475,
+      unread: true,
+      queue: [
+        { name: 'Nilo', key: 'liveCrash' },
+        { name: 'Reza_V', key: 'aside15' },
+      ],
+    },
+  }
+  assert.ok(validCheckpoint(saved))
+  for (const patch of [
+    { clock: NaN },
+    { audience: Infinity },
+    { queue: Array(4).fill(saved.broadcast.queue[0]) },
+    { queue: [{ name: 'Nilo', key: 'bad' }] },
+    { queue: [null] },
+    { unread: 'no' },
+  ]) {
+    assert.ok(!validCheckpoint({ ...saved, broadcast: { ...saved.broadcast, ...patch } }))
+  }
+})

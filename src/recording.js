@@ -27,7 +27,7 @@ export function hasTape() {
   return clipFrames(getTape()).length > 0
 }
 
-function capture(interference) {
+function capture(interference, monitor) {
   const screen = $('view')
   if (!ctx || !screen.width || !screen.height) return
   const h = Math.min(screen.height, (screen.width * 9) / 16)
@@ -45,11 +45,12 @@ function capture(interference) {
     ctx.fillStyle = '#07060450'
     ctx.fillRect(0, 7, 320, 1)
   }
+  monitor(image)
   return image.toDataURL('image/jpeg', 0.72)
 }
 
-export function sample(dt, interference) {
-  clip.sample(dt, () => capture(interference))
+export function sample(dt, interference, monitor) {
+  clip.sample(dt, () => capture(interference, monitor))
 }
 
 export function keepTape() {

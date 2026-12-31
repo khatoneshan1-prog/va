@@ -10,7 +10,7 @@ await build({
       readFileSync('tests/walk.js', 'utf8') +
       `
 seedOverride=1982;window.qa={
- restart(){reset()},
+ restart(){reset()}, restore(){reset(read("game"))},
  get data(){return state}, get options(){return prefs}, get lit(){return torch}, get targetObject(){return current},
  run(seed,d=0){seedOverride=seed;difficulty=d;reset()}, get puzzle(){return solution(scenario)},
  save(){checkpoint()},get playing(){return playing()},

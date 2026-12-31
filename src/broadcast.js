@@ -136,10 +136,10 @@ export function equipment() {
   for (let i = 0; i < 6; i++) ring(torch, 0, 0, -0.137 + i * 0.009, 0.056, 0.003, iron)
   box(torch, 0, 0.033, 0.012, 0.023, 0.009, 0.039, rubber, 0.004)
   for (const model of [phone, cam, light]) freeze(model)
-  function display(root, x, y, z, w, h) {
+  function display(root, x, y, z, w, h, width = 384, height = 720) {
     const canvas = document.createElement('canvas')
-    canvas.width = 384
-    canvas.height = 720
+    canvas.width = width
+    canvas.height = height
     const map = new T.CanvasTexture(canvas)
     map.colorSpace = T.SRGBColorSpace
     map.generateMipmaps = false
@@ -150,7 +150,7 @@ export function equipment() {
     return [canvas.getContext('2d'), map]
   }
   const [ctx, texture] = display(phone, 0, 0, 0.0095, 0.089, 0.171)
-  const [lcd, led] = display(cam, 0.027, -0.004, 0.059, 0.115, 0.074)
+  const [lcd, led] = display(cam, 0.027, -0.004, 0.059, 0.115, 0.074, 320, 206)
   const badge = document.getElementById('phone'),
     feed = document.getElementById('feed')
   const names = [
@@ -178,21 +178,53 @@ export function equipment() {
     next,
     changed,
     unread,
-    oldTime = -1,
+    monitorReady = false,
     clock,
     quiet,
     previous
-  function reset() {
-    stream = clock = quiet = 0
-    goal = audience = 3900 + Math.floor(Math.random() * 2900)
+  function reset(saved) {
+    monitorReady = false
+    stream = quiet = 0
+    clock = saved?.clock ?? 0
+    audience = saved?.audience ?? 3900 + Math.floor(Math.random() * 2900)
+    goal = saved?.goal ?? audience
     last = ''
-    queue = []
-    next = 5
+    queue = saved?.queue.map(({ key, name }) => ({ key, name })) ?? []
+    next = clock + 5
     previous = -1
     changed = true
-    unread = false
-    badge.classList.remove('unread')
+    unread = saved?.unread ?? false
+    badge.classList.toggle('unread', unread)
     feed.textContent = ''
+  }
+  function snapshot() {
+    return { clock, audience, goal, unread, queue: queue.map(({ key, name }) => ({ key, name })) }
+  }
+  // Reuse the exact pre-overlay camera sample for the LCD, so recordings
+  // contain neither a floating camera nor a recursively reflected LCD.
+  function monitor(frame) {
+    lcd.fillStyle = '#081113'
+    lcd.fillRect(0, 0, 320, 206)
+    lcd.drawImage(frame, 0, 13, 320, 180)
+    lcd.strokeStyle = '#f5f0ddbd'
+    lcd.lineWidth = 2
+    for (const x of [18, 302])
+      for (const y of [29, 177]) {
+        lcd.beginPath()
+        lcd.moveTo(x + (x === 18 ? 17 : -17), y)
+        lcd.lineTo(x, y)
+        lcd.lineTo(x, y + (y === 29 ? 13 : -13))
+        lcd.stroke()
+      }
+    lcd.fillStyle = '#b52529'
+    lcd.fillRect(32, 35, 73, 23)
+    lcd.fillStyle = '#fff7ee'
+    lcd.font = 'bold 17px monospace'
+    lcd.fillText('● REC', 40, 53)
+    lcd.fillText('+', 155, 109)
+    lcd.font = '14px monospace'
+    lcd.fillText('F2.8   1/60', 179, 171)
+    led.needsUpdate = monitorReady = true
   }
   function chat(key) {
     if (queue.some((m) => m.key === key)) return
@@ -279,8 +311,8 @@ export function equipment() {
         ctx.fillStyle = 'white'
         ctx.font = 'bold 34px sans-serif'
         ctx.fillText('LIVE', 40, 70)
-        ctx.fillText('◉  ' + audience, 220, 70)
-        ctx.font = '25px monospace'
+        ctx.fillText('◉  ' + audience.toLocaleString(prefs.lang ? 'fa-IR' : 'en-US'), 202, 70, 166)
+        ctx.font = prefs.lang ? '28px Fa,sans-serif' : '25px monospace'
         ctx.fillStyle = '#cebc9a'
         ctx.fillText(prefs.lang ? 'گفت‌وگوی زنده' : 'LIVE CHAT', 22, 154)
         ctx.direction = prefs.lang ? 'rtl' : 'ltr'
@@ -301,20 +333,9 @@ export function equipment() {
         texture.needsUpdate = true
         changed = false
       }
-    } else if (target === cam && t - oldTime > 0.23) {
-      oldTime = t
-      lcd.fillStyle = '#182328'
-      lcd.fillRect(0, 0, 384, 720)
-      lcd.strokeStyle = '#cdd3bf'
-      lcd.lineWidth = 5
-      lcd.strokeRect(36, 73, 312, 579)
-      lcd.fillStyle = '#e65d42'
-      lcd.font = 'bold 48px monospace'
-      lcd.fillText('● REC', 62, 182)
-      lcd.fillStyle = '#dbe2d5'
-      lcd.fillText('+', 173, 385)
-      lcd.font = '34px monospace'
-      lcd.fillText('F2.8  1/60', 82, 596)
+    } else if (target === cam && !monitorReady) {
+      lcd.fillStyle = '#081113'
+      lcd.fillRect(0, 0, 320, 206)
       led.needsUpdate = true
     }
     const auto = renderer.autoClear
@@ -325,6 +346,11 @@ export function equipment() {
   }
   return {
     reset,
+    snapshot,
+    monitor,
+    get clock() {
+      return clock
+    },
     chat,
     tick,
     draw,

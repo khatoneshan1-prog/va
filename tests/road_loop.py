@@ -36,8 +36,18 @@ with sync_playwright() as pw:
   ev("""()=>{const el=document.querySelector('#sub')
    if(document.querySelector('#speech').dataset.ready!=='true')el.click()
    el.click()}""")
+ # Real stream time includes slow reading, the exit, and both perspectives.
+ before=ev('qa.world.kit.clock')
+ assert before > 120
  ev('qa.stepScene(495)')
  assert ev('qa.mode!=="intro"')
+ ev("qa.stepScene(510)")
+ assert ev("qa.playing && qa.world.kit.clock")>before+30
+ ev("qa.save();window.feedCopy=JSON.stringify(qa.world.kit.snapshot());qa.restore()")
+ assert ev("JSON.stringify(qa.world.kit.snapshot())===feedCopy")
+ ev("qa.stageSet(5);qa.stepScene(60);qa.save();qa.restore()")
+ assert ev("qa.world.loose.pieces.filter(p=>p.shards&&p.block.l===1&&(p.falling||p.asleep)).length") == 1
+ print("Retained the stream across arrival and continue, no repeated upstairs break")
  ev('qa.restart();qa.world.kit.chat("liveHunt");qa.stepScene(6)')
  assert ev('qa.world.holding!=="live" && qa.world.kit.audience>2350 && document.querySelector("#phone").classList.contains("unread")')
  ev('document.getElementById("phone").click();qa.stepScene(18)')

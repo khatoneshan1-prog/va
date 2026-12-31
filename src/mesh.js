@@ -181,6 +181,16 @@ export const mat = new T.ShaderMaterial({
  }}
  vec3 v=cameraPosition-P;
  float dist=length(v);v/=max(.001,dist);
+ // A separate viewmodel pass is lit in eye space. Cool sky fill,
+ // spill from the display and a warm edge from the torch.
+ if(kitLight>.5){
+   float key=max(0.,dot(n,normalize(vec3(.43,.86,.52))));
+   float rim=pow(1.-max(0.,dot(n,v)),3.);
+   vec3 tint=mix(vec3(.36,.26,.22),vec3(.80,.91,1.),n.y*.5+.5);
+   vec3 grip=base*(tint*.36+vec3(.29,.24,.21)*key)+rim*vec3(.068,.081,.11);
+   gl_FragColor=vec4(grip,1.);
+   return;
+ }
  bool outside=P.z>9.15||abs(P.x)>11.5||P.y>10.9;
  float floorY=3.6*floor((P.y+.12)/3.6);
  float level=P.y-floorY;
@@ -291,16 +301,6 @@ export const mat = new T.ShaderMaterial({
  }
  float emissive=S.y<0.?-S.y*supply:S.y;
  vec3 linear=albedo*(light*(1.-.53*metal)+vec3(emissive*emissive))+spec;
- // A separate viewmodel pass is lit in eye space. Cool sky fill,
- // spill from the display and a warm edge from the torch.
- if(kitLight>.5){
-   float key=max(0.,dot(n,normalize(vec3(.43,.86,.52))));
-   float rim=pow(1.-max(0.,dot(n,v)),3.);
-   vec3 tint=mix(vec3(.36,.26,.22),vec3(.80,.91,1.),n.y*.5+.5);
-   vec3 grip=base*(tint*.36+vec3(.29,.24,.21)*key)+rim*vec3(.068,.081,.11);
-   gl_FragColor=vec4(grip,1.);
-   return;
- }
  vec3 rgb=sqrt(max(linear,vec3(0.)));
  if(outside&&P.y<.14){
   vec2 car=abs(P.xz-vehicle.xz);

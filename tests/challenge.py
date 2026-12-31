@@ -16,7 +16,7 @@ campaign = """([d, stream]) => {
     try { return walkCampaign('dining', 30, stream) }
     catch (e) {
         if (qa.mode !== 'attack' || !e.message.includes('"why":"Caught"')) throw e
-        return { death: qa.stage }
+        return { death: qa.stage, details: e.message }
     }
 }"""
 

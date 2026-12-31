@@ -119,8 +119,6 @@ export async function renderWorld(progress) {
     m.updateMatrix()
     m.matrixAutoUpdate = false
   }
-  const contents = [...world.bodies.map((b) => b.root), ...world.fabrics.map((b) => b.root)]
-  const parts = contents
   const carParts = vehicle.root.children
 
   world.draw = (t, dt, lamp, record, power, drive) => {
@@ -170,12 +168,6 @@ export async function renderWorld(progress) {
     world.shell.visible = eye.z < 64
     const carVisible = drive || outdoors || (Math.abs(eye.x) < 3.8 && eye.y > 0 && eye.y < 2.8)
     for (const part of carParts) part.visible = carVisible
-    for (const root of parts) {
-      // Avoid submitting distant movable detail across sealed storeys.
-      // Furniture can move independently of its bind-space bounds.
-
-      root.visible = eye.z < 14 && Math.abs(eye.y - root.position.y) < 4.5
-    }
     for (let root of [friend.root, foe.root, echo.root]) {
       if (!root.visible && root !== echo.root) continue
       // Only show a character in its room or along a visible passage.
@@ -241,6 +233,8 @@ export async function renderWorld(progress) {
       previousTurn.angleTo(camera.quaternion) > 0.002 ||
       t - shadowStamp > (world.threat || world.striking ? 0.015 : 0.065) ||
       t < shadowStamp
+    renderer.info.autoReset = false
+    renderer.info.reset()
     if (u.shade.value && refresh) {
       previousEye.copy(eye)
       previousTurn.copy(camera.quaternion)
@@ -261,6 +255,8 @@ export async function renderWorld(progress) {
       rain.visible = outdoors && !drive && prefs.quality > 0
       motes.visible = !drive
     }
+    world.profile.depthCalls = renderer.info.render.calls
+    renderer.info.reset()
     for (const mirror of world.mirrors)
       mirror.visible =
         reflecting &&
@@ -284,6 +280,8 @@ export async function renderWorld(progress) {
       world.stage ?? 0,
       world.threat,
     )
+    world.profile.totalCalls = world.profile.depthCalls + renderer.info.render.calls
+    world.profile.textures = renderer.info.memory.textures
     u.kitLight.value = 0
   }
   progress(0.93)

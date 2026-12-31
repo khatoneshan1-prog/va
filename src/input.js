@@ -3,7 +3,8 @@ export function controls(actions, active, look) {
   let keys = {},
     stick = [0, 0],
     drag = null,
-    joy = null
+    joy = null,
+    held = false
   let map = {
     KeyP: 'phone',
     KeyE: 'use',
@@ -26,7 +27,8 @@ export function controls(actions, active, look) {
       action()
     }
     node.onclick = (event) => {
-      if (event.detail && event.pointerType !== 'mouse' && performance.now() - lastTouch < 850) return
+      if (event.detail && event.pointerType !== 'mouse' && performance.now() - lastTouch < 850)
+        return
       if (active()) action()
     }
   }
@@ -44,18 +46,27 @@ export function controls(actions, active, look) {
   // Capture can fail after an iOS interruption. Keep tracking the ID at
   // window level even when the browser delivers the end to another node.
   function capture(node, id) {
-    try { node.setPointerCapture(id) } catch {}
+    try {
+      node.setPointerCapture(id)
+      return !!node.hasPointerCapture?.(id)
+    } catch {
+      return false
+    }
   }
   canvas.onpointerdown = (e) => {
     if (!active() || drag || e.button > 0) return
     drag = [e.pointerId, e.clientX, e.clientY]
     capture(canvas, e.pointerId)
   }
-  canvas.ondblclick=()=>{if(active()&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock?.()?.catch(()=>{})}
+  canvas.ondblclick = () => {
+    if (active() && matchMedia('(pointer:fine)').matches)
+      canvas.requestPointerLock?.()?.catch(() => {})
+  }
   canvas.onpointermove = (e) => {
-    if(active()&&document.pointerLockElement===canvas){
-      const k=(.65+prefs.sensitivity*.029)/Math.max(innerHeight,480)
-      look(e.movementX*k,-e.movementY*k);return
+    if (active() && document.pointerLockElement === canvas) {
+      const k = (0.65 + prefs.sensitivity * 0.029) / Math.max(innerHeight, 480)
+      look(e.movementX * k, -e.movementY * k)
+      return
     }
     if (!active() || drag?.[0] !== e.pointerId) return
     let scale = (0.65 + prefs.sensitivity * 0.029) / Math.max(300, innerHeight)
@@ -82,12 +93,13 @@ export function controls(actions, active, look) {
   pad.onpointerdown = (e) => {
     if (!active() || joy !== null || e.button > 0) return
     joy = e.pointerId
-    capture(pad, joy)
+    held = capture(pad, joy)
     move(e)
   }
   pad.onpointermove = move
   function clear() {
     joy = null
+    held = false
     stick = [0, 0]
     $('thumb').style.transform = ''
   }
@@ -101,21 +113,39 @@ export function controls(actions, active, look) {
     clear()
     drag = null
   }
-  for (const type of ['pointerup','pointercancel','lostpointercapture'])
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
     window.addEventListener(type, release, true)
-  window.addEventListener('pointermove', e=>{ if (!e.buttons) release(e) }, true)
-  for(const type of ['touchend','touchcancel'])
-    window.addEventListener(type,e=>{ if(!e.touches.length) { clear(); drag=null } }, {passive:true,capture:true})
-  for(const type of ['blur','pagehide','pageshow','orientationchange'])
-    window.addEventListener(type,reset)
-  document.addEventListener('visibilitychange',reset)
-  document.addEventListener('freeze',reset)
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!e.buttons) release(e)
+    },
+    true,
+  )
+  for (const type of ['touchend', 'touchcancel'])
+    window.addEventListener(
+      type,
+      (e) => {
+        if (!e.touches.length) {
+          clear()
+          drag = null
+        }
+      },
+      { passive: true, capture: true },
+    )
+  for (const type of ['blur', 'pagehide', 'pageshow', 'orientationchange'])
+    window.addEventListener(type, reset)
+  document.addEventListener('visibilitychange', reset)
+  document.addEventListener('freeze', reset)
   document.addEventListener('contextmenu', (e) => e.preventDefault())
   for (let type of ['gesturestart', 'gesturechange', 'gestureend'])
     document.addEventListener(type, (e) => e.preventDefault(), { passive: false })
   return {
     reset,
     read(dt) {
+      // Capture loss may not dispatch until the next native pointer event.
+      // Do not feed a stale vector to physics while the browser queues it.
+      if (held && !pad.hasPointerCapture(joy)) clear()
       let axis = (a, b) => (keys[a] || 0) - (keys[b] || 0)
       look(axis('ArrowRight', 'ArrowLeft') * dt * 1.94, axis('ArrowUp', 'ArrowDown') * dt * 1.68)
       return [

@@ -1,4 +1,4 @@
-import { Frustum, Matrix4 } from 'three'
+import { Box3, Frustum, Matrix4, Vector3 } from 'three'
 import { flights, H, stairHalf, run } from './navigation.js'
 
 // Project an entire box onto an opening. A convex projection entirely
@@ -15,10 +15,10 @@ function misses(eye, b, depth, cut, axis, low, high) {
   )
 }
 
-export function occluded(eye, b) {
+export function occluded(eye, b, portals) {
   // The villa facade is solid except for the entrance. Leave porch,
   // shutters, and anything that straddles the wall in the draw list.
-  const inside = b.min.x > -11.33 && b.max.x < 11.33 && b.min.z > -9 && b.max.z < 8.86
+  const inside = b.min.x > -11.39 && b.max.x < 11.39 && b.min.z > -9 && b.max.z < 8.99
   const viewerInside = Math.abs(eye.x) < 11.32 && eye.z < 8.86 && eye.z > -9
   if ((eye.z > 9.16 && inside && b.max.y < 10.55) || (viewerInside && b.min.z > 9.16)) {
     if (misses(eye, b, 'z', 9, 'x', -1, 1) || misses(eye, b, 'z', 9, 'y', 0, 2.57)) return true
@@ -35,15 +35,29 @@ export function occluded(eye, b) {
     }
   }
   // All access between the hall and the two wings passes through
-  // one of the three doors on that side. Never assume a door is shut.
+  // one of the three doors on that side. A moving leaf always counts as open.
+  // Include objects sunk a few centimetres into the floor finish.
   const level = Math.floor(eye.y / H)
-  if ((level !== 0 && level !== 1) || b.min.y < level * H || b.max.y > (level + 1) * H) return false
+  if (
+    (level !== 0 && level !== 1) ||
+    b.min.y < level * H - 0.075 ||
+    b.max.y > (level + 1) * H - 0.075
+  )
+    return false
   for (const wall of [-3.4, 3.4]) {
     if (!((eye.x < wall && b.min.x > wall) || (eye.x > wall && b.max.x < wall))) continue
-    if (
-      misses(eye, b, 'x', wall, 'y', level * H, level * H + 2.57) ||
-      [-6, -0.5, 5.5].every((z) => misses(eye, b, 'x', wall, 'z', z - 0.81, z + 0.81))
-    )
+    const doors = portals?.get(wall + level * 10)
+    if (misses(eye, b, 'x', wall, 'y', level * H, level * H + 2.2)) return true
+    if (doors?.length === 3) {
+      if (
+        doors.every(
+          (d) =>
+            (!d.motion && !d.open && Math.abs(d.angle) < 0.0001) ||
+            misses(eye, b, 'x', wall, 'z', d.z - d.w * 0.5, d.z + d.w * 0.5),
+        )
+      )
+        return true
+    } else if ([-6, -0.5, 5.5].every((z) => misses(eye, b, 'x', wall, 'z', z - 0.57, z + 0.57)))
       return true
   }
   return false
@@ -53,6 +67,61 @@ export function visibility(world) {
   const chunks = [...world.geo.children, ...world.shell.children].filter((m) => m.isMesh)
   for (const m of chunks) m.geometry.computeBoundingBox()
   const structure = new Set(world.shell.children)
+  const portals = new Map()
+  const mounts = new Map()
+  // Cache the complete travel of fixed rails. Only change visibility at the
+  // mount so a hidden pickup cannot reappear when the frustum changes.
+  function fixture(node, margin = 0) {
+    if (!node || mounts.has(node)) return
+    const box = new Box3().setFromObject(node)
+    if (!box.isEmpty()) mounts.set(node, box.expandByScalar(margin))
+  }
+  for (const d of world.layout.doors) {
+    if (d.a && d.id === 'door') {
+      const k = d.x + d.block.l * 10
+      if (!portals.has(k)) portals.set(k, [])
+      portals.get(k).push(d)
+    }
+    if (d.id === 'gate') continue
+    const centre = new Vector3(d.x, d.block.l * H + d.h / 2, d.z)
+    const extent = d.w + 0.18
+    mounts.set(
+      d.leaf.parent,
+      new Box3().setFromCenterAndSize(
+        centre,
+        new Vector3(
+          2 * (d.a ? extent : d.w * 0.56 + 0.14),
+          d.h + 0.08,
+          2 * (d.a ? d.w * 0.56 + 0.14 : extent),
+        ),
+      ),
+    )
+  }
+  for (const a of world.items) {
+    if (a.slide) fixture(a.slide.parent, 0.46)
+    if (a.lever) fixture(a.lever, 0.035)
+    if (a.inset) fixture(a.inset, 0.44)
+    if (a.track) fixture(a.track.parent, a.fridge ? a.width + 0.15 : 0.04)
+  }
+  for (const panel of world.fabrics) {
+    const range = panel.range.clone()
+    range.expandByVector(new Vector3(0.19, 0.2, 0.56))
+    mounts.set(panel.root, range)
+  }
+  for (const d of world.drapes) {
+    const box = new Box3().setFromObject(d.mesh.parent)
+    box.expandByVector(new Vector3(0.18, 0.03, 0.18))
+    const away = new Vector3(0, 0.25, 1.1).applyQuaternion(d.mesh.parent.quaternion)
+    box.union(box.clone().translate(away))
+    mounts.set(d.mesh.parent, box)
+  }
+  for (const f of world.frames) {
+    const box = new Box3().setFromObject(f.mesh).expandByScalar(0.035)
+    box.min.y = f.block.l * H - 0.03
+    mounts.set(f.mesh, box)
+  }
+  const moving = new Box3()
+  const visible = (eye, b) => view.intersectsBox(b) && !occluded(eye, b, portals)
   const view = new Frustum(),
     matrix = new Matrix4()
   return function cull(camera, mirror = false) {
@@ -62,6 +131,12 @@ export function visibility(world) {
     )
     const eye = camera.position,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
+    for (const [root, b] of mounts) root.visible = mirror || visible(eye, b)
+    for (const { root, collider: b, level } of world.bodies) {
+      moving.min.set(b.minX - 0.15, level * H - 0.04, b.minZ - 0.15)
+      moving.max.set(b.maxX + 0.15, level * H + 1.74, b.maxZ + 0.15)
+      root.visible = mirror || visible(eye, moving)
+    }
     for (const m of chunks) {
       const b = m.geometry.boundingBox
       // A room above a stair is visible up to two storeys away. Structural
@@ -76,7 +151,7 @@ export function visibility(world) {
         !(b.max.y < (indoor ? eye.y - 7.25 : Math.min(-0.2, eye.y - 7.25))) &&
         !(b.min.z > 28 && b.min.z > eye.z + 63) &&
         !(eye.z > 41 && b.max.z < 8.5) &&
-        (mirror || !occluded(eye, b))
+        (mirror || !occluded(eye, b, portals))
     }
   }
 }

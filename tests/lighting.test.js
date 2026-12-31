@@ -62,3 +62,18 @@ test('Adaptive budget recovers under persistent overload but ignores individual 
   for (let j = 0; j < 400; j++) step(0.016, q)
   assert.ok(step(0.016, q) > 0.6)
 })
+
+test('A sealed wing is skipped until its door starts to move, including at first contact', () => {
+  const hall = new Vector3(0, 1.62, -6)
+  const behind = new Box3(new Vector3(5, 0, -6.3), new Vector3(6, 1.7, -5.6))
+  const wing = [-6, -0.5, 5.5].map((z) => ({ z, w: 1.08, open: false, angle: 0 }))
+  const portals = new Map([[3.4, wing]])
+  assert.equal(occluded(hall, behind, portals), true)
+  wing[2].open = true
+  assert.equal(occluded(hall, behind, portals), true)
+  wing[0].motion = { t: 0 }
+  assert.equal(occluded(hall, behind, portals), false)
+  wing[0].motion = null
+  wing[0].angle = 0.2
+  assert.equal(occluded(hall, behind, portals), false)
+})

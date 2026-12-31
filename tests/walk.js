@@ -269,7 +269,7 @@ window.walkCampaign = function (base, hz = 30, stream = 127) {
     leg(11, () => {
       wait(difficulty ? 0.42 : 1.19)
       if (difficulty) key('ShiftLeft')
-      walk(difficulty ? [0.48, 5.75] : [0, 6.65])
+      walk(difficulty ? [0.15, 5.75] : [0, 6.65])
       interact('reel')
       button()
     })
@@ -281,7 +281,7 @@ window.walkCampaign = function (base, hz = 30, stream = 127) {
         key('ShiftLeft', false)
         repel()
         key('ShiftLeft')
-        walk([5.88, 8.55], [5.87, 5.71], [0.52, 5.71], [0.52, 4.27])
+        walk([5.88, 8.55], [5.87, 5.71], [0.14, 5.71], [0.14, 4.27])
       }
       walk([0, 3.96], [1.35, 3.55], [1.35, -3.62], [0, -4.37], [0, 5.5])
       toCase()

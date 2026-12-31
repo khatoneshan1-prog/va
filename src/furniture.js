@@ -227,6 +227,7 @@ export function furnish(world) {
       freeze(leaf)
     }
     action(p, 'wardrobe', 0, 1.34, 0.478, {
+      inset,
       hide: 'wardrobe',
       yaw: pi - a,
       openGap(width) {

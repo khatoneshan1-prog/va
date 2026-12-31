@@ -17,6 +17,7 @@ export function elevation(x, z, y) {
   return Math.round(y / H) * H
 }
 export class Layout {
+  revision = 0
   buckets = new Map()
   walls = []
   doors = []
@@ -32,6 +33,7 @@ export class Layout {
       Math.floor(b.minZ - 0.6) !== Math.floor(minZ - 0.6) ||
       Math.floor(b.maxX + 0.6) !== Math.floor(maxX + 0.6) ||
       Math.floor(b.maxZ + 0.6) !== Math.floor(maxZ + 0.6)
+    if (b.dynamic) this.revision++
     if (dirty) this.index(b, true)
     Object.assign(b, { minX, maxX, minZ, maxZ })
     if (dirty) this.index(b)

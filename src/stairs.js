@@ -1,9 +1,29 @@
+import { InstancedMesh, Matrix4, Box3 } from 'three'
 import { box as b, rod, tube as c, orb, patch, wood, oak, iron, gold, pi } from './mesh.js'
 import { H, flights, stairHalf as half, run } from './navigation.js'
 
 // Twenty 180 mm rises with 280 mm going. The landing doors sit outside the stair run.
 export function staircase(w, door) {
   const { geo: g, layout, add } = w
+  // All three flights use the same turned profile. Keep landing rails
+  // independent of the rake so hidden floors have no instance cost.
+  w.rails = []
+  const profiles = new Map()
+  function profile(m, far) {
+    const k = (m === wood ? 1 : 0) + (far ? 2 : 0)
+    if (!profiles.has(k)) {
+      const radii = far
+        ? [0.031, 0.019, 0.031]
+        : [0.033, 0.033, 0.019, 0.032, 0.036, 0.021, 0.015, 0.022, 0.031, 0.031]
+      const q = patch(null, m, far ? 5 : 7, radii.length - 1, (u, v, i, j) => [
+        radii[j] * Math.cos(2 * pi * u),
+        v,
+        radii[j] * Math.sin(2 * pi * u),
+      ])
+      profiles.set(k, q)
+    }
+    return profiles.get(k)
+  }
   for (const { x, l } of flights) {
     const y = l * H,
       top = y + H,
@@ -41,11 +61,9 @@ export function staircase(w, door) {
       c(g, X, Y + 1.009, Z, 0.035, 0.126, gold, 0.066)
       orb(g, X, Y + 1.084, Z, 0.074, 0.092, 0.074, oak)
     }
+    const banks = [[], []]
     function turned(X, Y, Z, h) {
-      patch(g, service ? iron : wood, 7, 9, (u, v, i, j) => {
-        let r = [0.033, 0.033, 0.019, 0.032, 0.036, 0.021, 0.015, 0.022, 0.031, 0.031][j]
-        return [X + r * Math.cos(2 * pi * u), Y + v * h, Z + r * Math.sin(2 * pi * u)]
-      })
+      banks[h === 0.84 ? 0 : 1].push(new Matrix4().makeScale(1, h, 1).setPosition(X, Y, Z))
     }
     for (let side of [-1, 1]) {
       let X = x + side * half
@@ -69,6 +87,22 @@ export function staircase(w, door) {
     b(g, x, y + 1.74, -run - 0.017, half * 2, 3.5, 0.105, riser)
     b(g, x, top + 0.98, run, 0.117 + 2 * half, 0.096, 0.117, wood, 0.019)
     for (let j = -5; j <= 5; j++) turned(x + j * 0.135, top, run, 0.96)
+    for (const transforms of banks) {
+      const m = service ? iron : wood
+      const fine = profile(m, false),
+        coarse = profile(m, true)
+      const rail = new InstancedMesh(fine.geometry, fine.material, transforms.length)
+      transforms.forEach((matrix, i) => rail.setMatrixAt(i, matrix))
+      rail.computeBoundingBox()
+      rail.computeBoundingSphere()
+      w.scene.add(rail)
+      w.rails.push({
+        rail,
+        near: fine.geometry,
+        far: coarse.geometry,
+        box: new Box3().copy(rail.boundingBox).expandByScalar(0.01),
+      })
+    }
     if (l === 0) {
       b(g, x, 1.693, -2.899, 1.48, 1.87, 0.124, gold)
       b(g, x, 1.693, -2.969, 1.34, 1.731, 0.04, [0xf1dfd3, 9])
@@ -88,7 +122,7 @@ export function staircase(w, door) {
         b(g, X, y + 0.523, 0.69, 0.144, 1.046, 6.98, oak, 0, 1.8)
         b(g, X, y + 1.05, 0.69, 0.19, 0.075, 6.98, wood)
         layout.add(l, X, 3.49, 0.14, 1.38)
-        layout.add(l,x+i*(half+width/2)*.5,z,half-width/2,.146)
+        layout.add(l, x + i * (half + width / 2) * 0.5, z, half - width / 2, 0.146)
         b(
           g,
           x + i * (half + width / 2) * 0.5,

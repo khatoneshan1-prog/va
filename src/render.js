@@ -219,6 +219,7 @@ export async function renderWorld(progress) {
     motes.position.y += Math.sin(t * 0.51) * 0.37
     u.drive.value = drive ? 1 : 0
     u.time.value = t
+    u.roomAO.value.userData.refresh(t)
     u.ambient.value = drive ? 1 : (world.rules?.dark ?? 1) * (world.blackout ? 0.52 : 1)
     u.power.value = power
     u.beam.value = lamp

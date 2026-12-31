@@ -87,3 +87,26 @@ test('Only the matching upper wing door reveals props from the stairs', () => {
   wing[2].motion = { t: 0.1 }
   assert.ok(!occluded(eye, b, portals))
 })
+
+test('Floor shadows follow pushed objects without redrawing a resting room',()=>{
+  const layout=new Layout()
+  const c=layout.add(0,0,0,1,1,'low')
+  c.dynamic=true
+  const ao=bakeOcclusion(layout,128)
+  const sample=x=>ao.image.data[4*(64*256+x)+1]
+  assert.equal(sample(192),46)
+  const first=ao.version
+  ao.userData.refresh(1)
+  assert.equal(ao.version,first)
+  layout.relocate(c,2.5,3.5,-.5,.5)
+  ao.userData.refresh(2)
+  assert.equal(sample(192),255)
+  assert.equal(sample(208),46)
+  assert.equal(ao.version,first+1)
+  layout.relocate(c,1,2,-.5,.5)
+  ao.userData.refresh(2.03)
+  assert.equal(ao.version,first+1)
+  ao.userData.refresh(2.15)
+  assert.equal(sample(208),255)
+  assert.equal(sample(200),46)
+})

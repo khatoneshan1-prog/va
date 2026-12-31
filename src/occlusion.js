@@ -8,8 +8,8 @@ export function bakeOcclusion(layout, N = 256) {
     data = new Uint8Array(W * W * 4).fill(255)
   const unit = 24 / N
   const texel = (v) => Math.min(N - 1, Math.max(0, Math.floor((v + 12) / unit)))
-  for (const { minX, maxX, minZ, maxZ, l, kind, door } of layout.walls) {
-    if (door || l < -1 || l > 2 || minZ >= 11) continue
+  function stamp({ minX, maxX, minZ, maxZ, l, kind, door }) {
+    if (door || l < -1 || l > 2 || minZ >= 11) return
     const channel = kind === 'low' ? 1 : kind === 'tall' ? 2 : 0
     const x0 = ((l + 1) % 2) * N,
       y0 = Math.floor((l + 1) / 2) * N
@@ -26,8 +26,28 @@ export function bakeOcclusion(layout, N = 256) {
       }
     }
   }
+  const moving = []
+  for (const b of layout.walls) {
+    if (b.dynamic) moving.push(b)
+    else stamp(b)
+  }
   const tex = new DataTexture(data, W, W)
   tex.minFilter = tex.magFilter = LinearFilter
+  // Reapply only furniture after a collision, at most ten times a second.
+  // An idle room does no texture uploads. Keep the filtered static floor
+  // terms intact so one overlapping shadow cannot erase another.
+  const base = moving.length ? data.slice() : null
+  let last = -Infinity,
+    revision = -1
+  tex.userData.refresh = (time) => {
+    if (!base || revision === layout.revision || (time >= last && time - last < 0.1)) return
+    revision = layout.revision
+    last = time
+    data.set(base)
+    for (const b of moving) stamp(b)
+    tex.needsUpdate = true
+  }
+  tex.userData.refresh(-Infinity)
   tex.needsUpdate = true
   return tex
 }

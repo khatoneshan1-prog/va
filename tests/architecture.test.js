@@ -223,3 +223,21 @@ test('Picture surrounds stand clear of tall furniture and wardrobe cornices',()=
     assert.ok(Math.max(f.minX-b.maxX,b.minX-f.maxX,f.minZ-b.maxZ,b.minZ-f.maxZ)>.065,JSON.stringify({f,b}))
   }
 })
+
+test('All stair spindles retain their world bounds with the lower detail profile',()=>{
+  const cull=visibility(w)
+  const camera=new PerspectiveCamera(75,1.5,0.04,92)
+  assert.equal(w.rails.length,6)
+  assert.equal(w.rails.reduce((sum,q)=>sum+q.rail.count,0),453)
+  const q=w.rails[2]
+  assert.equal(q.rail.count,70)
+  for(const [z,expected] of [[8.75,q.near],[16,q.far]]){
+    camera.position.set(-1.35,1.62,z)
+    camera.lookAt(-1.35,2,0)
+    cull(camera,true)
+    assert.equal(q.rail.geometry,expected)
+    q.rail.computeBoundingBox()
+    assert.ok(q.box.containsBox(q.rail.boundingBox))
+  }
+  assert.ok(q.far.index.count*5<q.near.index.count)
+})

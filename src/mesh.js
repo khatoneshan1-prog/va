@@ -95,6 +95,11 @@ export const mat = new T.ShaderMaterial({
  #include <skinbase_vertex>
  #include <skinnormal_vertex>
  #include <skinning_vertex>
+ #ifdef USE_INSTANCING
+   transformed=(instanceMatrix*vec4(transformed,1.)).xyz;
+   mat3 axes=mat3(instanceMatrix);
+   objectNormal=axes*(objectNormal/vec3(dot(axes[0],axes[0]),dot(axes[1],axes[1]),dot(axes[2],axes[2])));
+ #endif
  vec4 w=modelMatrix*vec4(transformed,1.);
  P=w.xyz;N=mat3(modelMatrix)*objectNormal;C=pigment;S=surface;U=uv;L=lightMatrix*w;
  gl_Position=projectionMatrix*viewMatrix*w;
@@ -395,7 +400,7 @@ function geometry(key, fn, m, repeat) {
 function add(parent, x, y, z, geo) {
   let mesh = new T.Mesh(geo, mat)
   mesh.position.set(x, y, z)
-  parent.add(mesh)
+  parent?.add(mesh)
   return mesh
 }
 export function box(p, x, y, z, w, h, d, m, round = 0, tile = 0) {

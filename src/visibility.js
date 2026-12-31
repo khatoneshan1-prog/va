@@ -142,6 +142,10 @@ export function visibility(world) {
     )
     const eye = camera.position,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
+    for (const { rail, near, far, box } of world.rails) {
+      rail.visible = mirror || visible(eye, box)
+      if (rail.visible) rail.geometry = box.distanceToPoint(eye) > 6.4 ? far : near
+    }
     for (const [root, b] of mounts) root.visible = mirror || visible(eye, b)
     for (const { root, collider: b, level } of world.bodies) {
       moving.min.set(b.minX - 0.15, level * H - 0.04, b.minZ - 0.15)

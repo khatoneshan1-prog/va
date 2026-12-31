@@ -1,5 +1,7 @@
 # Abandoned Villa 8.0 · Implementation and test report
 
+Historical report for the first 8.0 preview. See the [current R2 report](REPORT-8-R2.md) for the latest changes, verification and limitations.
+
 **2007 Studio** · Public test build 8.0.0-dev.1
 
 [Play in landscape](https://khatoneshan1-prog.github.io/va/preview-8/) · [8.0 source](https://github.com/khatoneshan1-prog/va/tree/overhaul-8) · [Screenshots](https://github.com/khatoneshan1-prog/va/tree/overhaul-8/design/8.0) · [Controls and build instructions](https://github.com/khatoneshan1-prog/va/blob/overhaul-8/README.md)

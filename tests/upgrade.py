@@ -10,6 +10,7 @@ import tempfile
 import threading
 
 from playwright.sync_api import sync_playwright
+from worker_wait import wait_activated, wait_installed
 
 root = Path(__file__).resolve().parents[1]
 runtime = ["index.html", "style.css", "game.js", "game.webmanifest", "sw.js", "assets"]
@@ -89,7 +90,7 @@ def verify(browser, url):
     print("6.0 opened the gate, saved a backup and made a recording", flush=True)
     site = root
     p.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>true)")
-    p.wait_for_function("navigator.serviceWorker.ready.then(r=>r.waiting?.state==='installed')")
+    wait_installed(p)
     assert "6.0" in p.inner_text("#version")
     assert set(p.evaluate("caches.keys()")) == {old, new}
     print("8.0 waited for the open 6.0 tab to close", flush=True)
@@ -101,12 +102,11 @@ def verify(browser, url):
     p.close()
     # Wait for the new worker to claim the same scope before going offline.
     # An uncontrolled sibling document can observe registration changes.
-    observer.wait_for_function("navigator.serviceWorker.getRegistration('/game/').then(r=>r?.active?.state==='activated'&&!r.waiting)")
+    wait_activated(observer, '/game/', new)
     observer.close()
     ctx.set_offline(True)
     q.goto(url)
     q.wait_for_function("!!navigator.serviceWorker.controller")
-    q.wait_for_function("caches.keys().then(a=>a.length===1)")
     assert q.evaluate("caches.keys()") == [new]
     assert q.evaluate("name=>caches.open(name).then(c=>c.keys()).then(k=>k.length)", new) == count
     assert "8.0" in q.inner_text("#version")

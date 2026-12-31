@@ -18,3 +18,5 @@ platforms/*/Game.html
 platforms/Windows/bin/
 platforms/Windows/obj/
 platforms/Apple/*.xcodeproj/
+
+__pycache__/

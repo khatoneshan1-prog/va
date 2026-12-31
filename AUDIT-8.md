@@ -1,5 +1,7 @@
 # 2007 Studio · 8.0 correction log
 
+[Current R2 checklist and results](REPORT-8-R2.md) · The intake tables and early work log below describe earlier checkpoints.
+
 The baseline is the playable 8.0 preview at e685d26 and the saved development branch at 6d92261. This audit compares the original 30 sections and the follow-up 20 sections with that game. The four phone screenshots supersede the earlier assessment of the stairwell, frames, door access and companion. This document is also the resume checklist. Tests of a subsystem do not establish artistic quality or physical device performance.
 
 ## Original specification at intake
@@ -70,3 +72,13 @@ The baseline is the playable 8.0 preview at e685d26 and the saved development br
 
 * Interruption recovery at 29cbc44 kept the uncommitted capture check and all 50 room and door renders. Inspected the ground and upper rooms, stairs, cellar, loft, exterior and doorways. Corrected the English sensitivity row. 85 checks passed before the culling pass. The old Nightmare steering trace ran into the narrower vault frame at x 0.52, z 5.58. Moved the test route inside the opening. Confirmed Hard exit with three earned retries. Nightmare retest pending. Three-contact input first failed on forced capture loss. Added a capture ownership check before applying movement. 20 input trials passed and 600 seconds of accelerated updates stayed in play with running audio. This local pass suppressed GPU draws. After garbage collection JS heap was 9,654,500, 9,936,560 and 9,933,092 bytes at the start, halfway and end.
 * Added conservative culling for doors, storage, flexible materials and physics bodies. Static shell and mirror visibility remain separate. The first 18 structural and light checks passed. Verify complete campaign, updated rendered and audio numbers, localized menus, offline switching and native exports before updating the preview.
+
+## R2 verification at 896cf60
+
+Earlier pending checks above are historical. See [R2 acceptance and measurements](REPORT-8-R2.md) for all 50 sections and actual conditions.
+
+- [x] Reviewed 50 room and doorway renders and all four reported views. Verified street motion through manual reading, reverse angles, mirror, strike, car entry, offline viewer continuity, position recovery and the live camera LCD.
+- [x] 92 Node checks, 19 Chromium jobs and WebKit passed. Completed scripted campaigns on all difficulties, including a no-retry Nightmare escape. Exercised all three endings, storage, hiding, interrupted multi-touch, audio, power and legacy saves.
+- [x] Packaged the web and offline builds, temporary-key APK, Windows, universal Mac and Xcode project. Both native compilation jobs passed. Confirmed isolated offline caches for 6, 7 and 8. Updated the earlier 8.0 preview with its existing saved recording and Persian settings and played the tape again offline. Pages update 7961a9d only changes preview-8.
+- [ ] Physical iPhone 13 Pro Max frame time, memory, heat, long play, WebKit audio, controls and suspension. This blocks stable promotion.
+- [ ] Native installation, runtime and platform distribution checks. Human campaigns, independent Iranian Persian review and qualitative assessment of animation, hand and cloth intersections, scares and late-game pacing.

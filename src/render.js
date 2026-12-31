@@ -1,3 +1,4 @@
+import { drawReflection } from './mirror.js'
 import { reflection } from './direction.js'
 import { visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
@@ -241,15 +242,21 @@ export async function renderWorld(progress) {
     u.eyeInBeam.value.set(eye.x, eye.y, eye.z, 1).applyMatrix4(u.lightMatrix.value)
     motes.material.opacity = 0.085 + 0.21 * lamp + 0.074 * power
     u.shade.value = lamp > 0.12 && prefs.quality > 0 ? 1 : 0
-    let reflecting = !drive && eye.z > -2.73 && eye.z < 2.16 && eye.x < -3.43
-    if (reflecting) {
+    let glass
+    for (const m of world.mirrors) m.visible = false
+    if (!drive && world.player && eye.z > -2.712 && eye.z < 2.16 && eye.x < -3.43) {
       camera.updateMatrixWorld()
       mirrorFrustum.setFromProjectionMatrix(
         projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       )
-      reflecting = world.mirrors.some((m) => mirrorFrustum.intersectsObject(m))
+      glass = world.mirrors.find(
+        (m) =>
+          Math.abs(m.position.y - eye.y) < 2.06 &&
+          m.position.distanceToSquared(eye) < 29.16 &&
+          mirrorFrustum.intersectsObject(m),
+      )
+      if (glass) reflection(world, t, dt)
     }
-    if (reflecting && world.player) reflection(world, t, dt)
     const refresh =
       lastSize !== shadow ||
       eye.distanceToSquared(previousEye) > 0.000025 ||
@@ -264,7 +271,6 @@ export async function renderWorld(progress) {
       shadowStamp = t
       lastSize = shadow
       sky.visible = rain.visible = false
-      for (let mirror of world.mirrors) mirror.visible = false
       motes.visible = false
       world.projectionShaft.visible = false
       scene.overrideMaterial = depth
@@ -280,15 +286,12 @@ export async function renderWorld(progress) {
     }
     world.profile.depthCalls = renderer.info.render.calls
     renderer.info.reset()
-    for (const mirror of world.mirrors)
-      mirror.visible =
-        reflecting &&
-        mirror.position.distanceToSquared(eye) < 29.16 &&
-        Math.abs(mirror.position.y - eye.y) < 2.06
-    cull(
-      camera,
-      world.mirrors.some((m) => m.visible),
-    )
+    if (glass) {
+      drawReflection(world, glass, renderer, cull, prefs.quality)
+      world.profile.mirrorCalls = renderer.info.render.calls
+      world.profile.mirrorTriangles = renderer.info.render.triangles
+    }
+    cull(camera)
     renderer.render(scene, camera)
     world.profile.calls = renderer.info.render.calls
     world.profile.triangles = renderer.info.render.triangles

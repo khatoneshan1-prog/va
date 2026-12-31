@@ -31,6 +31,13 @@ with sync_playwright() as pw:
  assert ev('qa.playing')
  ev('qa.stageSet(4);qa.pose(-7.72,0,-1.45,0,.094);qa.world.friend.root.visible=false')
  snap('reflection')
+ counts=ev('qa.world.profile')
+ assert 0<counts['mirrorCalls']<150 and counts['calls']<250,counts
+ assert not ev('qa.world.self.root.visible || qa.world.echo.root.visible')
+ print("Reflected scene",counts,flush=True)
+ ev('qa.pose(-7.72,0,-1.45,Math.PI,0)')
+ snap('away')
+ assert not ev('qa.world.profile.mirrorCalls')
  ev('qa.stageSet(5);qa.aim("portrait",-1.35,0,-4.86);document.querySelector("#record").click();qa.stepScene(38)')
  assert ev('qa.world.foe.root.visible')
  snap('strike')

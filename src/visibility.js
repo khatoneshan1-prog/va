@@ -15,6 +15,49 @@ function misses(eye, b, depth, cut, axis, low, high) {
   )
 }
 
+// A viewer inside a wing must see through its own exit before the
+// destination's doors can matter. The east ground-floor rooms connect
+// internally, so keep all three exits there. The reflected eye starts
+// behind a wall. Classify that view by the pane and project from the eye.
+export function exitBlocked(eye, b, portals, origin = eye) {
+  const room = Math.floor(origin.y / H)
+  if (
+    room < 0 ||
+    room > 1 ||
+    Math.abs(origin.x) < 3.53 ||
+    Math.abs(origin.x) > 11.29 ||
+    Math.abs(origin.z) > 8.86
+  )
+    return false
+  const east = origin.x > 0
+  const wall = east ? 3.4 : -3.4
+  const back = origin.z < -3.1
+  const front = origin.z > 2.1
+  const middle = origin.z > -2.9 && origin.z < 1.9
+  if (!back && !front && !middle) return false
+  const single = !east || room === 1
+  if (east ? b.min.x > wall : b.max.x < wall) {
+    // The wings have solid floors, no stair opening and no rear exit.
+    if (b.max.y < room * H - 0.1 || b.min.y > (room + 1) * H - 0.12) return true
+    if (!single) return false
+    return (
+      (back && b.min.z > -2.95) ||
+      (front && b.max.z < 1.95) ||
+      (middle && (b.min.z > 2.05 || b.max.z < -3.05))
+    )
+  }
+  if (east ? b.max.x >= wall : b.min.x <= wall) return false
+  if (misses(eye, b, 'x', wall, 'y', room * H, room * H + 2.2)) return true
+  const doors = portals.get(wall + room * 10)
+  if (doors?.length !== 3) return false
+  for (const d of doors) {
+    if (single && (back ? d.z > -3 : front ? d.z < 2 : d.z < -3 || d.z > 2)) continue
+    if (!d.motion && !d.open && Math.abs(d.angle) < 0.0001) continue
+    if (!misses(eye, b, 'x', wall, 'z', d.z - d.w / 2, d.z + d.w / 2)) return false
+  }
+  return true
+}
+
 export function occluded(eye, b, portals) {
   // The villa facade is solid except for the entrance. Leave porch,
   // shutters, and anything that straddles the wall in the draw list.
@@ -132,10 +175,14 @@ export function visibility(world) {
     mounts.set(f.mesh, box)
   }
   const moving = new Box3()
-  const visible = (eye, b) => view.intersectsBox(b) && !occluded(eye, b, portals)
+  let pane
+  const hidden = (eye, b) =>
+    exitBlocked(eye, b, portals, pane) || (!pane && occluded(eye, b, portals))
+  const visible = (eye, b) => view.intersectsBox(b) && !hidden(eye, b)
   const view = new Frustum(),
     matrix = new Matrix4()
-  return function cull(camera, mirror = false) {
+  return function cull(camera, surface) {
+    pane = surface
     camera.updateMatrixWorld()
     view.setFromProjectionMatrix(
       matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
@@ -143,30 +190,30 @@ export function visibility(world) {
     const eye = camera.position,
       indoor = eye.z < 8.5 && Math.abs(eye.x) < 11.35
     for (const { rail, near, far, box } of world.rails) {
-      rail.visible = mirror || visible(eye, box)
+      rail.visible = visible(eye, box)
       if (rail.visible) rail.geometry = box.distanceToPoint(eye) > 6.4 ? far : near
     }
-    for (const [root, b] of mounts) root.visible = mirror || visible(eye, b)
+    for (const [root, b] of mounts) root.visible = visible(eye, b)
     for (const { root, collider: b, level } of world.bodies) {
       moving.min.set(b.minX - 0.15, level * H - 0.04, b.minZ - 0.15)
       moving.max.set(b.maxX + 0.15, level * H + 1.74, b.maxZ + 0.15)
-      root.visible = mirror || visible(eye, moving)
+      root.visible = visible(eye, moving)
     }
     for (const m of chunks) {
       const b = m.geometry.boundingBox
       // A room above a stair is visible up to two storeys away. Structural
       // slabs must terminate those rays even when detail batches are culled.
       if (structure.has(m)) {
-        m.visible = mirror || view.intersectsBox(b)
+        m.visible = view.intersectsBox(b)
         continue
       }
       m.visible =
-        (mirror || view.intersectsBox(b)) &&
+        view.intersectsBox(b) &&
         !(indoor && b.min.y > eye.y + 7.25) &&
         !(b.max.y < (indoor ? eye.y - 7.25 : Math.min(-0.2, eye.y - 7.25))) &&
         !(b.min.z > 28 && b.min.z > eye.z + 63) &&
         !(eye.z > 41 && b.max.z < 8.5) &&
-        (mirror || !occluded(eye, b, portals))
+        !hidden(eye, b)
     }
   }
 }

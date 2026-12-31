@@ -234,7 +234,7 @@ test('All stair spindles retain their world bounds with the lower detail profile
   for(const [z,expected] of [[8.75,q.near],[16,q.far]]){
     camera.position.set(-1.35,1.62,z)
     camera.lookAt(-1.35,2,0)
-    cull(camera,true)
+    cull(camera)
     assert.equal(q.rail.geometry,expected)
     q.rail.computeBoundingBox()
     assert.ok(q.box.containsBox(q.rail.boundingBox))

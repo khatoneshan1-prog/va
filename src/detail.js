@@ -22,7 +22,7 @@ import {
   patch,
 } from './mesh.js'
 import * as T from 'three'
-import { Reflector } from 'three/addons/objects/Reflector.js'
+import { lookingGlass } from './mirror.js'
 export function details(w) {
   let { scene, geo, layout } = w
   w.ornaments = []
@@ -75,40 +75,7 @@ export function details(w) {
   for (let l of [0, 1]) {
     let y = l * 3.6
     // A real secondary camera in the bathroom reflects the room and the apparition.
-    let mirror = new Reflector(new T.CircleGeometry(0.476, 36), {
-      color: 0x9ca6a5,
-      textureWidth: 432,
-      textureHeight: 488,
-      clipBias: 0.004,
-      multisample: 0,
-    })
-    mirror.scale.y = 1.27
-    mirror.position.set(-7.72, y + 1.88, -2.712)
-    let render = mirror.onBeforeRender
-    mirror.onBeforeRender = function (renderer, scene, camera, ...args) {
-      if (
-        camera.userData.insideMirror ||
-        scene.overrideMaterial ||
-        camera.position.distanceTo(mirror.position) > 5.8
-      )
-        return
-      const body = w.self?.root,
-        before = body?.visible
-      if (body && w.player) {
-        body.visible = true
-        body.updateMatrixWorld(true)
-      }
-      const echo = w.echo?.root
-      const visible = echo?.visible
-      if (echo) echo.visible = w.inGlass === true
-      mirror.camera.userData.insideMirror = true
-      try {
-        render.call(this, renderer, scene, camera, ...args)
-      } finally {
-        if (body) body.visible = before
-        if (echo) echo.visible = visible
-      }
-    }
+    const mirror = lookingGlass(-7.72, y + 1.88, -2.712)
     w.mirrors.push(mirror)
     scene.add(mirror)
     portrait(-3.209, y + 1.93, 2.38, pi / 2, 1.53, 1.62, l ? 18 : 19, -0.048)

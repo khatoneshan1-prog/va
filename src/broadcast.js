@@ -272,6 +272,24 @@ export function equipment() {
     changed = true
   }
   reset()
+  // Keep the live LCD above the bottom crop and left of the touch cluster.
+  // Only measure on a new grip or after the layout changes. The LCD's
+  // right edge is 7 cm right of the body origin, 36 cm from the eye.
+  const controls = document.getElementById('controls')
+  let lastWidth, lastHeight, lastPad, gripX
+  cam.scale.setScalar(0.88)
+  function cameraGrip() {
+    const w = window.visualViewport?.width || innerWidth
+    const h = window.visualViewport?.height || innerHeight
+    if (last !== 'record' || w !== lastWidth || h !== lastHeight || lastPad !== prefs.padSize) {
+      lastWidth = w
+      lastHeight = h
+      lastPad = prefs.padSize
+      const available = controls.getBoundingClientRect().left - 0.5 * w - 9
+      gripX = T.MathUtils.clamp(available * 0.36 / h - 0.07, 0.042, 0.174)
+    }
+    return gripX
+  }
   function draw(renderer, aspect, t, dt, mode, speed, step, threat) {
     let target = mode === 'live' ? phone : mode === 'record' ? cam : mode === 'light' ? light : null
     if (!target) {
@@ -279,6 +297,7 @@ export function equipment() {
       last = ''
       return
     }
+    const cameraX = target === cam ? cameraGrip() : 0
     if (mode !== last) {
       stream = 0
       changed = true
@@ -289,10 +308,10 @@ export function equipment() {
     lens.aspect = aspect
     lens.updateProjectionMatrix()
     let sway = prefs.gentle ? 0 : 0.004 * Math.sin(t * (2 + speed))
-    const x = target === phone ? -0.17 : target === cam ? 0.195 : 0.209
+    const x = target === phone ? -0.17 : 0.209
     target.position.set(
-      x * Math.min(1, aspect / 1.94),
-      (target === phone ? -0.003 : target === cam ? -0.17 : -0.196) -
+      target === cam ? cameraX : x * Math.min(1, aspect / 1.94),
+      (target === phone ? -0.003 : target === cam ? -0.137 : -0.196) -
         0.19 * (1 - stream) ** 2 +
         sway,
       target === phone ? -0.389 : -0.425,

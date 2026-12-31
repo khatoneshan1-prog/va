@@ -43,7 +43,7 @@ export const library = [
   'porcelain8',
   'fracture8',
   'widow8',
-  'wail8','sob','shriek','oak','scrape',
+  'wail8','sob','shriek','oak','scrape','laugh',
 ]
 let ctx,
   master,
@@ -391,6 +391,9 @@ export function sound(k, pos) {
       break
     case 'chair':
       clip('scrape',to,.62,0,1.4,rand(.76,1.08))
+      break
+    case 'laugh':
+      clip('laugh', to, 0.53, 0, 2.7, rand(0.9, 1.02))
       break
     case 'sob':
       clip('sob',to,.68,0,4.98,rand(.87,1.01))

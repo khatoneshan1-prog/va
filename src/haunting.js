@@ -368,6 +368,12 @@ export function haunting(world) {
             sound('inhale', origin)
           }
         }
+        // The timber closes on an empty room. Her voice remains at the
+        // last visible position, at face height. An interrupted visit is silent.
+        if (!inSight && steps === 2 && phase >= 4.96) {
+          steps++
+          sound('laugh', { ...origin, ear: refuge.hide === 'wardrobe' ? 1.48 : 0.55 })
+        }
         hush = phase > 2.42 && phase < 3.36
       }
       if (kind === 'silence') {

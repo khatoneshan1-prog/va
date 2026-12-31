@@ -14,6 +14,16 @@ with sync_playwright() as pp:
  page.route('**/game.js',lambda route:route.fulfill(path=base/'qa.js',content_type='application/javascript'))
  ev=page.evaluate
  page.add_init_script('localStorage.setItem("villa5.prefs",JSON.stringify({quality:QUALITY,autoTalk:true}));'.replace('QUALITY','2' if high else '0'))
+ # Observe the real pre-overlay recording and LCD canvases in the test page.
+ page.add_init_script("""const originalContext=HTMLCanvasElement.prototype.getContext;
+ HTMLCanvasElement.prototype.getContext=function(...args){
+  const ctx=originalContext.apply(this,args)
+  if(args[0]==='2d' && this.width===320) {
+   if(this.height===206) window.monitorCtx=ctx
+   if(this.height===180) window.frameCtx=ctx
+  }
+  return ctx
+ }""")
  page.goto('http://127.0.0.1:3178')
  if '--shots' in sys.argv: page.screenshot(path=shots/'menu.jpg',quality=95,animations='disabled',timeout=120000)
  page.click('#new');page.click('#begin')
@@ -73,7 +83,14 @@ with sync_playwright() as pp:
  assert not ev('qa.cue')
  aim('portrait',-1.35,0,-4.86)
  click('#record');ev('qa.play(.016);qa.stepScene(36)');assert ev('qa.lighting.latent.value')>.9;snap('portrait')
- assert ev("""()=>{const lcd=qa.world.kit.monitor;return !!lcd && qa.world.holding==='record'}""")
+ def monitor():
+  return ev("""()=>{
+   const a=monitorCtx.getImageData(58,78,72,46).data
+   const b=frameCtx.getImageData(58,65,72,46).data
+   if(!a.every((v,i)=>v===b[i]) || qa.world.holding!=='record')throw Error('LCD differs from camera')
+   return monitorCtx.canvas.toDataURL()
+  }""")
+ firstLCD=monitor()
  def clue(key):
   frame=ev("key=>JSON.parse(localStorage.getItem('villa5.game')).stills[key]",key)
   assert frame.startswith('data:image/jpeg;base64,/9j/')
@@ -184,6 +201,7 @@ with sync_playwright() as pp:
  ev('qa.pose(1.35,7.2,-3.01,-.47,.049);qa.settle()');snap('rafters')
  aim('plate',0,7.2,-6.27)
  click('#record');ev('qa.play(.016)');snap('attic')
+ assert monitor()!=firstLCD
  ev('qa.film()');check(10)
  plate=clue('plate')
  assert portrait != plate

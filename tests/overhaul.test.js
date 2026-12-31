@@ -127,6 +127,9 @@ test('Mirror is gaze-triggered, silence ends, hiding attracts steps and a chase 
   let a = haunting(w),
     p = { ...pos(-7.72, 0, -0.8), yaw: 0 }
   for (let i = 0; i < 15; i++) a.tick(0.07, i * 0.07, p, 4, false, false, 0, 'dormant')
+  assert.equal(a.active, 'mirror')
+  assert.equal(w.inGlass, false)
+  for (let i = 15; i < 25; i++) a.tick(0.07, i * 0.07, p, 4, false, false, 0, 'dormant')
   assert.equal(w.inGlass, true)
   assert.equal(w.echo.root.visible, false)
   a.reset()
@@ -598,4 +601,43 @@ test('After a long unseen patrol a displacement stays behind the player and outs
   // The library is behind a closed door at this heading.
   assert.ok(m.y === 0 && m.z < p.z && !nav.see(p, m) && dist(m, p) > 5.5, JSON.stringify(m))
   assert.ok(!nav.hit(m.x, m.z, m.y, 0.52))
+})
+
+test('A reflection rises over one shoulder, turns, then leaves only mist. Pursuit clears it.',()=>{
+  for (const y of [0,3.6]) for (const side of [-1,1]) for (const gentle of [true,false]){
+    reset()
+    const h=haunting(w), p={x:-7.72-side*.14,y,z:-1.64,yaw:0,pitch:.1}
+    let t=0
+    const step=(frames,ai='idle')=>{
+      let result
+      for(let j=0;j<frames;j++)result=h.tick(1/30,t+=1/30,p,4,false,false,0,ai,gentle)
+      return result
+    }
+    assert.equal(step(34).hush,true)
+    assert.equal(h.active,'mirror')
+    assert.ok(!w.inGlass)
+    step(40)
+    assert.ok(w.inGlass && !w.echo.root.visible)
+    const start=w.echo.root.position.clone()
+    assert.ok((start.x-p.x)*side>.375 && Math.abs(start.y-y)<.11)
+    assert.ok(w.glassBreath>.85)
+    p.x-=side*.09
+    step(36)
+    assert.ok(w.echo.root.position.z<start.z-.18 && w.inGlass)
+    step(16)
+    assert.ok(!w.inGlass && w.glassBreath>0)
+    step(24)
+    assert.equal(w.glassBreath,0)
+    h.reset()
+    step(68)
+    assert.ok(w.inGlass)
+    step(1,'chasing')
+    assert.ok(!w.inGlass && !w.echo.root.visible && !w.glassBreath)
+    h.reset()
+    step(68)
+    assert.ok(w.inGlass)
+    p.yaw=Math.PI
+    step(1)
+    assert.ok(!w.inGlass && !w.glassBreath)
+  }
 })

@@ -234,6 +234,11 @@ export function chandelier(geo, y) {
       lastBead = bead
     }
   }
+  // Keep the hundreds of crystals on one tightly bounded draw, separate
+  // from floor trim visible through the stairwell on both storeys.
+  hub.traverse((part) => {
+    if (part.isMesh) part.userData.fixture = y
+  })
 }
 
 // Break the counter around the bowl. The cabinet beneath it is hollow up to

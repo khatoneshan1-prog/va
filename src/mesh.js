@@ -101,7 +101,9 @@ export const mat = new T.ShaderMaterial({
    objectNormal=axes*(objectNormal/vec3(dot(axes[0],axes[0]),dot(axes[1],axes[1]),dot(axes[2],axes[2])));
  #endif
  vec4 w=modelMatrix*vec4(transformed,1.);
- P=w.xyz;N=mat3(modelMatrix)*objectNormal;C=pigment;S=surface;U=uv;L=lightMatrix*w;
+ // normalMatrix accounts for non-uniform scale. Rotate back to world
+ // space for the torch, moon and the virtual eye in the bathroom.
+ P=w.xyz;N=(vec4(normalMatrix*objectNormal,0.)*viewMatrix).xyz;C=pigment;S=surface;U=uv;L=lightMatrix*w;
  gl_Position=projectionMatrix*viewMatrix*w;
  }`,
   fragmentShader: `
@@ -289,7 +291,8 @@ export const mat = new T.ShaderMaterial({
  if(burst>0.)light+=burst*vec3(.92,1.05,1.21)*(.26+max(0.,dot(n,normalize(v+vec3(.33,.47,.1)))))*(1.-smoothstep(.51,1.7,dist));
  vec3 albedo=base*base;
  vec3 f0=mix(vec3(.035),albedo,metal);
- vec3 spec=highlight(n,v,l,f0,rough)*warm;
+ vec3 spec=vec3(0.);
+ if(watts>0.)spec=highlight(n,v,l,f0,rough)*warm;
  if(flash>.001)spec+=highlight(n,v,lampDir,f0,max(.38,rough))*beamLight*.39;
  if(outside)spec+=highlight(n,v,moon,f0,rough)*.34;
  if(!outside && (metal>.12 || rough<.46)){
@@ -474,8 +477,15 @@ export function freeze(root, chunk = 0) {
         p = box.getCenter(V())
       const floor = Math.floor((p.y + 0.15) / 3.6)
       const wing = Math.abs(p.x) < 3.4 ? 0 : Math.sign(p.x)
-      if (chunk === 6 && Math.abs(p.x) < 11.34 && Math.abs(p.z) < 8.9) {
+      if (o.userData.fixture !== undefined) key = 'fixture,' + o.userData.fixture
+      else if (chunk === 6 && Math.abs(p.x) < 11.34 && Math.abs(p.z) < 8.9) {
         const border =
+          // Jambs and cornices that cross a portal or deck must not keep
+          // an entire hidden room in the visible set.
+          (wing < 0 && box.max.x >= -3.4) ||
+          (wing > 0 && box.min.x <= 3.4) ||
+          box.max.y > (floor + 1) * 3.6 - 0.065 ||
+          box.min.y < floor * 3.6 - 0.126 ||
           box.min.x < -11.33 ||
           box.max.x > 11.33 ||
           box.min.z < -9 ||

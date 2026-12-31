@@ -34,7 +34,7 @@ export function lookingGlass(x, y, z) {
   const glass = new Mesh(
     new CircleGeometry(radius, 56),
     new ShaderMaterial({
-      uniforms: { image: { value: target.texture } },
+      uniforms: { image: { value: target.texture }, breath: { value: 0 }, side: { value: 1 } },
       vertexShader: `
         varying vec2 pane;
         void main(){
@@ -44,6 +44,7 @@ export function lookingGlass(x, y, z) {
       fragmentShader: `
         varying vec2 pane;
         uniform sampler2D image;
+        uniform float breath, side;
         float speck(vec2 cell){
           vec3 a=fract(vec3(cell.xyx)*vec3(.1031,.1030,.0973));
           a+=dot(a,a.yzx+33.33);
@@ -56,6 +57,13 @@ export function lookingGlass(x, y, z) {
           float fleck=speck(floor(pane*vec2(343.,431.)));
           float stain=edge*smoothstep(.35,1.,fleck+.18*sin(76.*uv.x));
           vec3 silver=reflected*vec3(.91,.982,.973)+vec3(.039,.052,.054);
+          if(breath>0.){
+            // Fine condensation grows from one side of the glass, leaving
+            // the face uncovered until the figure recedes.
+            vec2 q=vec2(uv.x*side+.61,uv.y+.53);
+            float dew=1.-smoothstep(.08,.51,length(q*vec2(.93,1.3))+.09*fleck-.19*breath);
+            silver=mix(silver,vec3(.56,.67,.67),dew*breath*(.29+.14*fleck));
+          }
           gl_FragColor=vec4(mix(silver,vec3(.142,.116,.079),.68*stain),1.);
         }`,
     }),
@@ -88,5 +96,7 @@ export function drawReflection(world, glass, renderer, cull, tier) {
     body.visible = before
     echo.visible = wasEcho
   }
+  glass.material.uniforms.breath.value = world.glassBreath || 0
+  glass.material.uniforms.side.value = world.glassSide || 1
   glass.visible = true
 }

@@ -1,3 +1,4 @@
+import { MathUtils } from 'three'
 import { dist, floorOf } from './navigation.js'
 import { uniforms, pi } from './mesh.js'
 import { sound, footstep, chime } from './audio.js'
@@ -28,7 +29,7 @@ export function haunting(world) {
     mirrored,
     stared,
     heard
-  let pending, music, note, projector
+  let pending, music, note, projector, shoulder
   const receiver = world.receiver
   const television = world.items.find((a) => a.id === 'tv')
   function tune(stage, state) {
@@ -66,6 +67,7 @@ export function haunting(world) {
     next = 9
     visits = 0
     refuge = null
+    world.glassBreath = 0
     mirrored = false
     heard = false
     echo.root.visible = false
@@ -166,9 +168,11 @@ export function haunting(world) {
       }
     }
     if (id === 'mirror') {
-      world.inGlass = true
+      // Choose the side with room in the glass. Anchor her to this spot,
+      // so sidestepping changes the parallax instead of dragging her along.
+      shoulder = p.x < -7.72 ? 1 : -1
+      point = { x: p.x, y: p.y, z: p.z }
       mirrored = true
-      sound('hiss', p)
     }
     if (id === 'knock') sound('knock', { x: -2, y: p.y + 2.9, z: p.z - 1 })
     if (id === 'whisper') sound('hiss', behind(p, 1, Math.random() < 0.5 ? 2.45 : -2.45))
@@ -186,7 +190,7 @@ export function haunting(world) {
         silence: 3.64,
         rush: 1.82,
         steps: 3.21,
-        mirror: 2.6,
+        mirror: 3.78,
         knock: 1.6,
       }[id] || 2.45
     const respite = ['rush', 'negative', 'mirror'].includes(id) ? 17 : stress > 0.48 ? 12 : 6
@@ -194,6 +198,7 @@ export function haunting(world) {
     if (friend.root.visible) friend.startle = id === 'knock' ? 0.4 : 0.85
   }
   function tick(dt, t, p, n, film, hidden, speed, aiState, gentle = false, torch = true) {
+    world.glassBreath = 0
     let chase = aiState === 'chasing' || aiState === 'attacking'
     if (n !== lastStage) {
       pending = { 4: 'steps', 5: 'door', 7: 'silence', 9: 'shape', 12: 'rush' }[n]
@@ -344,6 +349,56 @@ export function haunting(world) {
     if (remaining > 0) {
       remaining -= dt
       phase += dt
+      if (kind === 'mirror') {
+        // Breathing on the glass. The noise comes from the pane first,
+        // then the same shoulder as the figure. There is no physical foe.
+        const s = MathUtils.smoothstep
+        const pane = { x: -7.72, y: origin.y, z: -2.685, ear: 1.77 }
+        const shoulderX = origin.x + 0.41 * shoulder
+        const turn = s(phase, 1.82, gentle ? 2.26 : 1.98)
+        const close = s(phase, 2.06, 2.86)
+        const rise = s(phase, 0.52, 1.41)
+        if (
+          hidden ||
+          Math.abs(origin.y - p.y) > 0.6 ||
+          dist(origin, p) > 1.55 ||
+          eyeLine(p, pane) < 0.53 ||
+          Math.abs(p.pitch || 0) > 0.82
+        ) {
+          remaining = 0
+        } else {
+          hush = phase < 1.05
+          if (!steps && phase >= 0.48) {
+            sound('fogGlass', pane)
+            steps++
+          }
+          if (steps === 1 && phase >= 1.83) {
+            sound('atEar', { x: shoulderX, y: origin.y, z: origin.z + 0.24, ear: 1.59 })
+            steps++
+          }
+          if (steps === 2 && phase >= 2.93) {
+            sound('tapGlass', pane)
+            steps++
+          }
+          world.glassBreath = s(phase, 0.29, 1.56) * (1 - s(phase, 2.71, 3.78))
+          world.glassSide = shoulder
+          world.inGlass = phase > 0.52 && phase < 2.93
+          if (world.inGlass) {
+            echo.root.position.set(
+              shoulderX - shoulder * (0.32 * (1 - rise) + 0.113 * close),
+              origin.y + 0.075 - (1 - rise) * 0.335,
+              Math.min(1.63, origin.z + 0.87) - 0.52 * close,
+            )
+            echo.root.rotation.y = pi + 0.16 * shoulder
+            echo.animate(t, dt, 0, false, 0.66, 'observing')
+            if (echo.head) {
+              echo.head.rotation.z = shoulder * (-0.08 + 0.62 * turn)
+              echo.head.rotation.y = -0.22 * shoulder * (1 - turn)
+              echo.head.rotation.x = 0.33 - 0.56 * turn
+            }
+          }
+        }
+      }
       if (kind === 'visitor') {
         // The doors drift apart, then the light dies. The visitor is gone
         // before it comes back. Under a bed only the wet hem passes the gap.
@@ -459,17 +514,8 @@ export function haunting(world) {
       }
     }
     if (remaining <= 0) {
+      world.glassBreath = 0
       world.inGlass = false
-      echo.root.visible = false
-    }
-    if (world.inGlass) {
-      echo.root.position.set(
-        -7.72 + 0.22 * Math.sin(phase * 1.1),
-        p.y + 0.02,
-        Math.min(1.34, p.z + 0.82) - Math.min(0.95, phase * 0.44),
-      )
-      echo.root.rotation.y = pi
-      echo.animate(t, dt, 0, false, 0.66, 'observing')
       echo.root.visible = false
     }
     if (n >= 4 && !hidden && !chase)

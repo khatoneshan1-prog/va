@@ -418,6 +418,20 @@ export function sound(k, pos) {
     case 'sweep':
       clip('wiper', to, 0.25, pos?.backward ? 1.06 : 0.06, 0.87, 1.04)
       break
+    case 'fogGlass':
+      clip('breath', to, 0.71, 0.58, 1.32, 0.81)
+      break
+    case 'atEar':
+      clip('whisper', to, 0.65, 6.79, 1.09, 0.87)
+      clip('shroud', to, 0.34, 1.58, 0.58, 0.89)
+      break
+    case 'tapGlass':
+      // Knuckle, glass resonance and the faint return of the first tap.
+      clip('knuckles', to, 0.59, 0.185, 0.26, 1.18)
+      impact(to, 914, 0.051, 0.34)
+      impact(to, 1455, 0.024, 0.26)
+      impact(to, 914, 0.021, 0.22, 0.193)
+      break
     case 'hiss':
       clip('whisper', to, 0.76, Math.random() < 0.5 ? 0.24 : 6.79, 2.8, r)
       break

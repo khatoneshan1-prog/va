@@ -22,7 +22,7 @@ export async function renderWorld(progress) {
     camera = new T.PerspectiveCamera(67, 1, 0.04, 92)
   scene.background = new T.Color(0x243945)
   let beam = new T.PerspectiveCamera(66, 1, 0.13, 16),
-    depth = new T.MeshDepthMaterial({ side: T.DoubleSide })
+    depth = new T.MeshDepthMaterial({ side: T.DoubleSide, colorWrite: false })
   const gl = renderer.getContext(),
     limit = Math.min(
       renderer.capabilities.maxTextureSize,
@@ -62,7 +62,8 @@ export async function renderWorld(progress) {
     }),
   )
   sky.rotation.y = Math.PI / 2 + 0.52
-  sky.renderOrder = -2
+  // Shade the sky only in pixels left uncovered by opaque geometry.
+  sky.renderOrder = 10
   scene.add(sky)
   let rainGeo = new T.BufferGeometry(),
     lines = []

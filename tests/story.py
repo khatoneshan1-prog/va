@@ -67,7 +67,7 @@ with sync_playwright() as pp:
  ev('qa.play(.018)');snap('collected')
  act('breaker',2.5,-3.6,-7.2)
  check(4)
- ev('qa.pose(-7.72,0,-.8,0,.108);qa.advanceCue(1.37)')
+ ev('qa.pose(-7.72,0,-.8,0,.108);qa.advanceCue(2.56)')
  assert ev('qa.inGlass')
  snap('mirror')
  ev('qa.advanceCue(2.6)')

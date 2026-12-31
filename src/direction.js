@@ -1,4 +1,4 @@
-import { Vector3, MathUtils } from 'three'
+import { Vector3, MathUtils, Quaternion, CatmullRomCurve3 } from 'three'
 import { gait } from './surfaces.js'
 import { footstep, sound } from './audio.js'
 
@@ -73,11 +73,46 @@ const path = [
   [-3.4, 25.41],
   [-3.34, 25.96],
 ].map(([x, z]) => new Vector3(x, 0, z))
-import { CatmullRomCurve3 } from 'three'
+
 const course = new CatmullRomCurve3(path)
 const length = course.getLength(),
   dir = new Vector3(),
   point = new Vector3()
+// Solve the two equal arm segments in torso space. The pole puts the
+// elbow below and outside the wrist. Blend out as the door swings free.
+const axis = new Vector3(),
+  elbow = new Vector3(),
+  lower = new Vector3(),
+  down = new Vector3(0, -1, 0),
+  upperQ = new Quaternion(),
+  lowerQ = new Quaternion(),
+  wristQ = new Quaternion(),
+  relaxed = new Quaternion()
+function followHandle(m, door, inside, weight) {
+  const [a, b, h] = m.arms[1]
+  axis.set(inside ? 0.105 : -0.067, inside ? 0.83 : 0.842, inside ? 0.738 : 0.907)
+  a.parent.worldToLocal(door.hinge.localToWorld(axis)).sub(a.position)
+  const length = -b.position.y
+  const mid = MathUtils.clamp((axis.length() - 0.081) * 0.5, 0.01, length - 0.0001)
+  axis.normalize()
+  elbow.set(0.55, -0.68, -0.41)
+  elbow
+    .addScaledVector(axis, -elbow.dot(axis))
+    .setLength(Math.sqrt(length * length - mid * mid))
+    .addScaledVector(axis, mid)
+  lower
+    .copy(axis)
+    .multiplyScalar(2 * mid)
+    .sub(elbow)
+  upperQ.setFromUnitVectors(down, elbow.normalize())
+  lowerQ.setFromUnitVectors(down, lower.normalize())
+  wristQ.setFromUnitVectors(down, axis).premultiply(relaxed.copy(lowerQ).invert())
+  lowerQ.premultiply(relaxed.copy(upperQ).invert())
+  a.quaternion.slerp(upperQ, weight)
+  b.quaternion.slerp(lowerQ, weight)
+  h.quaternion.slerp(wristQ, weight)
+  h.userData.grip(weight > 0.42)
+}
 export function farewell(w, dt, t, elapsed) {
   const m = w.friend,
     f = m.root.position,
@@ -105,11 +140,17 @@ export function farewell(w, dt, t, elapsed) {
     const reach = at(4.4, 4.91) - at(5.55, 5.91) + at(6.88, 7.21) - at(7.65, 8.13)
     f.x += 0.991 * at(5.91, 7.02) - 0.24 * Math.sin(pi * at(4.92, 5.86))
     f.z += 0.37 * Math.sin(pi * at(4.71, 6.64)) - 0.197 * at(5.96, 7.15)
+    const catchDoor = at(4.24, 4.77) - at(5.08, 5.53)
+    const drawDoor = at(6.72, 7.1) - at(7.77, 8.23)
+    // Shift weight onto the seat edge until the door is halfway in.
+    f.x += 0.085 * catchDoor - 0.294 * (at(6.55, 7.07) - at(7.14, 7.54))
+    f.z -= 0.112 * catchDoor + 0.119 * (at(6.59, 7.11) - at(7.22, 7.59))
     f.y = -0.303 * sit
     const facing = lerp(lerp(lerp(pi, angle, at(0, 0.69)), 1.78, turn), 4.55, at(5.02, 5.93))
     m.root.rotation.y = lerp(facing, pi, pull)
     m.animate(t, dt, u < 1 ? travel / dt : 0, false, 0.94, 'afraid')
-    m.body.rotation.x += 0.67 * bend - 0.12 * sit
+    m.body.rotation.x += 0.67 * bend - 0.12 * sit + 0.275 * catchDoor + 0.34 * drawDoor
+    m.body.rotation.z -= 0.39 * drawDoor
     m.head.rotation.y *= 0.21
     m.head.rotation.x -= 0.23 * bend
     m.camera.visible = sit < 0.94
@@ -128,6 +169,7 @@ export function farewell(w, dt, t, elapsed) {
       h.rotation.x = lerp(h.rotation.x, 0.28, fold)
     }
     w.vehicle.openDoors(open, -1)
+    if (catchDoor || drawDoor) followHandle(m, w.vehicle.doors[0], !!drawDoor, catchDoor + drawDoor)
     if (elapsed - dt < 4.86 && elapsed >= 4.86) sound('latch', f)
     if (elapsed - dt < 7.81 && elapsed >= 7.81) sound('slam', f)
     if (elapsed < 2.59)

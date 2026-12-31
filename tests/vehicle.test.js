@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Raycaster, Vector3, Box3 } from 'three'
+import { Scene, PerspectiveCamera, Raycaster, Vector3, Box3 } from 'three'
 import { car, backSeat } from '../src/vehicle.js'
 import { actor } from '../src/actors.js'
 const scene = new Scene(),
@@ -92,5 +92,25 @@ test('Both front doors uncover the cabin and close again without moving their hi
     vehicle.root.updateMatrixWorld(true)
     assert.equal(!!ray.intersectObject(vehicle.root).length, !open)
     assert.equal(vehicle.doors[0].hinge.rotation.y, -vehicle.doors[1].hinge.rotation.y)
+  }
+})
+
+import { farewell } from '../src/direction.js'
+test('Arman catches the outer latch and draws the door shut from inside the cabin', () => {
+  const scene = new Scene(),
+    camera = new PerspectiveCamera(),
+    friend = actor(scene),
+    vehicle = car(scene)
+  vehicle.root.position.set(-1.88, 0, 25.61)
+  for (let i = 0; i < 253; i++) {
+    const t = i / 30
+    farewell({ friend, vehicle, camera }, 1 / 30, t + 7, t)
+    if ((t < 4.8 || t > 5.1) && (t < 7.1 || t > 7.8)) continue
+    const point = vehicle.doors[0].hinge.localToWorld(
+      t > 6 ? new Vector3(0.105, 0.83, 0.738) : new Vector3(-0.067, 0.842, 0.907),
+    )
+    const palm = friend.arms[1][2].localToWorld(new Vector3(0, -0.081, 0))
+    assert.ok(palm.distanceTo(point) < 0.035, String([t, palm.distanceTo(point)]))
+    assert.equal(vehicle.doors[1].hinge.rotation.y, 0)
   }
 })

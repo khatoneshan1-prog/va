@@ -37,14 +37,19 @@ export function occluded(eye, b, portals) {
   // All access between the hall and the two wings passes through
   // one of the three doors on that side. A moving leaf always counts as open.
   // Include objects sunk a few centimetres into the floor finish.
-  const level = Math.floor(eye.y / H)
+  // Only the hall contains stairs. To see into a wing on another
+  // floor a ray must still cross that wing's own door at the sill height.
+  const level = Math.floor((b.min.y + 0.13) / H)
   if (
     (level !== 0 && level !== 1) ||
-    b.min.y < level * H - 0.075 ||
-    b.max.y > (level + 1) * H - 0.075
+    b.min.y < level * H - 0.13 ||
+    b.max.y > (level + 1) * H - 0.06
   )
     return false
   for (const wall of [-3.4, 3.4]) {
+    // Only use this test on the destination wing. A viewer in the
+    // opposite wing can see through two different passages.
+    if (wall < 0 ? b.max.x >= wall : b.min.x <= wall) continue
     if (!((eye.x < wall && b.min.x > wall) || (eye.x > wall && b.max.x < wall))) continue
     const doors = portals?.get(wall + level * 10)
     if (misses(eye, b, 'x', wall, 'y', level * H, level * H + 2.2)) return true
@@ -52,6 +57,12 @@ export function occluded(eye, b, portals) {
       if (
         doors.every(
           (d) =>
+            // The west rooms and upstairs east rooms have no internal
+            // connecting doors. A neighbouring open leaf cannot reveal them.
+            ((wall < 0 || level === 1) &&
+              ((b.max.z < -3 && d.z > -3) ||
+                (b.min.z > 2 && d.z < 2) ||
+                (b.min.z > -3 && b.max.z < 2 && (d.z < -3 || d.z > 2)))) ||
             (!d.motion && !d.open && Math.abs(d.angle) < 0.0001) ||
             misses(eye, b, 'x', wall, 'z', d.z - d.w * 0.5, d.z + d.w * 0.5),
         )

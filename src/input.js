@@ -19,16 +19,17 @@ export function controls(actions, active, look) {
   // ignore only its matching compatibility click, preserving assistive input.
   for (const [id, action] of Object.entries({ ...actions, prompt: actions.use })) {
     const node = $(id)
-    let lastTouch = -Infinity
+    let fromTouch = false
     node.onpointerdown = (event) => {
-      if (event.pointerType !== 'touch' || !active()) return
-      lastTouch = performance.now()
+      // WebKit can turn a touch into a mouse click after a long WebGL
+      // frame. Only another physical pointerdown begins a new gesture.
+      fromTouch = event.pointerType === 'touch'
+      if (!fromTouch || !active()) return
       event.preventDefault()
       action()
     }
     node.onclick = (event) => {
-      if (event.detail && event.pointerType !== 'mouse' && performance.now() - lastTouch < 850)
-        return
+      if (fromTouch && event.detail) return
       if (active()) action()
     }
   }

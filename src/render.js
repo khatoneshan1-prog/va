@@ -146,7 +146,7 @@ export async function renderWorld(progress) {
       rt.setSize(shadow, shadow)
       u.texel.value = 1 / shadow
     }
-    $('stats').hidden = !prefs.stats
+    if ($('stats').hidden === prefs.stats) $('stats').hidden = !prefs.stats
     frames++
     if (now - stamp > 1000) {
       if (prefs.stats)
@@ -286,5 +286,8 @@ export async function renderWorld(progress) {
   }
   progress(0.93)
   await pause()
+  // Compile the shared surface programs under the loading screen. The
+  // browser can schedule parallel shader compilation when available.
+  await renderer.compileAsync(scene, camera)
   return world
 }

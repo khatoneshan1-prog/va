@@ -601,7 +601,11 @@ export function actor(scene, monster = false, creator = false) {
           ? Math.min(1, lean * 1.87)
           : lean * 0.5 + jit * 0.28
     for (let [a, q, palm, i] of arms) {
-      if (!monster) palm.userData.grip(drive)
+      if (!monster) {
+        // Clear the prior frame's camera or handle pose before the next blend.
+        a.rotation.y = q.rotation.y = q.rotation.z = palm.rotation.y = palm.rotation.z = 0
+        palm.userData.grip(drive)
+      }
       let raised = stress * (i === 1 ? 0.71 : 0.37)
       a.rotation.z = i * (drive ? -0.001 : 0.137 + 0.026 * breathe + 0.078 * stress + lean * 0.106)
       a.rotation.x = drive

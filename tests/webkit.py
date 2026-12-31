@@ -61,7 +61,13 @@ with sync_playwright() as pw:
                 continue
             visible(['joystick','phone','bag','pause','sprint','lamp','crouch','use','record'])
             assert page.locator('#task').get_attribute('dir') == 'rtl'
+        ev('''()=>{window.events=[]
+          for(const kind of ['pointerdown','pointerup','click','pointercancel'])
+            document.addEventListener(kind,e=>events.push([kind,e.pointerType,e.detail,e.target.closest('button')?.id,performance.now()]),true)
+        }''')
         page.tap('#record')
+        ev('() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))')
+        print("record gesture",ev("events"),errors)
         page.wait_for_selector('#finder')
         page.wait_for_timeout(1200)
         page.tap('#record')

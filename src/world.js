@@ -454,6 +454,58 @@ export function villa(scene) {
         b(geo, i * 3.64, 5.57, z, 0.65, 0.103, 0.38, lit)
       } else tree(geo, i * 5.2, z, 0.86, sample)
     }
+  // Finish the return street behind both reverse angles at the gate.
+  // Keep its geometry outside the car's turning bay and the villa lot.
+  for (const side of [-1, 1]) {
+    let seed = 7292 + side * 157
+    const weather = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const edge = group(geo, side * 17.6, 0, 22)
+    edge.rotation.y = (-side * pi) / 2
+    const stucco = [0x928981, 0],
+      ledge = [0x6d6660, 5],
+      brick = [0x734f3b, 8]
+    b(edge, 0, 0, 0, 24, 0.09, 6, ledge, 0, 2)
+    b(edge, 0, 0.072, 2.91, 24, 0.12, 0.18, cream)
+    b(edge, -2, 0.39, 2.14, 19, 0.75, 0.27, stucco)
+    for (let j = 0; j < 6; j++) {
+      const x = j * 3.76 - 11.4
+      b(edge, x, 1.19, 2.14, 0.45, 2.38, 0.43, stucco)
+      b(edge, x, 2.39, 2.14, 0.54, 0.14, 0.54, ledge)
+      if (j === 5) break
+      for (const y of [0.83, 1.91]) b(edge, x + 1.88, y, 2.15, 3.43, 0.05, 0.08, iron)
+      for (let k = 1; k <= 13; k++)
+        b(edge, x + 0.175 + 0.244 * k, 1.43, 2.14, 0.035, 1.34, 0.035, iron)
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = -8 + i * 8,
+        h = 5.7 + weather() * 4.2
+      b(edge, x, h * 0.5, -4.7, 7.92, h, 6, stucco, 0, 3)
+      b(edge, x, h, -4.7, 8.1, 0.24, 6.5, iron)
+      b(edge, x + 2, h + 0.43, -3, 0.82, 1.58, 0.83, brick)
+      for (let y = 1.8; y < h - 0.78; y += 2.93) {
+        for (const dx of [-2.5, 0, 2.5]) {
+          b(edge, x + dx, y, -1.68, 1.47, 1.81, 0.12, brick)
+          b(
+            edge,
+            x + dx,
+            y,
+            -1.6,
+            1.28,
+            1.65,
+            0.062,
+            weather() > 0.79 ? [0xe3a568, 0, 0.43] : glass,
+          )
+          b(edge, x + dx, y, -1.53, 0.068, 1.66, 0.07, iron)
+          b(edge, x + dx, y + 0.24, -1.53, 1.28, 0.08, 0.07, iron)
+          b(edge, x + dx, y - 0.91, -1.56, 1.66, 0.105, 0.31, ledge)
+        }
+      }
+    }
+    for (const z of [18, 24.6]) tree(geo, side * 17.36, z, 1.17, weather)
+    c(edge, -1, 2.51, 2.62, 0.081, 5.02, iron)
+    rod(edge, [-1, 4.98, 2.62], [-1, 5.23, 3.77], 0.048, iron)
+    b(edge, -1, 5.17, 3.77, 0.45, 0.099, 0.74, lit)
+  }
   world.signals = [group(scene), group(scene)]
   for (let i of [-1, 1]) {
     c(geo, i * 4.29, 2.52, 60.17, 0.085, 5.04, iron)

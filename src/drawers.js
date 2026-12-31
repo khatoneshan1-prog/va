@@ -81,6 +81,7 @@ export function canTake(a, stage) {
 }
 export function moveDrawer(a, stage, dt, bodies) {
   const { block, face, direction, slide, pickup } = a
+  if (!a.out && !slide.position.z && !pickup?.visible && !a.stopped) return
   let limit = a.out ? travel : 0
   for (const body of bodies) {
     if (
@@ -92,7 +93,8 @@ export function moveDrawer(a, stage, dt, bodies) {
     const gap = (body.z - face) * direction
     if (gap >= 0) limit = Math.min(limit, Math.max(0, gap - 0.24))
   }
-  const d = (slide.position.z += (limit - slide.position.z) * Math.min(1, dt * 10))
+  const step = slide.position.z + (limit - slide.position.z) * Math.min(1, dt * 10)
+  const d = (slide.position.z = Math.abs(limit - step) < 0.0001 ? limit : step)
   block[a.edge] = face + direction * d
   a.stopped = a.out && limit < 0.25
   if (pickup) pickup.visible = available(a, stage) && d > 0.01

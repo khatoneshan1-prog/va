@@ -77,3 +77,13 @@ test('A sealed wing is skipped until its door starts to move, including at first
   wing[0].angle = 0.2
   assert.equal(occluded(hall, behind, portals), false)
 })
+
+test('Only the matching upper wing door reveals props from the stairs', () => {
+  const eye = new Vector3(-1.35, 3.4, 1.48)
+  const b = new Box3(new Vector3(-9, 3.6, 4), new Vector3(-5, 6, 8.74))
+  const wing = [-6, -0.5, 5.5].map((z) => ({ z, w: 1.08, open: z !== 5.5, angle: 0 }))
+  const portals = new Map([[-3.4 + 10, wing]])
+  assert.ok(occluded(eye, b, portals))
+  wing[2].motion = { t: 0.1 }
+  assert.ok(!occluded(eye, b, portals))
+})

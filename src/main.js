@@ -109,7 +109,10 @@ let loading = false,
   started = false
 let portrait = false
 const playing = () => mode === 'play' && !portrait
-const show = (id, on) => ($(id).hidden = !on)
+function show(id, on) {
+  const el = $(id)
+  if (el.hidden === !!on) el.hidden = !on
+}
 function change(next) {
   talk.clear()
   allowed = 0
@@ -1121,7 +1124,7 @@ function play(dt) {
     world.noiseUntil = time + 2.35
   }
   if (world.striking || !(time < world.noiseUntil)) $('noise').hidden = true
-  $('charge').hidden = !nightmare()
+  show('charge',nightmare())
   if (nightmare()) $('charge').textContent = Math.ceil(100 * state.charge) + '%  +' + state.cells
   curtains(world.drapes, p, time, dt)
   sway(world, p, time, dt, haunt.active || world.striking)
@@ -1190,7 +1193,8 @@ function play(dt) {
   if (!shelter) findTarget()
   let hint = prompt()
   if ($('prompt').textContent !== hint) $('prompt').textContent = hint
-  $('notice').textContent = expires > time ? tr(message) : ''
+  const notice = expires > time ? tr(message) : ''
+  if ($('notice').textContent !== notice) $('notice').textContent = notice
   record(dt)
   updateHUD()
   let threat = ai.state === 'chasing' || ai.state === 'attacking'

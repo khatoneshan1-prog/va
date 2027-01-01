@@ -1,6 +1,6 @@
 # 2007 Studio · 8.0 correction log
 
-[Current R3 checklist and results](REPORT-8-R3.md) · The intake tables and early work log below describe earlier checkpoints.
+[Current R4.1 checklist and results](REPORT-8-R4.md) · The intake tables and early work log below describe earlier checkpoints.
 
 The baseline is the playable 8.0 preview at e685d26 and the saved development branch at 6d92261. This audit compares the original 30 sections and the follow-up 20 sections with that game. The four phone screenshots supersede the earlier assessment of the stairwell, frames, door access and companion. This document is also the resume checklist. Tests of a subsystem do not establish artistic quality or physical device performance.
 
@@ -93,3 +93,14 @@ Earlier pending checks above are historical. See [R2 acceptance and measurements
 - [x] Matched the preview deployment at 2e537c7 to the tested export. Only preview-8 changed. Checked the APK, Windows, Mac, Xcode, standalone HTML and web package. Keep release credentials out of the project.
 - [ ] Stable release remains blocked on physical iPhone 13 Pro Max testing. Measure sustained 30 or 60 fps, input, memory, heat, real audio and three-finger control behavior including interrupted play. Compare mirrored views, chase and recording on each preset. Software rendering here was too slow for real-time play.
 - [ ] Check the public URL on hardware, install and play the native packages, review natural Iranian Persian with a native editor and play all routes uninterrupted. Check late-game pursuit fairness, hand and cloth intersections, facial animation, material repetition and the timing of scares. Continue to refine against those observations before stable release.
+
+## R4 and R4.1 verification
+
+[Acceptance status for all 50 sections](REPORT-8-R4.md) · [R4.1 workflow](https://github.com/khatoneshan1-prog/va/actions/runs/53142909003) · [Native builds](https://github.com/khatoneshan1-prog/va/actions/runs/53142909015)
+
+- [x] Reduced hidden geometry at the entrance, checked twelve paired views and responded to sustained frame delays earlier.
+- [x] Added a watched vessel encounter, a positional double rattle, airborne shards, a saved aftermath and a viewer response. Enlarged the bilingual phone and moved the grip clear of the last comment.
+- [x] Checked a pursuit past the displaced dining table at three simulation rates and three difficulties. Used both moved hiding places and verified clear exits.
+- [x] Tested all 52 fabrics. Rendered contact found a lighting failure on packed moving geometry. R4.1 keeps dynamic normals at full precision and checks their lengths during contact and at rest. Rechecked the hem at the tub.
+- [x] 105 Node tests, 19 Chromium jobs, WebKit and both native builds passed at 117815f. Tested an offline upgrade with saves and recordings from each of four earlier 8.0 previews. Verified independent offline versions and all 79 Pages hashes at 12ea25c.
+- [ ] Physical iPhone performance, interruptions and thermals, native runtime behavior, human runs, animation review and colloquial Persian review remain open. Keep the stable game separate.

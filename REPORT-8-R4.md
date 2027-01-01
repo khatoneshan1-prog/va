@@ -147,6 +147,17 @@ The following results come from cloud Linux browsers. Chromium used software ren
 * During normal play, the meter holds 600 recent frame intervals and 240 input samples in memory. It excludes pauses, resets on a new game or checkpoint load and records input until the start of drawing, before GPU execution and display latency.
 * `webkit.py` exercised touch, Persian, reduced motion, recording, pause and rotation with 844 × 390, 390 × 844, 667 × 375 and 932 × 430 viewports. A desktop browser cannot establish sustained thermals, input latency, browser memory limits or iOS interruption behavior.
 
+### Foyer rendering cost
+
+The [diagnostic](tests/render_cost.py) froze the player in the foyer at stage 4. It used Low with fixed resolution and DPR 1. It changed the shared scene material to a constant color inside an instrumented browser tab, then restored the complete shader. The shipped game retains full lighting. Each cell gives the median of five timed draws after a warm-up, with a synchronous WebGL pixel read. [Raw measurements](design/8.0/r4/render-cost.json) include the center pixel, which returned to its original value at each size.
+
+| Drawing buffer | Original | Flat color | Restored |
+| --- | ---: | ---: | ---: |
+| 568 × 304 | 6,412.7 ms | 777.6 ms | 6,713.5 ms |
+| 426 × 228 | 3,986.2 ms | 862.9 ms | 3,851.3 ms |
+
+All 30 timed frames submitted 203,056 scene triangles in 125 scene calls, plus one viewmodel call. Reducing the pixel count by 43.75% brought the first fully shaded median down by about 38%. The much larger drop with flat color points to substantial shader cost on this software renderer. The compiler can also drop unused vertex outputs in the flat variant. This comparison cannot isolate individual lighting terms, predict hardware frame rates or justify removing detail on mobile. These timings came from a separate two-CPU workspace run. Use the same-run comparisons within this table.
+
 ### Matching views before and after the rendering changes
 
 The [CSV](design/8.0/r4/counts.csv) and the gallery compare R3 with the R4 visibility changes before the phone and fragment changes. Both runs used local Chromium with the same twelve poses, fixed Low preset at 664 × 316, multisampling and no depth pass. Counts include the reflected scene where visible, excluding held equipment. These numbers describe work submitted to WebGL.

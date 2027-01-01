@@ -1,0 +1,18 @@
+Abandoned Villa 7.0 model credits and modifications
+
+Arman uses head, neck and hand topology adapted from MakeHuman HM08 and
+MPFB targets. Source meshes and morph assets are CC0 1.0.
+© 2020 Data Collection AB, Joel Palmius and Jonas Hauquier.
+https://github.com/makehumancommunity/mpfb2/tree/30c159e4632ce72a6c0c6ec9650987cf432608cc/src/mpfb/data
+https://creativecommons.org/publicdomain/zero/1.0/
+The game extracts the required surfaces, fits the proportions and rig,
+adds original facial UVs, shading, clothing, eyes, hair and animation.
+
+GlamVelvetSofa © 2021 Wayfair, LLC. Created by Eric Chadwick.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa
+ChairDamaskPurplegold © 2021 Wayfair. Modeling and textures by Eric Chadwick.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChairDamaskPurplegold
+Both models are licensed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Modified by 2007 Studio. Geometry was recentered, quantized, recolored and
+reupholstered. Labels, lights and material variants were removed.

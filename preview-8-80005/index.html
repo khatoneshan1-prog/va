@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070b0d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Villa 8 R4.1" />
+    <meta name="robots" content="noindex" />
+    <title>Abandoned Villa 8 R4.1 • 2007 Studio</title>
+    <link rel="manifest" href="game.webmanifest" />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="style.css" integrity="sha256-r0FhdT3N1Cg/NwBzuGQDSvQNz3Zr3mHnj6CHyeGLs/w=" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <output id="stats" hidden></output>
+    <div id="vignette"></div>
+    <div id="blind" hidden></div>
+    <main id="menu">
+      <canvas id="rain"></canvas>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 42 40" fill="currentColor">
+            <path
+              d="M7 3L12 0 10 38 7 32ZM15 4L20 1 17 40 14 35ZM24 1L28 5 24 37 22 33ZM31 3L36 6 30 39 29 28ZM0 28L42 9 38 14Z"
+            /></svg
+          ><span data-t="credit"></span>
+        </div>
+        <div class="utility">
+          <button id="audio" data-icon="sound"></button><button id="full" data-icon="full"></button>
+        </div>
+      </header>
+      <section class="home">
+        <div class="title">
+          <h1 id="logo">Abandoned<br />Villa</h1>
+        </div>
+        <p class="tag" data-t="tag"></p>
+        <nav id="options">
+          <button id="new" data-icon="play" data-t="new"></button>
+          <button id="continue" data-icon="continue" data-t="continue" disabled></button>
+          <button id="settings" data-icon="settings" data-t="settings"></button>
+          <button id="language" data-icon="language" data-t="language"></button>
+          <button id="credits" data-icon="credits" data-t="credits"></button>
+        </nav>
+      </section>
+      <footer>
+        <span id="phones" data-icon="phones" data-t="phones"></span
+        ><span id="version">V 8.0 • PREVIEW R4.1 · 80005</span>
+      </footer>
+    </main>
+    <section id="loading" hidden>
+      <div class="brand" data-t="credit"></div>
+      <h2 data-t="title"></h2>
+      <progress id="progress" max="1"></progress>
+      <p data-t="phones"></p>
+      <p id="issue"></p>
+    </section>
+    <section id="hud" hidden>
+      <output id="charge" hidden></output><output id="noise" hidden></output><div id="mission">
+        <small id="chapter"></small>
+        <div id="task"></div>
+      </div>
+      <div id="top">
+        <button id="phone" data-icon="phone"></button><button id="bag" data-icon="bag"></button><button id="pause" data-icon="pause"></button>
+      </div>
+      <div id="joystick"><div id="thumb"></div></div>
+      <div id="controls">
+        <button id="sprint" data-icon="sprint"></button><button id="crouch" data-icon="crouch"></button
+        ><button id="lamp" data-icon="lamp"></button><button id="record" data-icon="record"></button
+        ><button id="use" data-icon="use"></button>
+      </div>
+      <div id="cross"></div>
+      <div id="prompt"></div>
+      <div id="stamina"><div></div></div>
+      <div id="notice"></div>
+    </section>
+    <div id="finder" hidden><b id="rec"></b><span id="counter"></span><small id="feed"></small><i></i><i></i><i></i><i></i></div>
+
+    <button id="sub" hidden><b id="speaker"></b><span id="speech"></span><small id="nextLine"></small></button>
+    <button id="skip" hidden data-t="skip"></button>
+    <div id="overlay" hidden><article id="panel"></article></div>
+    <section id="rotate"><svg viewBox="0 0 96 76" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="14" y="23" width="68" height="36" rx="7"/><path d="M75 36v10M38 9Q65 -3 84 15m-1 -11 1 11-11 0M58 69Q27 80 10 62m1 11-1-11 11 0"/></svg><h2 data-t="rotate"></h2><p data-t="credit"></p></section>
+    <script defer src="game.js" integrity="sha256-sdGe4XRG/Sy7i6aUSKRVj9mVFjiPUJdm0v0Lh3RnH14="></script>
+  </body>
+</html>

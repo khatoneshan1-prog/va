@@ -110,3 +110,36 @@ test('Floor shadows follow pushed objects without redrawing a resting room',()=>
   assert.equal(sample(208),255)
   assert.equal(sample(200),46)
 })
+
+test('Entrance hides both directions only while fully sealed and leaves the threshold intact', () => {
+  const box = (x, y, z) => new Box3().setFromCenterAndSize(
+    new Vector3(x, y, z), new Vector3(0.2, 0.2, 0.2),
+  )
+  const hall = new Vector3(0, 1.63, 5.5)
+  const garden = new Vector3(0, 1.63, 18)
+  const door = { open: false, angle: 0 }
+  const visible = (from, item, state = door) => !occluded(from, item, new Map(), state)
+  assert.ok(!visible(garden, box(0, 1, 5)))
+  assert.ok(!visible(garden, box(0, 10.55, -4)))
+  assert.ok(!visible(hall, box(0, 1, 25)))
+  assert.ok(visible(garden, box(0, 1, 9)))
+  assert.ok(visible(hall, box(0, 1, 9)))
+  assert.ok(visible(garden, box(0, 11, -4)))
+  for (const change of [{ motion: {} }, { open: true }, { angle: 0.03 }, { angle: -1.5 }]) {
+    const state = { ...door, ...change }
+    assert.ok(visible(garden, box(0, 1, 5), state))
+    assert.ok(visible(hall, box(0, 1, 25), state))
+    assert.ok(!visible(hall, box(-10, 1, 25), state))
+  }
+})
+
+test('Very slow frames trigger early scaling only in continuous adaptive play', () => {
+  const q = { adaptive: true, quality: 1, resolution: 0 }
+  const step = frameBudget()
+  for (let i = 0; i < 5; i++) assert.equal(step(0.075, q), 1)
+  assert.equal(step(0, q), 1)
+  for (let i = 0; i < 5; i++) assert.equal(step(0.075, q), 1)
+  assert.equal(step(0.075, q), 0.86)
+  assert.equal(step(0.1, { ...q, quality: 2 }), 1)
+  for (let i = 0; i < 60; i++) assert.equal(step(0.2, { ...q, adaptive: false }), 1)
+})

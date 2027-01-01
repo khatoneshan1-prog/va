@@ -1,6 +1,6 @@
 import { drawReflection } from './mirror.js'
 import { reflection } from './direction.js'
-import { visibility } from './visibility.js'
+import { shut, visibility } from './visibility.js'
 import { equipment } from './broadcast.js'
 import { playMeter } from './performance.js'
 import { resolution, frameBudget } from './quality.js'
@@ -127,6 +127,15 @@ export async function renderWorld(progress) {
     previousTurn = new T.Quaternion()
   let shadowStamp = -10,
     lastSize = 0
+  // The cheap opaque structure can reject hidden fragments before the
+  // detailed room batches run their lighting and material shaders.
+  for (const m of world.shell.children) m.renderOrder = -2
+  for (const door of world.layout.doors) {
+    door.leaf.parent.traverse((m) => {
+      if (m.isMesh) m.renderOrder = -1
+    })
+  }
+  const entry = world.layout.doors.find((d) => d.id === 'entry')
   const staticMeshes = [...world.shell.children, ...world.geo.children]
   for (const m of staticMeshes) {
     m.updateMatrix()
@@ -144,6 +153,7 @@ export async function renderWorld(progress) {
       height = Math.round(window.visualViewport?.height || innerHeight)
     if (!width || !height) return
     let aspect = width / height
+    const [W, Y] = resolution(width, height, devicePixelRatio, prefs, scale, limit)
     const requested = Math.min(renderer.capabilities.getMaxAnisotropy() || 1, 1 << prefs.quality)
     if (filtering !== requested) {
       filtering = requested
@@ -171,9 +181,9 @@ export async function renderWorld(progress) {
       if (prefs.stats && filled) {
         const p95 = intervals.slice(0, filled).sort()[Math.ceil(0.95 * filled) - 1]
         $('stats').textContent =
-          w +
+          W +
           ' × ' +
-          h +
+          Y +
           '   ' +
           ((frames * 1000) / (now - stamp)).toFixed(1) +
           ' FPS   P95 ' +
@@ -194,7 +204,8 @@ export async function renderWorld(progress) {
     rain.visible = outdoors && !drive && prefs.quality > 0
     rain.position.y = -((t * 8) % 5)
     world.shell.visible = eye.z < 64
-    const carVisible = drive || outdoors || (Math.abs(eye.x) < 3.8 && eye.y > 0 && eye.y < 2.8)
+    const carVisible =
+      drive || outdoors || (!shut(entry) && Math.abs(eye.x) < 3.8 && eye.y > 0 && eye.y < 2.8)
     for (const part of carParts) part.visible = carVisible
     for (let root of [friend.root, foe.root, echo.root]) {
       if (!root.visible && root !== echo.root) continue
@@ -209,7 +220,6 @@ export async function renderWorld(progress) {
       if (actor.root.visible) uniform.value.copy(actor.root.position)
       else uniform.value.y = -50
     }
-    const [W, Y] = resolution(width, height, devicePixelRatio, prefs, scale, limit)
     world.profile = { width: W, height: Y, scale, shadow: prefs.quality ? shadow : 0, msaa, delay }
     if (w !== W || h !== Y) {
       w = W

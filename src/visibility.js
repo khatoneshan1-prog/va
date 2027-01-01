@@ -52,19 +52,26 @@ export function exitBlocked(eye, b, portals, origin = eye) {
   if (doors?.length !== 3) return false
   for (const d of doors) {
     if (single && (back ? d.z > -3 : front ? d.z < 2 : d.z < -3 || d.z > 2)) continue
-    if (!d.motion && !d.open && Math.abs(d.angle) < 0.0001) continue
+    if (shut(d)) continue
     if (!misses(eye, b, 'x', wall, 'z', d.z - d.w / 2, d.z + d.w / 2)) return false
   }
   return true
 }
 
-export function occluded(eye, b, portals) {
+// The target state changes before the leaf moves. A blocked or reversed
+// swing can leave a visible gap even when the target is closed.
+export const shut = (door) => !!door && !door.open && !door.motion && Math.abs(door.angle) < 0.0001
+
+export function occluded(eye, b, portals, entry) {
   // The villa facade is solid except for the entrance. Leave porch,
   // shutters, and anything that straddles the wall in the draw list.
   const inside = b.min.x > -11.39 && b.max.x < 11.39 && b.min.z > -9 && b.max.z < 8.99
-  const viewerInside = Math.abs(eye.x) < 11.32 && eye.z < 8.86 && eye.z > -9
-  if ((eye.z > 9.16 && inside && b.max.y < 10.55) || (viewerInside && b.min.z > 9.16)) {
-    if (misses(eye, b, 'z', 9, 'x', -1, 1) || misses(eye, b, 'z', 9, 'y', 0, 2.57)) return true
+  const viewerInside =
+    Math.abs(eye.x) < 11.32 && eye.z < 8.86 && eye.z > -9 && eye.y > -3.64 && eye.y < 10.6
+  if ((eye.z > 9.16 && inside && b.max.y < 10.76) || (viewerInside && b.min.z > 9.16)) {
+    if (shut(entry)) return true
+    if (misses(eye, b, 'z', 9, 'x', -0.76, 0.76) || misses(eye, b, 'z', 9, 'y', 0, 2.42))
+      return true
   }
   if (!inside || !viewerInside) return false
   for (const f of flights) {
@@ -106,7 +113,7 @@ export function occluded(eye, b, portals) {
               ((b.max.z < -3 && d.z > -3) ||
                 (b.min.z > 2 && d.z < 2) ||
                 (b.min.z > -3 && b.max.z < 2 && (d.z < -3 || d.z > 2)))) ||
-            (!d.motion && !d.open && Math.abs(d.angle) < 0.0001) ||
+            shut(d) ||
             misses(eye, b, 'x', wall, 'z', d.z - d.w * 0.5, d.z + d.w * 0.5),
         )
       )
@@ -121,6 +128,7 @@ export function visibility(world) {
   const chunks = [...world.geo.children, ...world.shell.children].filter((m) => m.isMesh)
   for (const m of chunks) m.geometry.computeBoundingBox()
   const structure = new Set(world.shell.children)
+  const entry = world.layout.doors.find((d) => d.id === 'entry')
   const portals = new Map()
   const mounts = new Map()
   // Cache the complete travel of fixed rails. Only change visibility at the
@@ -177,7 +185,7 @@ export function visibility(world) {
   const moving = new Box3()
   let pane
   const hidden = (eye, b) =>
-    exitBlocked(eye, b, portals, pane) || (!pane && occluded(eye, b, portals))
+    exitBlocked(eye, b, portals, pane) || (!pane && occluded(eye, b, portals, entry))
   const visible = (eye, b) => view.intersectsBox(b) && !hidden(eye, b)
   const view = new Frustum(),
     matrix = new Matrix4()

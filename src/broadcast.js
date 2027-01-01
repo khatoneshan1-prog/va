@@ -234,6 +234,7 @@ export function equipment() {
       liveHunt: 1240,
       live6: 1930,
       liveNoise: 390,
+      liveCup: 713,
       liveTrip: 260,
       liveWhisper: 610,
       live13: 800,

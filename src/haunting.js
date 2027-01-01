@@ -5,8 +5,8 @@ import { sound, footstep, chime } from './audio.js'
 import { setDoor } from './doors.js'
 import { gait } from './surfaces.js'
 
-// The apparition is separate from the hunting actor. None of these cues reveal the player's
-// position to the hunter or reposition it during a chase.
+// The apparition never moves the hunting actor. A real broken vessel
+// attracts attention at the impact point through the loose-object system.
 export function haunting(world) {
   const { layout, friend, echo, ornaments } = world
   let lastStage,
@@ -30,6 +30,12 @@ export function haunting(world) {
     stared,
     heard
   let pending, music, note, projector, shoulder
+  let cup, attention
+  function stopRattle() {
+    if (cup && !cup.falling && !cup.asleep) cup.mesh.rotation.set(0, 0, 0)
+    cup = null
+    attention = 0
+  }
   const receiver = world.receiver
   const television = world.items.find((a) => a.id === 'tv')
   function tune(stage, state) {
@@ -55,6 +61,7 @@ export function haunting(world) {
     return { x: p.x - r * x + side * z, y: p.y + 1.5, z: p.z + r * z + side * x }
   }
   function reset() {
+    stopRattle()
     world.projector.reset()
     receiver.reset()
     world.tray.reset()
@@ -88,6 +95,18 @@ export function haunting(world) {
     let dx = q.x - p.x,
       dz = q.z - p.z
     return (Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / Math.max(0.01, Math.hypot(dx, dz))
+  }
+  // Only react to sustained attention on a reachable, intact vessel. The
+  // pitch test uses the player's eye height, including a crouched view.
+  function watchingCup(p) {
+    for (const q of world.loose.pieces) {
+      if (!q.shards || q.asleep || q.falling || q.block.l !== floorOf(p)) continue
+      const d = Math.hypot(p.x - q.x, p.z - q.z)
+      if (d < 1.12 || d > 3.8 || eyeLine(p, q) < 0.985) continue
+      const rise = q.y + 0.1 - p.y - (world.duck ? 0.97 : 1.605)
+      if (Math.abs(Math.atan2(rise, d) - (p.pitch || 0)) > 0.18) continue
+      if (layout.see(p, { x: q.x, y: p.y, z: q.z })) return q
+    }
   }
   function projection(p, behind = false) {
     for (let d of [5.4, 4.2, 3.2, 2.4, 1.66])
@@ -289,6 +308,34 @@ export function haunting(world) {
       remaining = 0
       next = Math.max(next, 4)
     }
+    const vessel =
+      indoors && n >= 7 && n < 13 && !hidden && !chase && !music &&
+      !receiver.active && !world.tray.active && remaining <= 0 &&
+      speed < 0.15 && next > 0 && world.loose && !world.loose.marked && watchingCup(p)
+    if (!vessel || vessel !== cup) {
+      if (cup) stopRattle()
+      if (vessel) cup = vessel
+    }
+    if (cup) {
+      const was = attention
+      attention += dt
+      if (attention >= 0.62) {
+        next = Math.max(next, 2)
+        const ring = attention - 0.62
+        const shake = Math.sin(ring * 44) * (0.016 + 0.067 * ring)
+        cup.mesh.rotation.set(0.42 * shake, 0, shake)
+        if (was < 0.62 || (was < 1.22 && attention >= 1.22)) {
+          sound('rattle', { x: cup.x, y: cup.y, z: cup.z, ear: 0.16 })
+        }
+        if (attention >= 1.66) {
+          sound('skid', cup.mesh.position)
+          cup.falling = true
+          world.loose.mark(cup)
+          stopRattle()
+          next = Math.max(next, 7)
+        }
+      }
+    }
     if (indoors && !chase && !portrait && n >= 2 && n < 13 && !music && !receiver.active) {
       next -= dt
       if (hidden && !heard && hiding >= hideDelay) {
@@ -345,7 +392,7 @@ export function haunting(world) {
         previous = kind
       }
     }
-    let hush = false,
+    let hush = !!cup && attention > 0.62,
       beam = 1,
       aperture = 1,
       lamps = 1
@@ -561,7 +608,7 @@ export function haunting(world) {
       return note
     },
     get active() {
-      return remaining > 0 ? kind : null
+      return remaining > 0 ? kind : cup && attention >= 0.62 ? 'rattle' : null
     },
   }
 }

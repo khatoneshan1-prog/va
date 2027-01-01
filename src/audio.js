@@ -425,6 +425,14 @@ export function sound(k, pos) {
       clip('whisper', to, 0.65, 6.79, 1.09, 0.87)
       clip('shroud', to, 0.34, 1.58, 0.58, 0.89)
       break
+    case 'rattle':
+      impact(to, 1840 * r, 0.034, 0.21)
+      impact(to, 2772 * r, 0.018, 0.14)
+      impact(to, 1820 * r, 0.02, 0.25, 0.086)
+      break
+    case 'skid':
+      clip('scrape', to, 0.28, 0.24, 0.47, 1.32)
+      break
     case 'tapGlass':
       // Knuckle, glass resonance and the faint return of the first tap.
       clip('knuckles', to, 0.59, 0.185, 0.26, 1.18)

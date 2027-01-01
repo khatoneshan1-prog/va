@@ -240,7 +240,11 @@ function inspect(k, back = resume) {
 }
 function checkpoint() {
   if (nightmare()) return
-  state.room = { ...world.dynamics.capture(), pieces: world.loose.capture() }
+  state.room = {
+    ...world.dynamics.capture(),
+    pieces: world.loose.capture(),
+    hauntedCup: world.loose.hauntedCup,
+  }
   state.broadcast = world.kit.snapshot()
   state.position = { ...p }
   state.chapter = chapter(state.stage)
@@ -1140,8 +1144,8 @@ function play(dt) {
   }
   torch = survival(world, state, p, dt, torch, hidden, ai, notify)
   world.loose.tick(state, dt, p, moving ? (sprint ? 5.39 : speed) : 0, ai, impactNoise)
-  function impactNoise() {
-    world.kit.chat('liveNoise')
+  function impactNoise(reaction = 'liveNoise') {
+    world.kit.chat(reaction)
     $('noise').textContent = tr('heard')
     $('noise').hidden = false
     world.noiseUntil = time + 2.35

@@ -277,6 +277,7 @@ live10|There are cuts in the glass.|روی شیشه خط افتاده.
 live11|Is that a projector?|این صدای آپاراته؟
 live12|Play it again.|یه بار دیگه پخشش کن.
 live13|Get out of there!|از اونجا برو بیرون!
+liveCup|You didn’t even touch it|تو که اصلاً بهش دست نزدی
 liveNoise|What broke?|چی شکست؟
 liveHunt|Behind you!|پشت سرت!
 liveTrip|We lost the lights again.|باز برق رفت.

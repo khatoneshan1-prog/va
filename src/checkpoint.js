@@ -7,6 +7,8 @@ function validRoom(r) {
   const motion = (a) => tuple(a, 11) && Math.abs(Math.hypot(...a.slice(7)) - 1) < 0.001
   return (
     !!r &&
+    (r.hauntedCup === undefined ||
+      (Number.isInteger(r.hauntedCup) && r.hauntedCup >= 12 && r.hauntedCup < 19)) &&
     list(
       r.bodies,
       11,
@@ -45,7 +47,7 @@ export function validCheckpoint(s) {
           typeof m.name === 'string' &&
           m.name.length <= 24 &&
           typeof m.key === 'string' &&
-          /^(?:aside(?:[0-9]|1[0-9]|2[0-7])|live(?:[0-9]|1[0-3]|Noise|Hunt|Crash|Trip|Whisper|Glass|Box|Still|Slats))$/.test(
+          /^(?:aside(?:[0-9]|1[0-9]|2[0-7])|live(?:[0-9]|1[0-3]|Noise|Cup|Hunt|Crash|Trip|Whisper|Glass|Box|Still|Slats))$/.test(
             m.key,
           ),
       ))

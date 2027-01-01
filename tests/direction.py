@@ -70,5 +70,20 @@ with sync_playwright() as pw:
  }}""")
  ev('qa.stepScene(50)')
  assert ev('qa.playing&&qa.stage===7')
+ # Stand in the kitchen while the hunter is upstairs. The same vessel
+ # must slide, fall, draw attention and remain broken on a checkpoint load.
+ ev('qa.pose(5.57,0,-6.14,Math.PI/2,-.37);window.cup=qa.world.loose.pieces[12];qa.stepScene(24)')
+ assert ev('qa.cue==="rattle" && !cup.falling && !cup.asleep')
+ snap('rattle')
+ ev('qa.stepScene(33)')
+ assert ev('cup.falling && cup.mesh.position.y < cup.y && cup.mesh.position.x < cup.x')
+ snap('drop')
+ ev('qa.stepScene(19)')
+ assert ev('cup.asleep && cup.shards.visible && !cup.mesh.visible && qa.world.kit.snapshot().queue.some(q=>q.key==="liveCup")')
+ ev('qa.pose(5.57,0,-6.14,Math.PI/2,-.77)')
+ snap('shards')
+ print('Broken vessel', ev('[qa.ai.state,qa.world.loose.hauntedCup,qa.data.fallen]'),flush=True)
+ ev('qa.save();qa.restore()')
+ assert ev('qa.playing && qa.stage===7 && qa.world.loose.marked===cup && cup.asleep && cup.shards.visible && !cup.mesh.visible')
  assert not errors,errors
  b.close()

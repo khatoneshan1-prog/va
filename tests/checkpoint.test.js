@@ -46,7 +46,7 @@ test('Reject malformed audience and comment history while keeping pre-stream sav
     },
   }
   assert.ok(validCheckpoint(saved))
-  for (const key of ['liveGlass', 'liveBox', 'liveStill', 'liveSlats', 'aside27']) {
+  for (const key of ['liveCup', 'liveGlass', 'liveBox', 'liveStill', 'liveSlats', 'aside27']) {
     const broadcast = { ...saved.broadcast, queue: [{ name: 'Nilo', key }] }
     assert.ok(validCheckpoint({ ...saved, broadcast }))
   }

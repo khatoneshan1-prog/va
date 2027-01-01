@@ -67,7 +67,12 @@ export function looseObjects(w) {
         ? [t.x, t.z, t.travel, t.v, ...t.mesh.position.toArray(), ...t.mesh.quaternion.toArray()]
         : [t.x, t.z],
     )
+  let marked = null
+  const mark = (piece) => {
+    marked = piece
+  }
   const reset = (s) => {
+    marked = pieces[s.room?.hauntedCup] ?? null
     s.fallen ??= []
     for (const [i, t] of pieces.entries()) {
       const data = s.room?.pieces[i] ?? t.origin
@@ -135,9 +140,13 @@ export function looseObjects(w) {
         const point = { x: q.x, y: t.block.l * 3.6, z: q.z }
         sound(t.shards ? t.type : 'slam', point)
         ai.hear(point, t.shards ? 22 : 17)
-        noisy()
+        noisy(t === marked ? 'liveCup' : 'liveNoise')
       }
     }
   }
-  return { pieces, reset, tick, capture }
+  return {
+    pieces, reset, tick, capture, mark,
+    get marked() { return marked },
+    get hauntedCup() { return marked ? pieces.indexOf(marked) : undefined },
+  }
 }

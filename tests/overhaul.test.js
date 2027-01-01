@@ -641,3 +641,82 @@ test('A reflection rises over one shoulder, turns, then leaves only mist. Pursui
     assert.ok(!w.inGlass && !w.glassBreath)
   }
 })
+
+import { validCheckpoint } from '../src/checkpoint.js'
+
+test('A watched glass rattles and breaks once, drawing the hunter to its landing after a reload', () => {
+  for (const hz of [24, 30, 60]) {
+    reset()
+    const p = { x: 5.57, y: 0, z: -6.14, yaw: Math.PI / 2, pitch: -0.37 }
+    const s = { stage: 7, base: 'salon', position: p, items: [], notes: [] }
+    w.loose.reset(s)
+    w.dynamics.reset()
+    const h = haunting(w), q = w.loose.pieces[12]
+    const heard = [], replies = []
+    const ai = { hear: (at, r) => heard.push([at, r]) }
+    let time = 0
+    function step(seconds, state = 'observing', hidden = false, speed = 0) {
+      let result
+      for (let i = 0; i < Math.round(hz * seconds); i++) {
+        w.loose.tick(s, 1 / hz, p, 0, ai, (line) => replies.push(line))
+        result = h.tick(1 / hz, time += 1 / hz, p, 7, false, hidden, speed, state)
+      }
+      return result
+    }
+    assert.ok(!nav.hit(p.x, p.z, p.y))
+    assert.ok(step(0.94).hush)
+    assert.equal(h.active, 'rattle')
+    assert.ok(Math.abs(q.mesh.rotation.z) > 0.00001)
+    p.yaw = 0
+    step(0.1)
+    assert.equal(q.mesh.rotation.z, 0)
+    p.yaw = Math.PI / 2
+    for (const interrupt of [['chasing'], ['idle', true], ['idle', false, 1.8]]) {
+      step(0.78)
+      step(0.1, ...interrupt)
+      assert.ok(!q.falling && !w.loose.marked && !h.active)
+    }
+    step(1.95)
+    assert.ok(q.falling && q.mesh.position.x < q.x && q.mesh.position.y < q.y)
+    assert.equal(heard.length, 0)
+    const room = { ...w.dynamics.capture(), pieces: w.loose.capture(), hauntedCup: w.loose.hauntedCup }
+    assert.equal(room.hauntedCup, 12)
+    assert.ok(validCheckpoint({ ...s, room }))
+    for (const bad of [0, 11, 12.5, 19, '12', null]) {
+      assert.ok(!validCheckpoint({ ...s, room: { ...room, hauntedCup: bad } }))
+    }
+    w.loose.reset(JSON.parse(JSON.stringify({ ...s, room })))
+    h.reset()
+    step(0.72)
+    assert.ok(q.asleep && q.shards.visible && !q.mesh.visible)
+    assert.deepEqual(heard, [[{ x: q.shards.position.x, y: q.block.l * 3.6, z: q.shards.position.z }, 22]])
+    assert.deepEqual(replies, ['liveCup'])
+    assert.deepEqual(s.fallen, [12])
+    w.loose.reset({ ...s, room: { ...room, pieces: w.loose.capture() } })
+    h.reset()
+    Object.assign(p, { x: -10.38, z: -6.61 })
+    step(2.6)
+    assert.equal(w.loose.marked, q)
+    assert.equal(heard.length, 1)
+    assert.ok(q.shards.visible && !w.loose.pieces[13].falling)
+  }
+  w.loose.reset({})
+})
+
+test('Glass stays put through a wall, from another floor or outside the view', () => {
+  reset()
+  const p = { x: 5.57, y: 0, z: -6.14, yaw: Math.PI / 2, pitch: -0.37 }
+  for (const change of [{ pitch: 0.4 }, { y: 3.6 }, { yaw: 0 }, { wall: true }]) {
+    w.loose.reset({})
+    const h = haunting(w)
+    const sight = nav.see
+    try {
+      if (change.wall) nav.see = () => false
+      for (let i = 0; i < 75; i++) h.tick(1 / 30, i / 30, { ...p, ...change }, 7, false, false, 0, 'idle')
+      assert.equal(h.active, null)
+      assert.equal(w.loose.marked, null)
+    } finally {
+      nav.see = sight
+    }
+  }
+})

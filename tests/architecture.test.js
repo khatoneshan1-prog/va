@@ -231,13 +231,31 @@ test('All stair spindles retain their world bounds with the lower detail profile
   assert.equal(w.rails.reduce((sum,q)=>sum+q.rail.count,0),453)
   const q=w.rails[2]
   assert.equal(q.rail.count,70)
-  for(const [z,expected] of [[8.75,q.near],[16,q.far]]){
-    camera.position.set(-1.35,1.62,z)
-    camera.lookAt(-1.35,2,0)
+  const entry = w.layout.doors.find((d) => d.id === 'entry')
+  const before = [entry.open, entry.sign]
+  const look = (x, z) => {
+    camera.position.set(x, 1.62, z)
+    camera.lookAt(-1.35, 2, 0)
     cull(camera)
-    assert.equal(q.rail.geometry,expected)
-    q.rail.computeBoundingBox()
-    assert.ok(q.box.containsBox(q.rail.boundingBox))
+    return q.rail.visible
+  }
+  try {
+    restoreDoor(entry, true)
+    // The old distant eye at x = -1.35 is behind the solid left jamb.
+    // Move onto the centreline to inspect the distant geometry itself.
+    assert.equal(look(-1.35, 16), false)
+    for (const [x, z, expected] of [[-1.35, 8.75, q.near], [0, 16, q.far]]) {
+      assert.equal(look(x, z), true)
+      assert.equal(q.rail.geometry, expected)
+      q.rail.computeBoundingBox()
+      assert.ok(q.box.containsBox(q.rail.boundingBox))
+    }
+    restoreDoor(entry, false)
+    assert.equal(look(0, 16), false)
+    assert.equal(look(-1.35, 8.75), true)
+    assert.equal(q.rail.geometry, q.near)
+  } finally {
+    restoreDoor(entry, ...before)
   }
   assert.ok(q.far.index.count*5<q.near.index.count)
 })

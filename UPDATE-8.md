@@ -1,6 +1,6 @@
 # Abandoned Villa 8.0 · Implementation and test report
 
-Historical report for the first 8.0 preview. See the [current R2 report](REPORT-8-R2.md) for the latest changes, verification and limitations.
+Historical report for the first 8.0 preview. See the [current R3 report](REPORT-8-R3.md) for the latest changes, verification and limitations.
 
 **2007 Studio** · Public test build 8.0.0-dev.1
 

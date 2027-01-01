@@ -1,18 +1,18 @@
-# Abandoned Villa 8.0 · Preview R2
+# Abandoned Villa 8.0 · Preview R3
 
 A first-person horror game from **2007 Studio**. Follow Arman into a shuttered photographic studio, keep the cameras running, and decide what to do with the last reel. Includes English and Persian text, five chapters and three endings.
 
-[Play 8.0 in landscape](https://khatoneshan1-prog.github.io/va/preview-8/) · [Implementation and test report](REPORT-8-R2.md) · [Screenshots with spoilers](design/8.0/r2/) · [Stable 6.0](https://khatoneshan1-prog.github.io/va/) · [7.0 preview](https://khatoneshan1-prog.github.io/va/preview-7/)
+[Play 8.0 in landscape](https://khatoneshan1-prog.github.io/va/preview-8/) · [Implementation and test report](REPORT-8-R3.md) · [Screenshots with spoilers](design/8.0/r3/) · [Stable 6.0](https://khatoneshan1-prog.github.io/va/) · [7.0 preview](https://khatoneshan1-prog.github.io/va/preview-7/)
 
-![A first look at the villa](design/8.0/r2/enmenu.jpg)
+![A first look at the villa](design/8.0/r3/menu.jpg)
 
 ## Before you enter
 
 Use a WebGL 2 browser with Web Audio. Start at a comfortable volume. The game contains threatening imagery, sudden sounds and light changes. Reduced motion and flashing are available in Settings. The stream and camera exist entirely inside the game. Your real camera and microphone are never needed.
 
-On iPhone or iPad, open the preview in Safari and turn the device sideways. To install, use Share → Add to Home Screen. Open the installed copy online once and wait for the offline indicator beside **V 8.0 • PREVIEW R2**. When upgrading, keep the old page online while the update downloads. Close all 8.0 tabs and the installed preview, then reopen online and confirm R2. Leave website data intact. A home-screen installation and an ordinary browser tab may use separate storage. Clearing website data or browser storage eviction can erase progress. The three published versions use separate saves and offline caches.
+On iPhone or iPad, open the preview in Safari and turn the device sideways. To install, use Share → Add to Home Screen. Open the installed copy online once and wait for the offline indicator beside **V 8.0 • PREVIEW R3**. When upgrading, keep the old page online while the update downloads. Close all 8.0 tabs and the installed preview, then reopen online and confirm R3. Leave website data intact. A home-screen installation and an ordinary browser tab may use separate storage. Clearing website data or browser storage eviction can erase progress. The three published versions use separate saves and offline caches.
 
-Choose a name and a difficulty. Normal and Hard keep local checkpoints. Starting another regular game replaces the current 8.0 campaign. Nightmare leaves the prior checkpoint alone and saves no progress of its own. Enable **Show resolution and FPS** to see the current internal size, frame rate and 95th-percentile frame interval in milliseconds. Medium starts with a 1080-pixel short-edge cap and dynamic scaling. Select Native and turn off Dynamic resolution for a fixed device-sized buffer if the hardware can sustain it.
+Choose a name and a difficulty. Normal and Hard keep local checkpoints. Starting another regular game replaces the current 8.0 campaign. Nightmare leaves the prior checkpoint alone and saves no progress of its own. Enable **Show resolution and FPS** to see the current internal size, frame rate and 95th-percentile frame interval in milliseconds. Pause during play and open **Performance during play** or **عملکرد حین بازی** to check frame intervals, stalls and input delay. Input delay ends at the start of rendering. These samples stay in memory and reset on a new game or checkpoint load. Medium starts with a 1080-pixel short-edge cap and dynamic scaling. Select Native and turn off Dynamic resolution for a fixed device-sized buffer if the hardware can sustain it.
 
 | Action | Touch | Desktop |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ Use Node 22 or later. Run `npm ci`, `npm run build` and `npm test` from the repo
 * Use `bash android/preview.sh` with the SDK described in the browser workflow. It builds a separate package using a throwaway signing identity. No release credentials belong in this repository.
 * For Windows, generate `platforms/Windows/Game.html` with standalone.mjs, build Villa.csproj in Release mode and keep all output files together. See [runtime requirements](platforms/Windows/README.txt).
 * For iOS, iPadOS and macOS see the [SwiftUI project](platforms/Apple/README.md). The alternate [universal Mac build](platforms/Mac/README.txt) uses AppKit and WKWebView. Run `ZIG=/path/to/zig python3 platforms/Mac/build.py Villa.html Villa-Mac.zip` with Zig 0.14.1 on Linux.
-* To reproduce the isolated Pages export, run `python3 platforms/pages.py /path/to/va` against a separate checkout of the Pages branch. Pass the parent of that checkout to `python3 tests/pages.py` for a three-version offline check. After fetching the history of main, run `python3 tests/preview_upgrade.py /path/to/va/preview-8` to test offline migration from the original 8.0 preview. Publish only the preview-8 directory.
+* To reproduce the isolated Pages export, run `python3 platforms/pages.py /path/to/va` against a separate checkout of the Pages branch. Pass the parent of that checkout to `python3 tests/pages.py` for a three-version offline check. After fetching the history of main, run `python3 tests/preview_upgrade.py /path/to/va/preview-8` to test offline migration from the original 8.0 preview. Repeat with `python3 tests/preview_upgrade.py /path/to/va/preview-8 --r2` for saves from R2. Run `python3 tests/phone_report.py /path/to/va/preview-8` to check the timing readout in both languages against the exported files. Publish only the preview-8 directory.
 
 ## Attribution and archive
 

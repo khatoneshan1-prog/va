@@ -1,6 +1,6 @@
 # 2007 Studio · 8.0 correction log
 
-[Current R2 checklist and results](REPORT-8-R2.md) · The intake tables and early work log below describe earlier checkpoints.
+[Current R3 checklist and results](REPORT-8-R3.md) · The intake tables and early work log below describe earlier checkpoints.
 
 The baseline is the playable 8.0 preview at e685d26 and the saved development branch at 6d92261. This audit compares the original 30 sections and the follow-up 20 sections with that game. The four phone screenshots supersede the earlier assessment of the stairwell, frames, door access and companion. This document is also the resume checklist. Tests of a subsystem do not establish artistic quality or physical device performance.
 
@@ -82,3 +82,14 @@ Earlier pending checks above are historical. See [R2 acceptance and measurements
 - [x] Packaged the web and offline builds, temporary-key APK, Windows, universal Mac and Xcode project. Both native compilation jobs passed. Confirmed isolated offline caches for 6, 7 and 8. Updated the earlier 8.0 preview with its existing saved recording and Persian settings and played the tape again offline. Pages update 7961a9d only changes preview-8.
 - [ ] Physical iPhone 13 Pro Max frame time, memory, heat, long play, WebKit audio, controls and suspension. This blocks stable promotion.
 - [ ] Native installation, runtime and platform distribution checks. Human campaigns, independent Iranian Persian review and qualitative assessment of animation, hand and cloth intersections, scares and late-game pacing.
+
+## R3 verification at d8a8388
+
+[Acceptance status for all 50 sections](REPORT-8-R3.md) · [Browser and Android checks](https://github.com/khatoneshan1-prog/va/actions/runs/53028489773) · [Native builds](https://github.com/khatoneshan1-prog/va/actions/runs/53028489729)
+
+- [x] Replaced the mirrored camera projection, limited the reflection to the glass, revised lighting and reduced geometry in ten measured views. Checked both floors, crouching and oblique views, reflected hands and equipment. Reviewed 132 captures, including the reported architectural and companion problems.
+- [x] Tested the mirror visitor, breath and sound cues, turning away and chase interruption. Revised English and Persian dialogue and added situational reactions and quieter comments. Verified the local timing meter, including pause and reset behavior.
+- [x] Passed 98 Node checks, 19 Chromium jobs and WebKit. Completed scripted campaigns on all difficulties. Reached all three endings in separate scenarios. Verified interactions, controls, Nightmare save protection, audio continuity, and offline updates with recordings from both earlier 8.0 previews.
+- [x] Matched the preview deployment at 2e537c7 to the tested export. Only preview-8 changed. Checked the APK, Windows, Mac, Xcode, standalone HTML and web package. Keep release credentials out of the project.
+- [ ] Stable release remains blocked on physical iPhone 13 Pro Max testing. Measure sustained 30 or 60 fps, input, memory, heat, real audio and three-finger control behavior including interrupted play. Compare mirrored views, chase and recording on each preset. Software rendering here was too slow for real-time play.
+- [ ] Check the public URL on hardware, install and play the native packages, review natural Iranian Persian with a native editor and play all routes uninterrupted. Check late-game pursuit fairness, hand and cloth intersections, facial animation, material repetition and the timing of scares. Continue to refine against those observations before stable release.

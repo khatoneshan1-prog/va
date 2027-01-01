@@ -1,0 +1,21 @@
+name: Verify published Villa 80005 links
+on:
+  push:
+    branches: [qa-pages-80005]
+permissions:
+  contents: read
+jobs:
+  public-files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Compare both live sites and the public APK with their tested bytes
+        run: python3 -u tests/published_80005.py
+      - name: Exercise the public menu and offline cache in mobile Chrome emulation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qa"
+          "$RUNNER_TEMP/qa/bin/python" -m pip install -q playwright==1.56.0
+          CHROMIUM=$(command -v google-chrome) "$RUNNER_TEMP/qa/bin/python" -u tests/public_menu_80005.py

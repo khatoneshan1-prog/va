@@ -1,4 +1,5 @@
-import { group, box, tube, glass, cream, iron, freeze, pi } from './mesh.js'
+import { group, tube, glass, cream, iron, freeze, pi } from './mesh.js'
+import { fragments } from './fracture.js'
 import { sound } from './audio.js'
 import { Vector3 } from 'three'
 import { floorOf } from './navigation.js'
@@ -42,21 +43,7 @@ export function looseObjects(w) {
     freeze(mesh)
     const floor = Math.round((y - 0.85) / 3.6),
       rest = floor * 3.6 + finish + 0.007
-    const shards = group(w.scene)
-    for (let i = 0; i < 11; i++) {
-      const r = 0.041 + 0.014 * i
-      box(
-        shards,
-        Math.sin(i * 2.4) * r,
-        0,
-        Math.cos(i * 2.4) * r,
-        0.014 + 0.005 * (i % 4),
-        0.012,
-        0.045,
-        m,
-      ).rotation.y = i * 2.4
-    }
-    freeze(shards)
+    const shards = fragments(w.scene, type, pieces.length)
     pieces.push({ x, y, z, a, mesh, type, rest, shards, tilt: 0, block: { l: floor } })
   }
   // Keep the support point even after the table has left the shards behind.
@@ -85,7 +72,7 @@ export function looseObjects(w) {
       if (t.shards) t.mesh.rotation.set(0, 0, 0)
       else t.mesh.rotation.z = t.tilt
       t.mesh.visible = true
-      if (t.shards) t.shards.visible = false
+      if (t.shards) t.shards.userData.settle()
       if (s.fallen.includes(i)) settle(t)
       else if (data.length === 11) {
         t.travel = data[2]
@@ -108,7 +95,10 @@ export function looseObjects(w) {
   }
   function tick(s, dt, p, speed, ai, noisy) {
     for (const [i, t] of pieces.entries()) {
-      if (t.asleep) continue
+      if (t.asleep) {
+        t.shards?.userData.advance(dt)
+        continue
+      }
       if (!t.falling) {
         if (speed < (t.shards ? 2.45 : 4.15) || floorOf(p) !== t.block.l) continue
         const b = t.block
@@ -136,6 +126,7 @@ export function looseObjects(w) {
       } else t.mesh.rotation.z = t.tilt + 0.021 * Math.sin(t.v * 2)
       if (q.y <= t.rest) {
         settle(t)
+        t.shards?.userData.burst()
         s.fallen.push(i)
         const point = { x: q.x, y: t.block.l * 3.6, z: q.z }
         sound(t.shards ? t.type : 'slam', point)
@@ -145,8 +136,16 @@ export function looseObjects(w) {
     }
   }
   return {
-    pieces, reset, tick, capture, mark,
-    get marked() { return marked },
-    get hauntedCup() { return marked ? pieces.indexOf(marked) : undefined },
+    pieces,
+    reset,
+    tick,
+    capture,
+    mark,
+    get marked() {
+      return marked
+    },
+    get hauntedCup() {
+      return marked ? pieces.indexOf(marked) : undefined
+    },
   }
 }

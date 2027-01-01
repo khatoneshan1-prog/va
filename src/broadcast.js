@@ -46,7 +46,7 @@ function gripSurface(parent, sign, loops, thumb = false) {
   parent.add(new T.Mesh(geo, mat))
 }
 function hand(parent, sign, phone = false) {
-  const wrist = group(parent, sign * (phone ? 0.051 : 0.044), -0.068, 0.011)
+  const wrist = group(parent, sign * (phone ? 0.056 : 0.044), phone ? -0.079 : -0.068, 0.011)
   rod(wrist, [sign * 0.102, -0.204, 0.132], [sign * 0.017, -0.052, 0.006], 0.066, sleeve, 0.043, 18)
   rod(wrist, [sign * 0.031, -0.072, 0.019], [sign * 0.012, -0.039, 0.002], 0.048, rubber, 0.043, 18)
   gripSurface(wrist, sign, [
@@ -108,6 +108,65 @@ function hand(parent, sign, phone = false) {
   )
   nail.rotation.set(-0.19, 0.08 * sign, sign * 0.87)
 }
+// Use two lines on the handset. Squeezing a long sentence into one line
+// made the characters almost indistinguishable in a landscape viewport.
+function paintChat(ctx, fa, audience, queue) {
+  const x = fa ? 360 : 24
+  ctx.save()
+  ctx.direction = 'ltr'
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#0c1419'
+  ctx.fillRect(0, 0, 384, 720)
+  ctx.fillStyle = '#bc2337'
+  ctx.fillRect(22, 24, 126, 53)
+  ctx.fillStyle = '#fff'
+  ctx.font = 'bold 34px sans-serif'
+  ctx.fillText('LIVE', 44, 63)
+  ctx.textAlign = 'right'
+  ctx.fillText('◉  ' + audience.toLocaleString(fa ? 'fa-IR' : 'en-US'), 357, 63, 178)
+  ctx.textAlign = fa ? 'right' : 'left'
+  ctx.direction = fa ? 'rtl' : 'ltr'
+  ctx.font = '28px Fa,sans-serif'
+  ctx.fillStyle = '#b7c9cc'
+  ctx.fillText(fa ? 'گفت‌وگوی زنده' : 'LIVE CHAT', x, 127)
+  queue.forEach(({ key, name }, i) => {
+    const top = 151 + i * 165
+    ctx.fillStyle = '#26323a'
+    ctx.fillRect(24, top, 336, 2)
+    ctx.fillStyle = '#efba87'
+    ctx.font = 'bold 29px sans-serif'
+    ctx.direction = 'ltr'
+    const inset = i === 2 ? 56 : 0
+    const left = fa ? x : x + inset
+    const available = 336 - inset
+    ctx.fillText(name, left, top + 44, available)
+    ctx.direction = fa ? 'rtl' : 'ltr'
+    ctx.fillStyle = '#f8ede7'
+    ctx.font = '36px Fa,sans-serif'
+    const message = tr(key)
+    const words = message.split(' ')
+    let split = words.length
+    if (ctx.measureText(message).width > available) {
+      let best = Infinity
+      for (let k = 1; k < words.length; k++) {
+        const widest = Math.max(
+          ctx.measureText(words.slice(0, k).join(' ')).width,
+          ctx.measureText(words.slice(k).join(' ')).width,
+        )
+        if (widest < best) {
+          split = k
+          best = widest
+        }
+      }
+    }
+    ctx.fillText(words.slice(0, split).join(' '), left, top + 91, available)
+    if (split < words.length) ctx.fillText(words.slice(split).join(' '), left, top + 137, available)
+  })
+  ctx.fillStyle = '#a8b7b9'
+  ctx.fillRect(140, 677, 104, 7)
+  ctx.restore()
+}
+
 export function equipment() {
   const scene = new T.Scene(),
     lens = new T.PerspectiveCamera(54, 1, 0.02, 3)
@@ -170,7 +229,7 @@ export function equipment() {
     'N.M',
     'shabgard',
   ]
-  let stream = 0,
+  let raised = 0,
     audience,
     goal,
     last,
@@ -184,7 +243,7 @@ export function equipment() {
     previous
   function reset(saved) {
     monitorReady = false
-    stream = quiet = 0
+    raised = quiet = 0
     clock = saved?.clock ?? 0
     audience = saved?.audience ?? 3900 + Math.floor(Math.random() * 2900)
     goal = saved?.goal ?? audience
@@ -291,69 +350,44 @@ export function equipment() {
       lastHeight = h
       lastPad = prefs.padSize
       const available = controls.getBoundingClientRect().left - 0.5 * w - 9
-      gripX = T.MathUtils.clamp(available * 0.36 / h - 0.07, 0.042, 0.174)
+      gripX = T.MathUtils.clamp((available * 0.36) / h - 0.07, 0.042, 0.174)
     }
     return gripX
   }
   function draw(renderer, aspect, t, dt, mode, speed, step, threat) {
     let target = mode === 'live' ? phone : mode === 'record' ? cam : mode === 'light' ? light : null
     if (!target) {
-      stream = 0
+      raised = 0
       last = ''
       return
     }
     const cameraX = target === cam ? cameraGrip() : 0
     if (mode !== last) {
-      stream = 0
+      raised = 0
       changed = true
       last = mode
     }
-    stream = Math.min(1, stream + dt * 4.3)
+    raised = Math.min(1, raised + dt * 4.3)
     for (const g of [phone, cam, light]) g.visible = g === target
     lens.aspect = aspect
     lens.updateProjectionMatrix()
     let sway = prefs.gentle ? 0 : 0.004 * Math.sin(t * (2 + speed))
-    const x = target === phone ? -0.17 : 0.209
+    const x = target === phone ? -0.133 : 0.209
     target.position.set(
       target === cam ? cameraX : x * Math.min(1, aspect / 1.94),
-      (target === phone ? -0.003 : target === cam ? -0.137 : -0.196) -
-        0.19 * (1 - stream) ** 2 +
+      (target === phone ? 0.008 : target === cam ? -0.137 : -0.196) -
+        0.19 * (1 - raised) ** 2 +
         sway,
-      target === phone ? -0.389 : -0.425,
+      target === phone ? -0.318 : -0.425,
     )
     target.rotation.set(
-      -0.16 + 0.5 * (1 - stream),
-      target === phone ? 0.24 : -0.19,
+      -0.16 + 0.5 * (1 - raised),
+      target === phone ? 0.19 : -0.19,
       sway * 2 + (target === phone ? -0.079 : 0.042),
     )
     if (target === phone) {
       if (changed) {
-        ctx.fillStyle = '#101b21'
-        ctx.fillRect(0, 0, 384, 720)
-        ctx.fillStyle = '#c4283c'
-        ctx.fillRect(20, 30, 130, 54)
-        ctx.fillStyle = 'white'
-        ctx.font = 'bold 34px sans-serif'
-        ctx.fillText('LIVE', 40, 70)
-        ctx.fillText('◉  ' + audience.toLocaleString(prefs.lang ? 'fa-IR' : 'en-US'), 202, 70, 166)
-        ctx.font = prefs.lang ? '28px Fa,sans-serif' : '25px monospace'
-        ctx.fillStyle = '#cebc9a'
-        ctx.fillText(prefs.lang ? 'گفت‌وگوی زنده' : 'LIVE CHAT', 22, 154)
-        ctx.direction = prefs.lang ? 'rtl' : 'ltr'
-        ctx.textAlign = 'start'
-        queue.forEach(({ key, name }, i) => {
-          const x = prefs.lang ? 356 : 24
-          ctx.fillStyle = '#d3ab82'
-          ctx.font = 'bold 29px sans-serif'
-          ctx.fillText(name, x, 232 + i * 129)
-          ctx.fillStyle = '#f8ede7'
-          ctx.font = '32px Fa,sans-serif'
-          ctx.fillText(tr(key), x, 282 + i * 129, 335)
-        })
-        ctx.direction = 'ltr'
-        ctx.textAlign = 'left'
-        ctx.fillStyle = '#bc3442'
-        ctx.fillRect(146, 639, 92, 9)
+        paintChat(ctx, prefs.lang, audience, queue)
         texture.needsUpdate = true
         changed = false
       }

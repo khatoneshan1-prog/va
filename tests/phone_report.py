@@ -26,7 +26,7 @@ def exercise(browser, url, lang):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_default_timeout(210000)
     page.goto(url)
-    assert 'PREVIEW R3' in page.inner_text('#version')
+    assert 'PREVIEW R4' in page.inner_text('#version')
     assert page.get_attribute('html', 'lang') == lang[:2]
     page.tap('#settings')
     page.locator('#panel select').first.select_option('0')

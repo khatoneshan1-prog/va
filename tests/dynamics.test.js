@@ -117,3 +117,35 @@ test('Resume the flying dishes and table, preserve fallen shards and rebuild mov
   assert.ok(!validCheckpoint(mid))
   load({})
 })
+
+test('Glass and pottery scatter, bounce and sleep without changing the saved break point', () => {
+  for (const shards of [
+    ...w.loose.pieces.filter((q) => q.shards).map((q) => q.shards),
+    ...w.dishes.map((q) => q.shards),
+  ]) {
+    const pos = shards.geometry.attributes.position
+    shards.userData.settle()
+    const rest = pos.array.slice()
+    const centre = shards.position.clone()
+    shards.userData.burst()
+    assert.ok(shards.visible && shards.isMesh)
+    const peak = () => Math.max(...pos.array.filter((_, i) => i % 3 === 1))
+    assert.ok(peak() < 0.012)
+    shards.userData.advance(0.074)
+    assert.ok(peak() > 0.032)
+    assert.notDeepEqual(pos.array, rest)
+    for (let i = 0; i < 32; i++) {
+      shards.userData.advance(0.02)
+      assert.ok(pos.array.every((v, j) => j % 3 === 1 ? v >= 0 : Math.abs(v) < 0.4))
+    }
+    assert.deepEqual(pos.array, rest)
+    assert.deepEqual(shards.position, centre)
+    const version = pos.version
+    shards.userData.advance(0.05)
+    assert.equal(pos.version, version)
+    shards.userData.burst()
+    shards.userData.advance(0.03)
+    shards.userData.settle(true)
+    assert.deepEqual(pos.array, rest)
+  }
+})

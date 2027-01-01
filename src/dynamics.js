@@ -1,5 +1,6 @@
 import { Vector3, Quaternion, MathUtils } from 'three'
-import { freeze, group, box, glass, cream } from './mesh.js'
+import { freeze } from './mesh.js'
+import { fragments } from './fracture.js'
 import { sound } from './audio.js'
 import { H } from './navigation.js'
 
@@ -33,23 +34,7 @@ export function movable(w, root, kind, mass, collider = root.userData.collider) 
 export function china(w, b, root, kind, radius) {
   b.root.attach(root)
   freeze(root)
-  const shards = group(w.scene)
-  for (let j = 0; j < 12; j++) {
-    const angle = j * 2.4,
-      d = 0.05 + 0.016 * j
-    box(
-      shards,
-      d * Math.cos(angle),
-      0.008,
-      d * Math.sin(angle),
-      0.017 + 0.005 * (j % 4),
-      0.012,
-      0.041,
-      kind === 'glass' ? glass : cream,
-    ).rotation.y = angle
-  }
-  freeze(shards)
-  shards.visible = false
+  const shards = fragments(w.scene, kind, (w.dishes?.length || 0) + 32)
   const part = {
     b,
     root,
@@ -188,7 +173,8 @@ export function dynamics(w) {
       a.b.root.add(a.root)
       a.root.position.copy(a.rest)
       a.root.quaternion.copy(a.home)
-      a.shards.visible = a.flying = a.broken = false
+      a.shards.userData.settle()
+      a.flying = a.broken = false
       a.root.visible = true
       const data = saved?.dishes[i]
       if (!data) continue
@@ -346,6 +332,7 @@ export function dynamics(w) {
       sync(b)
     }
     for (const a of w.dishes) {
+      if (a.broken) a.shards.userData.advance(dt)
       if (!a.flying) continue
       const pos = a.root.position,
         b = a.b,
@@ -372,7 +359,8 @@ export function dynamics(w) {
         if (pos.y <= b.origin.y + 0.04) {
           pos.y = b.origin.y + 0.021
           a.shards.position.copy(pos)
-          a.shards.visible = a.broken = true
+          a.shards.userData.burst()
+          a.broken = true
           a.flying = a.root.visible = false
           sound(a.kind === 'glass' ? 'glass' : 'ceramic', pos)
           ai.hear(pos, 22)

@@ -83,6 +83,14 @@ with sync_playwright() as pw:
  ev('qa.pose(5.57,0,-6.14,Math.PI/2,-.77)')
  snap('shards')
  print('Broken vessel', ev('[qa.ai.state,qa.world.loose.hauntedCup,qa.data.fallen]'),flush=True)
+ ev('document.querySelector("#phone").click();qa.stepScene(11)')
+ # Draw each intermediate frame while the phone rises into view.
+ for _ in range(8):
+  ev('qa.world.draw=draw;qa.stepScene(1);qa.world.draw=()=>{}')
+ assert ev('qa.world.holding === "live"')
+ snap('phone-fa')
+ ev('qa.options.lang=0;qa.world.kit.chat("aside21");qa.stepScene(20)')
+ snap('phone-en')
  ev('qa.save();qa.restore()')
  assert ev('qa.playing && qa.stage===7 && qa.world.loose.marked===cup && cup.asleep && cup.shards.visible && !cup.mesh.visible')
  assert not errors,errors

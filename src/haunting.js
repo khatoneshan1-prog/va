@@ -309,9 +309,20 @@ export function haunting(world) {
       next = Math.max(next, 4)
     }
     const vessel =
-      indoors && n >= 7 && n < 13 && !hidden && !chase && !music &&
-      !receiver.active && !world.tray.active && remaining <= 0 &&
-      speed < 0.15 && next > 0 && world.loose && !world.loose.marked && watchingCup(p)
+      indoors &&
+      n >= 7 &&
+      n < 13 &&
+      !hidden &&
+      !chase &&
+      !music &&
+      !receiver.active &&
+      !world.tray.active &&
+      remaining <= 0 &&
+      speed < 0.15 &&
+      next > 0 &&
+      world.loose &&
+      !world.loose.marked &&
+      watchingCup(p)
     if (!vessel || vessel !== cup) {
       if (cup) stopRattle()
       if (vessel) cup = vessel

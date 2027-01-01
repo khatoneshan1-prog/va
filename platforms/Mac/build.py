@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp:
         image.extend(data)
     image[:len(fat)]=fat
 info=dict(CFBundleExecutable='Villa',CFBundlePackageType='APPL',CFBundleName='Villa 8 Preview',
-    CFBundleIdentifier='studio.s2007.abandonedvilla.preview8mac',CFBundleVersion='80003',
+    CFBundleIdentifier='studio.s2007.abandonedvilla.preview8mac',CFBundleVersion='80004',
     CFBundleShortVersionString='8.0.0',LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True,
     NSPrincipalClass='NSApplication',CFBundleIconFile='Villa.icns')
 prefix='Villa 8 Preview.app/Contents/'

@@ -1,7 +1,8 @@
 """Replay an existing 8.0 game after installing R4.1 over an earlier Pages worker.
 
 Pass the exported preview-8 directory. The isolated browser sees both builds
-at the same URL, with an observer outside the worker's scope.
+at the same URL, with an observer outside the worker's scope. With --pinned,
+also load the 80005 sibling URL while an earlier tab prevents activation.
 """
 import json
 import os
@@ -13,7 +14,7 @@ import tarfile
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
-from worker_wait import wait_activated, wait_installed
+from worker_wait import wait_activated, wait_installed, wait_until
 
 repo = Path(__file__).resolve().parents[1]
 new = Path(sys.argv[1]).resolve()
@@ -23,7 +24,8 @@ baselines = {
     '--r3': '2e537c74ce148648d9397fbea7ba147c177c7e0a',
     '--r4': '05b910808e63308f5e56eb2c3d91ffe3dd7a2274',
 }
-source = sys.argv[2] if len(sys.argv)>2 else 'original'
+pinned = '--pinned' in sys.argv
+source = next((arg for arg in sys.argv[2:] if arg != '--pinned'), 'original')
 previous = baselines[source]
 has_room = source != 'original'
 
@@ -37,6 +39,10 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_header('Content-Type', 'text/html')
             self.end_headers()
             self.wfile.write(b'<title>Outside the game</title>')
+        elif pinned and self.path.startswith('/va/preview-8-80005/'):
+            self.directory = str(new.parent)
+            self.path = self.path[len('/va'):]
+            super().do_GET()
         elif self.path.startswith('/va/preview-8/'):
             self.path = self.path[len('/va/preview-8'):]
             super().do_GET()
@@ -96,13 +102,50 @@ def verify(browser, url):
     assert len(p.evaluate('caches.keys()')) == 2
     assert p.evaluate("async k => (await (await caches.open(k)).keys()).length",target) == count
     print('R4.1 is installed and waiting with', count, 'entries', flush=True)
-    p.close()
-    wait_activated(observer, '/va/preview-8/', target)
+    if pinned:
+        # A query alone on the old route still resolves to its cache-first index.
+        stale = ctx.new_page()
+        response = stale.goto(url+'va/preview-8/?build=80005')
+        assert response.from_service_worker and stale.inner_text('#version') == version
+        print('Query-only navigation still served', version, flush=True)
+        stale.close()
+        route = url+'va/preview-8-80005/'
+        fresh = ctx.new_page()
+        fresh.goto(route)
+        fresh.wait_for_selector('#version.ready')
+        assert fresh.inner_text('#version') == 'V 8.0 • PREVIEW R4.1 · 80005'
+        assert fresh.evaluate('navigator.serviceWorker.controller.scriptURL') == route+'sw.js'
+        assert fresh.evaluate('localStorage["av8-preview.tape"]') == tape
+        assert not fresh.is_disabled('#continue')
+        # Installing the new sibling must not evict the other worker or its pending update.
+        keys = fresh.evaluate('caches.keys()')
+        assert len(keys) == 3 and target in keys, keys
+        own, = [k for k in keys if k.startswith('av8-build-80005-')]
+        assert fresh.evaluate('async k => (await (await caches.open(k)).keys()).length', own) == count
+        assert p.inner_text('#version') == version
+        wait_installed(p)
+        print('Pinned route controls all', count, 'files with the earlier game open', flush=True)
+        fresh.close()
+        p.close()
+        wait_until(observer, '''async ([target, own]) => {
+            const r = await navigator.serviceWorker.getRegistration('/va/preview-8/')
+            const keys = await caches.keys()
+            return r?.active?.state === 'activated' && !r.waiting && !r.installing &&
+                   keys.length === 2 && keys.includes(target) && keys.includes(own)
+        }''', [target, own])
+    else:
+        route = url+'va/preview-8/'
+        p.close()
+        wait_activated(observer, '/va/preview-8/', target)
     ctx.set_offline(True)
     q = ctx.new_page()
-    q.goto(url+'va/preview-8/')
+    q.goto(route)
     assert 'PREVIEW R4.1' in q.inner_text('#version')
-    assert q.evaluate('caches.keys()') == [target]
+    if pinned:
+        assert '80005' in q.inner_text('#version')
+        assert set(q.evaluate('caches.keys()')) == {target, own}
+    else:
+        assert q.evaluate('caches.keys()') == [target]
     assert q.evaluate("JSON.parse(localStorage['av8-preview.game'])") == before
     assert q.evaluate("JSON.parse(localStorage['av8-preview.prefs']).quality") == 0
     assert q.get_attribute('html','lang')=='fa'

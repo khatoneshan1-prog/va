@@ -119,6 +119,16 @@ test('Every fabric responds from a collision-free position and curtain rails sta
     const wind = panel.wind
     if (wind) panel.wind = false
     const positions = panel.mesh.geometry.attributes.position.array
+    // Moving seams must remain lit. An 8-bit normal buffer can round every
+    // face contribution to zero before Three.js normalizes the vertex sums.
+    const checkLighting = () => {
+      const n = panel.mesh.geometry.attributes.normal
+      for (let i = 0; i < n.count; i++) {
+        const length = Math.hypot(n.getX(i), n.getY(i), n.getZ(i))
+        if (Math.abs(length - 1) < 0.01) continue
+        assert.fail(JSON.stringify({ kind: panel.kind || 'drape', i, length }))
+      }
+    }
     let peak = 0
     const step = (person, t, dt = 1 / 60) => {
       if (panel.centre) sway({ fabrics: [panel] }, person, t, dt, false)
@@ -129,11 +139,13 @@ test('Every fabric responds from a collision-free position and curtain rails sta
       for (let j = 0; j < positions.length; j++)
         peak = Math.max(peak, Math.abs(positions[j] - panel.rest[j]))
     }
+    checkLighting()
     if (peak < 0.01) missed.push([panel.kind, c.x, c.y, c.z, peak])
     if (!panel.centre) assert.deepEqual(positions.slice(0, 63), panel.rest.slice(0, 63))
 
     for (let i = 0; i < 125; i++) step({ ...p, x: 27 }, 1 + i / 30, 1 / 30)
     assert.deepEqual(positions, panel.rest)
+    checkLighting()
     if (wind) {
       panel.wind = true
       step({ ...p, x: 27 }, 7)

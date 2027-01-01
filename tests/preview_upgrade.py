@@ -1,4 +1,4 @@
-"""Replay an existing 8.0 game after installing R4 over an earlier Pages worker.
+"""Replay an existing 8.0 game after installing R4.1 over an earlier Pages worker.
 
 Pass the exported preview-8 directory. The isolated browser sees both builds
 at the same URL, with an observer outside the worker's scope.
@@ -21,6 +21,7 @@ baselines = {
     'original': '42537f7c0e5779b8c5e2e4b205f4b8c1e0467794',
     '--r2': '7961a9d5ccbc1da713c3a404984391626f2e07af',
     '--r3': '2e537c74ce148648d9397fbea7ba147c177c7e0a',
+    '--r4': '05b910808e63308f5e56eb2c3d91ffe3dd7a2274',
 }
 source = sys.argv[2] if len(sys.argv)>2 else 'original'
 previous = baselines[source]
@@ -63,8 +64,8 @@ def verify(browser, url):
     p.goto(url+'va/preview-8/')
     p.wait_for_function('!!navigator.serviceWorker.controller')
     version = p.inner_text('#version')
-    assert '8.0' in version and 'R4' not in version
-    for suffix in ('R2','R3'):
+    assert '8.0' in version and 'R4.1' not in version
+    for suffix in ('R2','R3','R4'):
         assert (suffix in version) == (source=='--'+suffix.lower())
     p.tap('#settings')
     p.locator('#panel select').first.select_option('0')
@@ -94,18 +95,18 @@ def verify(browser, url):
     count = len(json.JSONDecoder().raw_decode(worker.split('files=')[1])[0])
     assert len(p.evaluate('caches.keys()')) == 2
     assert p.evaluate("async k => (await (await caches.open(k)).keys()).length",target) == count
-    print('R4 is installed and waiting with', count, 'entries', flush=True)
+    print('R4.1 is installed and waiting with', count, 'entries', flush=True)
     p.close()
     wait_activated(observer, '/va/preview-8/', target)
     ctx.set_offline(True)
     q = ctx.new_page()
     q.goto(url+'va/preview-8/')
-    assert 'PREVIEW R4' in q.inner_text('#version')
+    assert 'PREVIEW R4.1' in q.inner_text('#version')
     assert q.evaluate('caches.keys()') == [target]
     assert q.evaluate("JSON.parse(localStorage['av8-preview.game'])") == before
     assert q.evaluate("JSON.parse(localStorage['av8-preview.prefs']).quality") == 0
     assert q.get_attribute('html','lang')=='fa'
-    print('R4 loaded offline and found the checkpoint', flush=True)
+    print('R4.1 loaded offline and found the checkpoint', flush=True)
     q.tap('#continue')
     q.wait_for_selector('#hud')
     after = q.evaluate("JSON.parse(localStorage['av8-preview.game'])")
@@ -119,7 +120,7 @@ def verify(browser, url):
     q.evaluate("document.querySelector('#panel button').click()")
     q.wait_for_function("document.querySelector('#replay img')?.naturalWidth===320")
     assert not errors, errors
-    print('R4 resumed offline with the same seed, inventory, doors and Persian settings and decoded the previous tape')
+    print('R4.1 resumed offline with the same seed, inventory, doors and Persian settings and decoded the previous tape')
     ctx.close()
 
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:

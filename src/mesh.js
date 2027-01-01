@@ -459,7 +459,7 @@ export function ring(p, x, y, z, r, t, m) {
     geometry('r' + [r, t], () => new T.TorusGeometry(r, t, 6, 24), m),
   )
 }
-export function freeze(root, chunk = 0) {
+export function freeze(root, chunk = 0, deformable = false) {
   root.updateWorldMatrix(true, true)
   let inv = root.matrixWorld.clone().invert(),
     batches = new Map(),
@@ -509,6 +509,14 @@ export function freeze(root, chunk = 0) {
     for (let key of ['normal', 'pigment']) {
       let a = mesh.geometry.attributes[key]
       const signed = key === 'normal'
+      // computeVertexNormals accumulates unnormalized cross products in
+      // this attribute. Cloth triangles are smaller than one signed byte
+      // step, so packing them before deformation erases their lighting.
+      if (signed && deformable) {
+        a.setUsage(T.DynamicDrawUsage)
+        mesh.geometry.attributes.position.setUsage(T.DynamicDrawUsage)
+        continue
+      }
       let values = signed ? new Int8Array(a.array.length) : new Uint8Array(a.array.length)
       for (let j = 0; j < values.length; j++)
         values[j] = Math.round(a.array[j] * (signed ? 127 : 255))

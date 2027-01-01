@@ -431,7 +431,7 @@ export function furnish(world) {
       return [
         -1.12 + u * length - 0.063 * v,
         2.45 - 2.11 * v + 0.016 * fold,
-        0.62 + fold * (0.051 + 0.047 * v) + 0.023 * Math.sin(v * 8),
+        0.62 + fold * (0.051 + 0.047 * v) + 0.023 * Math.sin(v * 8) + 0.138 * v * v,
       ]
     })
     seam(world, shower, 'shower')

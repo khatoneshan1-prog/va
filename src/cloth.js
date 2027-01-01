@@ -44,7 +44,7 @@ import { freeze } from './mesh.js'
 // registered as they move. Compute flexion once per vertex at construction.
 export function seam(w, root, kind) {
   w.scene.attach(root)
-  freeze(root)
+  freeze(root, 0, true)
   const mesh = root.children.find((o) => o.isMesh)
   const g = mesh.geometry,
     a = g.attributes.position
@@ -101,7 +101,16 @@ export function sway(w, p, time, dt, storm) {
         (1 + 0.24 * Math.sin(6 * x + 7 * y + time * 3))
       if (kind === 'blanket')
         a.setXYZ(i, x + Math.sign(x) * Math.abs(f) * 0.43, y + Math.abs(f) * 0.65, z + f * 0.19)
-      else a.setXYZ(i, x + f * 0.28, y + f * f * 0.45, z + (kind === 'shower' ? -1 : 1) * f)
+      else if (kind === 'shower') {
+        // The lower edge hangs outside the enamel rim. Gather the fabric
+        // sideways at contact and limit inward pressure near the lip.
+        const rim = Math.max(0, Math.min(1, (1.19 - y) / 0.46))
+        const drift = -f * (1 - rim) + rim * Math.abs(f) * 0.32
+        a.setXYZ(i, x + f * 0.64, y + f * f * 0.45, z + drift)
+      } else {
+        const drift = kind === 'towel' ? Math.max(-0.04, f) : f
+        a.setXYZ(i, x + f * 0.28, y + f * f * 0.45, z + drift)
+      }
     }
     a.needsUpdate = true
     g.computeVertexNormals()
